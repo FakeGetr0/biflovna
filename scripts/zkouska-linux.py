@@ -2,7 +2,7 @@
 """Zkouška nainstalovaného balíčku na Linuxu (pouští ji .github/workflows/zkouska.yml pod xvfb-run).
 
 Otevře okno z /opt/biflovna tak, jak ho dostanou lidé, projde všechny obrazovky, uloží PDF, zavře a znovu otevře.
-Použití: xvfb-run -s "-screen 0 1280x900x24" python3 scripts/zkouska-linux.py <složka na snímky> [podruhe]
+Na snímky potřebuje navíc python3-gi-cairo. Použití: xvfb-run -s "-screen 0 1280x900x24" python3 scripts/zkouska-linux.py <složka na snímky> [podruhe]
 """
 import importlib.util
 import json
@@ -77,7 +77,10 @@ class Test(bif.App):
 
     def shot(self, name, then):
         def ready(view, res):
-            view.get_snapshot_finish(res).write_to_png(os.path.join(OUT, name + ".png"))
+            try:
+                view.get_snapshot_finish(res).write_to_png(os.path.join(OUT, name + ".png"))
+            except (GLib.Error, TypeError) as e:
+                errors.append(f"snímek {name}: {e}")
             then()
         self.view.get_snapshot(WebKit2.SnapshotRegion.VISIBLE, WebKit2.SnapshotOptions.NONE, None, ready)
         return False

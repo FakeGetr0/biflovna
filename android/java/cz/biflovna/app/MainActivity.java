@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView web;
     private ValueCallback<Uri[]> picking;
-    private int saving = -1;
+    private int saving = -1, shown = -1;
     private volatile String insets = "0 0";
     private volatile boolean updating;
 
@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
     // ---------- stránka ----------
     private void open(String url) {
         web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
+        web.setBackgroundColor(shown == 1 || shown == 3 ? 0xfffaf9f6 : Color.BLACK);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -226,6 +226,9 @@ public class MainActivity extends Activity {
 
     /** Barva kolem stránky a barva ikon v lištách (na bílé tmavé, na černé bílé). */
     private void look(boolean light, boolean darkIcons) {
+        int now = (light ? 1 : 0) | (darkIcons ? 2 : 0);
+        if (now == shown) return;                                    // stránka se hlásí při každém přechodu, okno se mění jen občas
+        shown = now;
         int bg = light ? 0xfffaf9f6 : Color.BLACK;
         root.setBackgroundColor(bg);
         if (web != null) web.setBackgroundColor(bg);
