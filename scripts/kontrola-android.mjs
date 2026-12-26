@@ -41,7 +41,8 @@ async function phone([api, tag, port], newer) {
   const tap = async (re, ms = 9000) => { const n = await wait(async () => (await ui()).find(n => n.on && (re.test(n.text) || re.test(n.desc))), ms, "tlačítko " + re); await sh("input", "tap", n.x, n.y); };
   const go = h => p.evaluate(x => { location.hash = x; }, h).then(() => sleep(150)), click = s => p.evaluate(x => document.querySelector(x).click(), s), toast = () => p.waitForFunction(() => document.querySelector(".toast")?.textContent, null, { timeout: 6000 }).then(h => h.jsonValue()).catch(() => "");
   const turn = async n => { for (let i = 0; i < 8; i++) { await sh("wm", "user-rotation", "lock", n); await sleep(900); if (await p.evaluate(() => innerWidth > innerHeight) === !!n) return; } };      // po změně nastavení si systém otočení chvíli vrací zpátky
-  const back = async () => { await sh("input", "keyevent", "BACK"); await sleep(350); };
+  // Zpět a počkat, až nastane, co nastat má (pevná pauza by na přetíženém počítači nestačila)
+  const back = async (ok, what) => { await sh("input", "keyevent", "BACK"); if (ok) await wait(ok, 6000, what).catch(() => bad(what)); }, hash = () => p.evaluate(() => location.hash);
 
   // ---------- přechod z vydané 1.4.1 ----------
   if (/Success/.test((await adb("uninstall", PKG).catch(() => "")).toString())) await sleep(3000);       // systém po odinstalaci chvíli uklízí a nově spuštěnou appku by ukončil
@@ -61,9 +62,9 @@ async function phone([api, tag, port], newer) {
   note(`${list.length} obrazovek, ${img[0]} obrázků`);
 
   lap("obrazovky"); // ---------- Zpět ----------
-  await go("#/"); await go("#/s/pt"); await go("#/s/pt/learn/ham"); await back(); if (!(await p.evaluate(() => location.hash)).endsWith("/s/pt")) bad("Zpět z kapitoly nevede na předmět");
-  await click('[data-do="opts"]'); await sleep(350); await back(); let st = await p.evaluate(() => [document.querySelector("#sheet").open, location.hash]); if (st[0] || st[1] !== "#/s/pt") bad("Zpět nezavřelo list: " + st);
-  await back(); if (!["", "#/"].includes(await p.evaluate(() => location.hash))) bad("Zpět z předmětu nevede na úvod"); await back(); if ((await top()).startsWith(PKG)) bad("Zpět na úvodu appku neschovalo"); await start(); await sleep(300);
+  await go("#/"); await go("#/s/pt"); await go("#/s/pt/learn/ham"); await back(async () => (await hash()).endsWith("/s/pt"), "Zpět z kapitoly nevede na předmět");
+  await click('[data-do="opts"]'); await sleep(350); await back(() => p.evaluate(() => !document.querySelector("#sheet").open), "Zpět nezavřelo list"); if ((await hash()) !== "#/s/pt") bad("Zpět s otevřeným listem odešlo ze stránky");
+  await back(async () => ["", "#/"].includes(await hash()), "Zpět z předmětu nevede na úvod"); await back(async () => !(await top()).startsWith(PKG), "Zpět na úvodu appku neschovalo"); await start(); await sleep(500);
 
   lap("zpět"); // ---------- klávesnice: tlačítko zůstane nad ní ----------
   await p.evaluate(() => { const b = window.__biflovna, s = b.SUBJECTS.find(x => x.id === "pt"); b.test.doChapter(s, "ham", true); }); await sleep(300);
@@ -79,9 +80,10 @@ async function phone([api, tag, port], newer) {
   lap("klávesnice"); // ---------- uložit PDF, zrušit, záloha a její načtení ----------
   await go("#/s/pt"); await click('[data-do="pdf"]'); await sleep(500); await click('[data-do="pdf-go"]'); await wait(async () => /documentsui/.test(await top()), 9000, "Uložit jako"); await sleep(500); await shot("ulozit"); await tap(/^(save|uložit)$/i); const t1 = await toast(); const f = await sh("ls /sdcard/Download/"); const pdf = f.split("\n").find(x => /^Biflovna-PT.*\.pdf$/.test(x));
   if (!pdf) bad("PDF v telefonu není: " + f); else { const b = await adb("exec-out", "cat", "/sdcard/Download/" + pdf); if (b.subarray(0, 5).toString() !== "%PDF-" || !b.subarray(-8).includes("%%EOF")) bad("PDF je poškozené"); else note(`PDF ${pdf} ${Math.round(b.length / 1024)} KB, hláška „${t1}“`); }
-  await sleep(3500); await click('[data-do="pdf"]'); await sleep(400); await click('[data-do="pdf-go"]'); await wait(async () => /documentsui/.test(await top()), 9000, "Uložit jako podruhé"); await sleep(400); await back(); await wait(async () => (await top()).startsWith(PKG), 5000, "návrat do appky"); await sleep(300); const t2 = await p.evaluate(() => document.querySelector(".toast")?.textContent || ""); if (t2) bad("po zrušení hlásí „" + t2 + "“");
+  await sleep(3500); await click('[data-do="pdf"]'); await sleep(400); await click('[data-do="pdf-go"]'); await wait(async () => /documentsui/.test(await top()), 9000, "Uložit jako podruhé"); await sleep(400); await back(async () => (await top()).startsWith(PKG), "po zrušení ukládání se appka nevrátila"); await sleep(400); const t2 = await p.evaluate(() => document.querySelector(".toast")?.textContent || ""); if (t2) bad("po zrušení hlásí „" + t2 + "“");
   await p.evaluate(() => { localStorage.setItem("biflovna.font", "17"); location.hash = "#/nastaveni"; }); await sleep(300); await click('[data-do="backup"]'); await tap(/^(save|uložit)$/i); await toast(); await sleep(300); await p.evaluate(() => { localStorage.removeItem("biflovna.font"); document.querySelector(".toast")?.remove(); });
-  await p.evaluate(() => document.querySelector('[data-do="import"]').click()); await wait(async () => /documentsui/.test(await top()), 9000, "výběr souboru"); await sleep(700); await tap(/^Biflovna-zaloha.*json$/); await p.waitForSelector("#dlg[open]"); await click("#dlgOk"); const t3 = await toast(); const font = await p.evaluate(() => localStorage.getItem("biflovna.font")); if (font !== "17") bad(`záloha se nenačetla („${t3}“)`); else note("záloha uložená i načtená"); await p.evaluate(() => localStorage.removeItem("biflovna.font"));
+  await p.evaluate(() => document.querySelector('[data-do="import"]').click()); await wait(async () => /documentsui/.test(await top()), 9000, "výběr souboru"); await sleep(700); for (let i = 0; i < 3; i++) { await tap(/^Biflovna-zaloha.*json$/); if (await p.waitForSelector("#dlg[open]", { timeout: 6000 }).then(() => true, () => false) || !/documentsui/.test(await top())) break; }      // seznam souborů se po otevření ještě překresluje a klepnutí se občas ztratí
+  if (!(await p.$("#dlg[open]"))) throw new Error("po výběru zálohy se appka na nic nezeptala"); await click("#dlgOk"); const t3 = await toast(); const font = await p.evaluate(() => localStorage.getItem("biflovna.font")); if (font !== "17") bad(`záloha se nenačetla („${t3}“)`); else note("záloha uložená i načtená"); await p.evaluate(() => localStorage.removeItem("biflovna.font"));
 
   lap("soubory"); // ---------- bílý vzhled, větší písmo, otočení ----------
   await go("#/nastaveni"); await click('[data-do="theme"][data-v="light"]'); await sleep(400); await shot("bile-nastaveni"); await go("#/"); await sleep(400); await shot("bile-uvod"); await go("#/nastaveni"); await click('[data-do="theme"][data-v="dark"]');

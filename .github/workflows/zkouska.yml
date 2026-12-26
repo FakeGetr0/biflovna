@@ -37,7 +37,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with: { name: "${{ matrix.os }}", path: snimky, if-no-files-found: ignore }
   iphone:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
