@@ -118,10 +118,6 @@ export const GEN = {
   },
 
   // ================= logické instrukce =================
-  "i-rada"() {
-    const o = [one(["AND", "OR", "XOR"]), one(["AND", "OR", "XOR"])], a = R(0x11, 0xee), b = R(0x11, 0xee), b1 = OP[o[0]](a, b), a1 = OP[o[1]](b1, a);
-    return { q: `A = (${X(a, 2)})_{16}, B = (${X(b, 2)})_{16}. Urči obsah registrů po provedení instrukcí za sebou.`, code: `${o[0]} A, B\n${o[1]} B, A`, fill: [{ l: "A (hex)", ok: X(a1, 2), k: "hex" }, { l: "B (hex)", ok: X(b1, 2), k: "hex" }], ex: "Výsledek se vždy uloží do druhého operandu a další instrukce už pracuje se změněnou hodnotou.", work: `A = ${grp(B(a, 8))}\nB = ${grp(B(b, 8))}\n${o[0]} A, B\nB = ${grp(B(b1, 8))} = ${X(b1, 2)}\n${o[1]} B, A\nA = ${grp(B(a1, 8))} = ${X(a1, 2)}` };
-  },
   "i-maska"() {
     const at = some(range(16, i => i), 3).sort((x, y) => x - y), k = R(0, 2), [t, ins, bit] = [["vynulovat", "AND", 0], ["nastavit na 1", "OR", 1], ["znegovat", "XOR", 1]][k], m = range(16, i => at.includes(i) ? bit : 1 - bit).join("");
     return { q: `V 16bitovém registru A máš ${t} bity číslo ${at.join(", ")} a ostatní zachovat (číslují se zleva od 0). Navrhni instrukci a masku m.`, fill: [{ l: "Instrukce", ok: ins, opts: ["AND", "OR", "XOR"] }, { l: "Maska m (hex)", ok: X(parseInt(m, 2), 4), k: "hex" }], ex: ["Nulu vyrobí AND s nulou, ostatní bity zachová AND s jedničkou.", "Jedničku vyrobí OR s jedničkou, ostatní bity zachová OR s nulou.", "Bit otočí XOR s jedničkou, ostatní zachová XOR s nulou."][k], work: `${grp(m)}\n= ${X(parseInt(m, 2), 4)}\n${ins} m, A` };
@@ -190,10 +186,6 @@ export const GEN = {
   "a-modcyklus"() {
     const b = R(3, 9), k = R(2, 5), r = R(0, b - 1), a = b * k + r;
     return { q: `Algoritmus počítá DIV a MOD odčítáním. Jak dopadne pro A = ${a} a B = ${b}?`, fig: svg(["MOD := A, DIV := 0", { w: "MOD ≥ B", do: ["MOD := MOD − B", "DIV := DIV + 1"] }, "Piš DIV, MOD"], "ps"), fill: [{ l: "DIV", ok: k, k: "num" }, { l: "MOD", ok: r, k: "num" }], ex: "DIV je počet průchodů cyklem, MOD to, co zbylo.", work: lines(range(k + 1, i => a - i * b), " → ") + `\n${r} < ${b}, konec` };
-  },
-  "a-hodnoty"() {
-    const x0 = R(6, 14), y0 = R(2, 7), n = R(3, 4), z0 = y0 * R(3, 6); let x = x0, y = y0, z = z0; const w = ["i  x   y   z"]; for (let i = 1; i <= n; i++) { x -= 1; y += 2; z = Math.floor(z / 2); w.push(`${i}  ${String(x).padEnd(4)}${String(y).padEnd(4)}${z}`); }
-    return { q: "Urči hodnoty x, y, z po provedení algoritmu.", code: `x := ${x0};\ny := ${y0};\nz := ${z0};\npro i od 1 do ${n} opakuj\n  x := x - 1;\n  y := y + 2;\n  z := z div 2;`, fill: [{ l: "x", ok: x, k: "num" }, { l: "y", ok: y, k: "num" }, { l: "z", ok: z, k: "num" }], ex: "Udělej si testovací tabulku a projdi cyklus krok za krokem. div zahazuje zbytek.", work: w.join("\n") };
   },
 
   // ================= C++ =================

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- systémová úvodní obrazovka jen černá, načítání kreslí appka sama -->
+    <!-- systémová úvodní obrazovka jen v barvě pozadí, načítání kreslí appka sama -->
     <style name="App" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowBackground">@color/noc</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:colorAccent">#d9b56e</item>
-        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+        <item name="android:colorAccent">#91c1fe</item>
+        <item name="android:windowSplashScreenBackground">@color/noc</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 </resources>

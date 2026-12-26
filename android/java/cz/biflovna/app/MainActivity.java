@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
     // ---------- stránka ----------
     private void open(String url) {
         web = new WebView(this);
-        web.setBackgroundColor(shown == 1 || shown == 3 ? 0xfffaf9f6 : Color.BLACK);
+        web.setBackgroundColor(shown == 1 || shown == 3 ? DEN : NOC);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -231,12 +231,14 @@ public class MainActivity extends Activity {
         return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : in.consumeSystemWindowInsets();
     }
 
-    /** Barva kolem stránky a barva ikon v lištách (na bílé tmavé, na černé bílé). */
+    private static final int NOC = 0xff090e1d, DEN = 0xffe6ebfc;    // stejné jako okraj pozadí ve stránce
+
+    /** Barva kolem stránky a barva ikon v lištách (na světlé tmavé, na tmavé bílé). */
     private void look(boolean light, boolean darkIcons) {
         int now = (light ? 1 : 0) | (darkIcons ? 2 : 0);
         if (now == shown) return;                                    // stránka se hlásí při každém přechodu, okno se mění jen občas
         shown = now;
-        int bg = light ? 0xfffaf9f6 : Color.BLACK;
+        int bg = light ? DEN : NOC;
         root.setBackgroundColor(bg);
         if (web != null) web.setBackgroundColor(bg);
         Window w = getWindow();

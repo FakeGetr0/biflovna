@@ -1,5 +1,5 @@
 // Zkouška okna pro Windows přesně tak, jak ho dostanou lidé. Běží na skryté ploše (pc/examples/plocha.rs), na obrazovce se nic neukáže.
-// Spuštění:  node scripts/kontrola-pc.mjs [okno] [schovane] [ukladani] [podruhe] [aktualizace] [pad] [instalator]      (bez výběru všechno, asi půl minuty)
+// Spuštění:  node scripts/kontrola-pc.mjs [okno] [nacitani] [schovane] [ukladani] [podruhe] [aktualizace] [pad] [instalator]      (bez výběru všechno, asi půl minuty)
 // Předtím:   cd pc && cargo build --release && cargo build --examples
 import { spawn, execFileSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -35,7 +35,9 @@ async function desk(name) {                                         // jedna skr
       d.page.setDefaultTimeout(8000); d.page.on("pageerror", e => d.bad("chyba ve stránce: " + e.message)); d.page.on("console", m => { if (m.type() === "error" && !/github\.io|neni\.txt|win\.ini/.test(m.text() + m.location().url)) d.bad("konzole: " + m.text()); });
       return d.page;
     },
-    ready: () => d.page.waitForFunction(() => window.__biflovna && !document.querySelector("#boot"), null, { polling: 50 }),
+    big: async () => { d.win = await d.wait(async () => { const w = (await d.main()); return w.h >= 500 && w; }, 12000, "velké okno"); },          // načítání běží v malém okně, to se pak změní na velké
+    ready: async () => { await d.page.waitForFunction(() => window.__biflovna && !document.querySelector("#boot"), null, { polling: 50 }); await d.big(); },
+    old: (min = 60) => { const f = path.join(d.data, "okno.txt"), t = Date.now() / 1000 - min * 60; fs.utimesSync(f, t, t); },                     // jako by se appka zavřela už dávno
     async close(how = [16, 0, 0]) { await say("posli", d.win.hwnd, ...how); await d.wait(async () => !(await say("zije", d.pid)).alive, 8000, "konec programu"); await d.br?.close().catch(() => {}); },
     shot: f => say("snimek", d.win.hwnd, path.join(TMP, f + ".bmp")),
     end: () => new Promise(r => { p.on("exit", r); p.stdin.end("konec\n"); setTimeout(() => p.kill(), 3000).unref(); }),
@@ -47,8 +49,8 @@ const offline = p => p.route(/^https:\/\/[^/]*github\.io\//, r => r.abort());
 
 const PARTS = {
   async okno(d) {
-    const p = await d.open(); await d.ready();
-    const w = d.win, t = await p.evaluate(() => ({ url: location.href, plat: window.__biflovna.PLATFORM, o: performance.timeOrigin, fcp: performance.getEntriesByType("paint").find(x => x.name === "first-contentful-paint")?.startTime || 0, t0: window.__T0, bg: getComputedStyle(document.documentElement).backgroundColor, w: innerWidth, dpr: devicePixelRatio, touch: isSecureContext }));
+    const p = await d.open(), m0 = d.win; const k0 = m0.dpi / 96; if (Math.abs(m0.w - 380 * k0) > 2 || Math.abs(m0.h - 300 * k0) > 2) d.bad(`načítací okno má ${m0.w}×${m0.h}`); await d.ready();
+    d.note(`velké okno za ${Date.now() - d.t} ms`); const w = d.win, t = await p.evaluate(() => ({ url: location.href, plat: window.__biflovna.PLATFORM, o: performance.timeOrigin, fcp: performance.getEntriesByType("paint").find(x => x.name === "first-contentful-paint")?.startTime || 0, t0: window.__T0, bg: getComputedStyle(document.documentElement).backgroundColor, w: innerWidth, dpr: devicePixelRatio, touch: isSecureContext }));
     const lost = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 400)); return [...document.images].filter(i => i.getAttribute("src")).filter(i => i.complete ? !i.naturalWidth : i.offsetParent).map(i => i.src.slice(0, 60)); });
     if (t.url !== "https://biflovna.localhost/" && !t.url.startsWith("https://biflovna.localhost/#")) d.bad("adresa " + t.url);
     if (t.plat !== "pc") d.bad("stránka nepoznala okno: " + t.plat); if (lost.length) d.bad("chybí obrázky: " + lost); if (!t.touch) d.bad("není zabezpečená adresa");
@@ -70,10 +72,23 @@ const PARTS = {
     const ws = (await d.say("okna")).filter(x => x.class === "Biflovna.Okno"); if (ws.length !== 1) d.bad(`po druhém spuštění je ${ws.length} oken`); await d.wait(async () => !(await d.wins(x => x.hwnd === w.hwnd))[0]?.min, 3000, "druhé spuštění má okno ukázat");
     const t0 = Date.now(); await d.close(); d.note(`zavření ${Date.now() - t0} ms`);
   },
+  // malé okno s kreslenou ikonou, pak na místě velké; kdo zavřel před chvílí, malé nedostane
+  async nacitani(d) {
+    const place = path.join(d.data, "okno.txt"), text = "120 90 1010 733 0 0", small = w => w.h < 500 * w.dpi / 96;
+    let p = await d.open(); const a = d.win; if (!small(a)) d.bad("první start nezačal malým oknem"); await p.waitForFunction(() => document.querySelector("#boot .okno1"));
+    const s = await p.evaluate(() => ({ c: document.documentElement.classList.contains("okenko"), w: innerWidth, h: innerHeight, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight })); if (!s.c || Math.abs(s.w - 380) > 2 || Math.abs(s.h - 300) > 2) d.bad("stránka malé okno nepoznala: " + JSON.stringify(s));
+    for (let i = 1; i < 5; i++) { await d.shot("nacitani" + i); await sleep(330); }
+    await d.ready(); const b = d.win; if (b.hwnd !== a.hwnd) d.bad("velké okno je jiné okno"); if (await p.evaluate(() => document.documentElement.classList.contains("okenko") || innerHeight < 420)) d.bad("stránka zůstala v malém režimu"); await sleep(1100); await d.shot("nacitani5"); await d.close();
+    if (!fs.existsSync(place)) d.bad("po zavření se neuložila poloha");
+    p = await d.open(); if (small(d.win)) d.bad("hned po zavření se zase načítá v malém okně"); await d.ready(); await d.close();                       // druhý start hned potom
+    fs.writeFileSync(place, text); d.old(); p = await d.open(); if (!small(d.win)) d.bad("po hodině má být načítání"); await d.close(); if (fs.readFileSync(place, "utf8").trim() !== text) d.bad("zavření během načítání přepsalo polohu: " + fs.readFileSync(place, "utf8"));
+    d.old(); await d.open(); await d.ready(); const w = d.win; if (w.x !== 120 || w.y !== 90 || w.w !== 1010 || w.h !== 733) d.bad(`velké okno je na ${w.x},${w.y} ${w.w}×${w.h}`); await d.close();
+    fs.writeFileSync(place, "120 90 1010 733 1 1"); d.old(); await d.open(); await d.shot("nacitani-svetle"); await d.ready(); if (!d.win.zoomed) d.bad("zvětšené okno se po načtení nezvětšilo"); await d.close(); d.note("malé okno, velké na svém místě, zavření v půlce");
+  },
   async schovane(d) {                                                 // Playwright drží stránku „viditelnou“, proto přímo přes DevTools
     await d.open(EXE, false); const pageUrl = await d.wait(async () => (await fetch(`http://127.0.0.1:${d.cdp}/json`).then(r => r.json()).catch(() => [])).find(x => x.type === "page")?.webSocketDebuggerUrl, 15000, "WebView2");
     const ws = new WebSocket(pageUrl); await new Promise(r => { ws.onopen = r; }); let n = 0; const ask = e => new Promise(r => { const id = ++n; ws.addEventListener("message", m => { const x = JSON.parse(m.data); if (x.id === id) r(x.result.result.value); }); ws.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression: e, awaitPromise: true, returnByValue: true } })); });
-    const look = "new Promise(r=>{let n=0;const f=()=>{n++;requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>r(document.visibilityState+' '+(n>5)),350)})"; await sleep(1800);
+    const look = "new Promise(r=>{let n=0;const f=()=>{n++;requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>r(document.visibilityState+' '+(n>5)),350)})"; await d.big(); await sleep(1200);
     const a = await ask(look), m0 = await d.say("pamet", d.pid); await d.say("stav", d.win.hwnd, 6); await sleep(700); const b = await ask(look); await sleep(1500); const m1 = await d.say("pamet", d.pid); await d.say("stav", d.win.hwnd, 9); await sleep(400); const c = await ask(look);
     if (a !== "visible true" || b !== "hidden false" || c !== "visible true") d.bad(`kreslení: otevřené ${a}, schované ${b}, vrácené ${c}`); d.note(`schované okno nekreslí, paměť ${mb(m0.private)} → ${mb(m1.private)}`); ws.close(); await d.close();
   },
@@ -138,7 +153,7 @@ const PARTS = {
   },
   // celý život instalace vedle té skutečné: přes verzi 1.x, tichá aktualizace z appky, odinstalace
   async instalator(d) {
-    const iscc = at("_nastroje/inno/ISCC.exe"), setup = path.join(TMP, "Biflovna-Setup.exe"), app = path.join(process.env.LOCALAPPDATA, "Programs", "Biflovna zkouška"), exe = path.join(app, "Biflovna.exe"), menu = path.join(process.env.APPDATA, "Microsoft/Windows/Start Menu/Programs/Biflovna zkouška.lnk");
+    const iscc = at("_nastroje/inno/ISCC.exe"), setup = path.join(TMP, "Biflovna-Setup.exe"), app = path.join(process.env.LOCALAPPDATA, "Programs", "Biflovna zkouska"), exe = path.join(app, "Biflovna.exe"), menu = path.join(process.env.APPDATA, "Microsoft/Windows/Start Menu/Programs/Biflovna zkouska.lnk");
     execFileSync(iscc, ["/Q", "/DAppVersion=99.0.0", "/DZkouska=1", at("installer/Biflovna.iss")]); d.note(`instalátor ${kb(fs.statSync(setup).size)}`);
     const run = async (file, ...a) => { const s = await d.say("start", file, ...a), t = Date.now(); if (s.error) throw new Error(s.error); await d.wait(async () => !(await d.say("zije", s.pid)).alive, 30000, "konec instalátoru"); return Date.now() - t; };
     const quiet = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"];
@@ -147,6 +162,11 @@ const PARTS = {
       const ms = await run(setup, ...quiet, "/NORELAUNCH"); if (fs.existsSync(path.join(app, "_internal"))) d.bad("po staré verzi zůstala složka _internal"); if (!fs.existsSync(exe) || fs.statSync(exe).size !== fs.statSync(EXE).size) d.bad("exe se nepřepsalo"); if (!fs.existsSync(menu)) d.bad("chybí zástupce v nabídce Start");
       await sleep(400); if ((await d.wins(w => w.class === "Biflovna.Okno")).length) d.bad("s /NORELAUNCH se appka otevřela");
       d.note(`instalace přes 1.x ${ms} ms, na disku ${kb(fs.readdirSync(app).reduce((s, f) => s + fs.statSync(path.join(app, f)).size, 0))}`);
+      // stará 1.x ještě běží, drží svoje soubory a sama spustila nový instalátor: ten počká a appku zase otevře
+      fs.mkdirSync(path.join(app, "_internal"), { recursive: true }); fs.copyFileSync("C:/Windows/System32/version.dll", path.join(app, "_internal", "drzena.dll")); fs.copyFileSync(FAKE, exe); const t1 = Date.now(), o = await d.say("start", exe, setup); if (o.error) throw new Error(o.error);
+      await d.wait(() => fs.existsSync(path.join(app, "_internal", "stav.txt")), 5000, "stará appka"); if (fs.readFileSync(path.join(app, "_internal", "stav.txt"), "utf8") !== "true") d.bad("zkouška: stará appka svůj soubor nedrží");
+      d.win = await d.wait(async () => (await d.wins(w => w.class === "Biflovna.Okno"))[0], 30000, "nová appka po přechodu z 1.x"); d.pid = d.win.pid; if (fs.existsSync(path.join(app, "_internal"))) d.bad("po přechodu z běžící 1.x zůstala složka _internal"); if (fs.statSync(exe).size !== fs.statSync(EXE).size) d.bad("po přechodu z běžící 1.x je tam pořád staré exe");
+      d.note(`přechod z běžící 1.x za ${((Date.now() - t1) / 1000).toFixed(1)} s`); await sleep(900); await d.close();
       // aktualizace z běžící appky: skutečný instalátor, Restartovat, appka se sama vrátí
       const nova = path.join(d.data, "nova"), b = fs.readFileSync(setup), sha = crypto.createHash("sha256").update(b).digest("hex"), link = fs.statSync(menu).mtimeMs; fs.mkdirSync(nova, { recursive: true }); fs.writeFileSync(path.join(nova, "Biflovna-99.0.0.exe"), b);
       const p = await d.open(exe); await p.route(/^https:\/\/[^/]*github\.io\/.*version\.json/, r => r.fulfill({ json: { version: "99.0.0", minApp: "2.0.0", contentHash: "x", contentDate: "2000-01-01", pc: "https://github.com/x/neni.exe", pcSha256: sha }, headers: { "access-control-allow-origin": "*" } })); await p.reload(); await d.ready(); await go(p, "#/nastaveni"); await p.waitForSelector('[data-do="update"]');
@@ -166,7 +186,9 @@ const PARTS = {
 
 const t0 = Date.now(), run = Object.keys(PARTS).filter(k => !only.length || only.includes(k));
 for (const f of [EXE, HELPER, FAKE]) if (!fs.existsSync(f)) { console.error("Chybí " + f + " (cd pc && cargo build --release && cargo build --examples)"); process.exit(1); }
-await Promise.all(run.map(async k => { const d = await desk(k); d.cdp = 9410 + run.indexOf(k); try { await PARTS[k](d); } catch (e) { d.bad(e.message.split("\n")[0]); await d.shot("chyba-" + k).catch(() => {}); } await d.end(); }));
+// dvě vlny: v první se měří start a velikost okna, osm oken naráz by se brzdilo navzájem
+const PRVNI = ["okno", "nacitani"], jedno = async k => { const d = await desk(k); d.cdp = 9410 + run.indexOf(k); try { await PARTS[k](d); } catch (e) { d.bad(e.message.split("\n")[0]); await d.shot("chyba-" + k).catch(() => {}); } await d.end(); };
+for (const vlna of [run.filter(k => PRVNI.includes(k)), run.filter(k => !PRVNI.includes(k))]) await Promise.all(vlna.map(jedno));
 console.log([...info, ...errors.map(e => "CHYBA " + e)].map(x => "  " + x).join("\n"));
 console.log(errors.length ? `\nChyb: ${errors.length}` : `\nV pořádku za ${Math.round((Date.now() - t0) / 1000)} s (verze ${VERSION}, exe ${kb(fs.statSync(EXE).size)}).`);
 process.exit(errors.length ? 1 : 0);

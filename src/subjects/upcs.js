@@ -468,24 +468,30 @@ Biflovna.subject({
 
   learn: `
 <div class="lc" id="L-zak"><h2>Základní pojmy</h2>
-<p>Síť tvoří uzly propojené přenosovým médiem. Každý uzel má síťovou kartu (NIC). Díky síti jdou sdílet data, disky i tiskárny.</p>
-<div data-w="pakety"></div>
-<p class="hl">Funkční počítač = hardware + operační systém. Funkční síť = hardware + komunikační protokol.</p>
-<table class="lt"><tr><th>Pojem</th><th>Co to je</th></tr>
-<tr><td>Paket</td><td>malá část dat, aby jeden přenos neucpal síť</td></tr>
-<tr><td>Adresa</td><td>jednoznačně určí odesílatele i adresáta</td></tr>
-<tr><td>Protokol</td><td>pravidla (software) pro navázání spojení a přenos dat</td></tr></table>
+<h3>Co je počítačová síť</h3>
+<ul><li><b>Síť</b> je propojení několika <b>uzlů</b> (nodes, stanic), které spolu komunikují.</li>
+<li>Tvoří ji <b>přenosové médium</b>, <b>síťová karta (NIC)</b> a další prvky.</li>
+<li>Sdílí <b>data, disky i tiskárny</b>.</li></ul>
+<p class="hl">Funkční počítač = hardware + operační systém.<br><b>Funkční síť = hardware + komunikační protokol.</b></p>
+<h3>Jak se data přenáší</h3>
+<ul><li><b>Pakety</b>: data se dělí na malé části, aby neucpala síť.</li>
+<li><b>Adresy</b>: odesílatel i adresát musí být určeni jednoznačně.</li>
+<li><b>Protokol</b>: společná pravidla, podle kterých přenos probíhá.</li>
+<li><b>Požadavky</b>: množství, rychlost, spolehlivost, univerzálnost.</li>
+<li><b>Limity</b>: rychlost média, různorodost, množství služeb, bezpečnost.</li></ul>
+<div data-w="pakety" data-t="Vyzkoušej: cesta paketů"></div>
 <h3>Přenosový protokol</h3>
-<p>Dělí se do hierarchických vrstev a nezávisí na implementaci. Najde okolní zařízení, nastaví přenos, pozná začátek a konec paketu, opraví chyby a ukončí komunikaci.</p>
-<div class="cmp"><div><strong>IPX/SPX</strong><p>Adresuje <b>MAC adresami</b> (sítě Novell). Rychlý, cesta je předem známá, ale jen v LAN. Na ústupu.</p></div>
-<div><strong>TCP/IP</strong><p>Adresuje <b>IP adresami</b> a hledá trasu. Celá rodina protokolů, na které běží Internet.</p></div></div>
-<p class="hl">Přenosový protokol (IP, IPX) data přenese sítí. Aplikační (HTTP, DNS) je předá konkrétní aplikaci.</p>
-<p>Od sítě chceme množství, rychlost, spolehlivost a univerzálnost. Omezuje ji rychlost média, různorodost, množství služeb a bezpečnost.</p>
+<ul><li>Je to <b>předpis (software)</b> pro navázání spojení a přenos dat.</li>
+<li>Dělí se do <b>hierarchických vrstev</b> a nezávisí na implementaci.</li>
+<li><b>Umí</b> najít okolní zařízení, nastavit přenos, poznat začátek a konec paketu, opravit chyby a ukončit komunikaci.</li></ul>
+<h3>IPX/SPX nebo TCP/IP</h3>
+<div class="cmp"><div><strong>IPX/SPX</strong><p>Adresuje <b>MAC adresami</b> (sítě Novell). Rychlý, cesta je předem známá, ale <b>jen v LAN</b>. Na ústupu.</p></div>
+<div><strong>TCP/IP</strong><p>Adresuje <b>IP adresami</b> a <b>hledá trasu</b>. Celá rodina protokolů, běží na ní Internet.</p></div></div>
+<p class="hl"><b>Přenosový</b> protokol (IP, IPX) data přenese sítí. <b>Aplikační</b> (HTTP, DNS) je předá konkrétní aplikaci.</p>
 </div>
 
 <div class="lc" id="L-osi"><h2>OSI vs TCP/IP, TCP vs UDP</h2>
-<h3>Jak zpráva projde vrstvami</h3>
-<div data-w="obal"></div>
+<h3>Sedm vrstev OSI</h3>
 <table class="lt"><tr><th>Vrstva OSI</th><th>Co dělá</th><th>Prvek</th><th>TCP/IP</th></tr>
 <tr><td>7&nbsp;Aplikační<small>data</small></td><td>služby pro aplikace</td><td></td><td rowspan="3">Aplikační</td></tr>
 <tr><td>6&nbsp;Prezentační<small>data</small></td><td>formát, kódování, šifrování</td><td></td></tr>
@@ -494,21 +500,24 @@ Biflovna.subject({
 <tr><td>3&nbsp;Síťová<small>paket</small></td><td><b>IP</b>, směrování</td><td><b>router</b></td><td>Síťová</td></tr>
 <tr><td>2&nbsp;Linková<small>rámec</small></td><td><b>MAC</b>, rámce, CRC</td><td><b>switch</b>, NIC</td><td rowspan="2">Síťové rozhraní</td></tr>
 <tr><td>1&nbsp;Fyzická<small>bity</small></td><td>signál, médium</td><td><b>hub</b>, repeater</td></tr></table>
-<p class="hl">Síťová vrstva je ve všech prvcích sítě. Transportní je jen v koncových zařízeních.</p>
-<table class="lt"><tr><th>Vrstva TCP/IP</th><th>Co do ní patří</th></tr>
-<tr><td>Aplikační</td><td>Telnet, FTP, HTTP, DHCP, DNS</td></tr>
-<tr><td>Transportní</td><td>TCP, UDP: přizpůsobí síť potřebám aplikace</td></tr>
-<tr><td>Síťová</td><td>IP, ARP, RARP, ICMP, IGMP, IGRP, IPSEC</td></tr>
-<tr><td>Síťové rozhraní</td><td>Ethernet, Token Ring, FDDI</td></tr></table>
+<div data-w="obal" data-t="Vyzkoušej: zpráva prochází vrstvami"></div>
+<h3>Čtyři vrstvy TCP/IP</h3>
+<ul><li><b>Aplikační</b>: programy, které síť využívají (Telnet, FTP, HTTP, DHCP, DNS).</li>
+<li><b>Transportní</b>: TCP a UDP, přizpůsobí síť potřebám aplikace. Je <b>jen v koncových zařízeních</b>.</li>
+<li><b>Síťová</b>: adresace a směrování (IP, ARP, RARP, ICMP, IGMP, IGRP, IPSEC). Je <b>ve všech prvcích sítě</b>.</li>
+<li><b>Síťové rozhraní</b>: přístup k médiu (Ethernet, Token Ring, FDDI).</li></ul>
 <h3>TCP nebo UDP</h3>
-<div data-w="tcpudp"></div>
-<div class="cmp"><div class="yes"><strong>TCP, spolehlivý</strong><p>Naváže spojení, posílá po částech, příjem potvrzuje a hlídá pořadí. <b>WWW, e-mail, SSH.</b></p></div>
-<div class="no"><strong>UDP, jednoduchý</strong><p>Bez spojení, celý blok v jednom datagramu. Data se můžou ztratit, přehodit nebo dojít víckrát. <b>DNS, DHCP, VoIP, online hry.</b></p></div></div>
-<p class="hl">Spojení určuje IP adresa + port + transportní protokol. Port rozliší aplikace na jednom počítači.</p>
-<p>DNS používá TCP i UDP.</p>
+<div class="cmp"><div class="yes"><strong>TCP, spolehlivý</strong><p><b>Naváže spojení</b>, posílá <b>po částech</b>, příjem <b>potvrzuje</b> a hlídá <b>pořadí</b>.</p><p>WWW, e-mail, SSH</p></div>
+<div class="no"><strong>UDP, jednoduchý</strong><p><b>Bez spojení</b>, celý blok v jednom datagramu. Data se můžou <b>ztratit, přehodit nebo dojít víckrát</b>.</p><p>DNS, DHCP, VoIP, online hry</p></div></div>
+<div data-w="tcpudp" data-t="Vyzkoušej: ztracený paket"></div>
+<h3>Porty</h3>
+<ul><li><b>Port</b> je domluvené číslo, které na jednom počítači rozliší aplikace.</li>
+<li>DNS používá <b>TCP i UDP</b>.</li></ul>
+<p class="hl">Spojení aplikace určuje <b>IP adresa + port + transportní protokol</b>.</p>
 </div>
 
 <div class="lc" id="L-pro"><h2>Aplikační protokoly</h2>
+<div data-w="protokoly" data-t="Kdo co zařídí"></div>
 <h3>Adresy a web</h3>
 <table class="lt"><tr><td>DNS</td><td>překládá doménová jména na IP adresy</td></tr>
 <tr><td>DHCP</td><td>automaticky přiděluje IP adresy</td></tr>
@@ -562,16 +571,20 @@ Biflovna.subject({
 </div>
 
 <div class="lc" id="L-msk"><h2>Maska, brána, DHCP</h2>
-<p>Zařízení potřebuje pět údajů: IP adresu, masku, bránu, adresu DHCP a adresu DNS.</p>
-<h3>Maska</h3>
-<div data-w="maska"></div>
-<p class="hl">Jedničky v masce jsou síť, nuly počítač. V jedné síti musí mít zařízení stejnou masku i stejné první bity adresy.</p>
-<p><b>Brána</b> je adresa routeru, přes který jde všechno mimo domácí síť. Zvykem je konec .1.</p>
+<h3>Maska a brána</h3>
+<ul><li>Zařízení potřebuje <b>IP adresu, masku, bránu, DHCP a DNS</b>.</li>
+<li><b>Maska</b> má 32 bitů: <b>jedničky = síť, nuly = počítač</b>.</li>
+<li>V jedné síti musí mít zařízení <b>stejnou masku i stejné první bity</b> adresy.</li>
+<li><b>Brána</b> je adresa routeru, přes který jde všechno mimo domácí síť. Zvykem je konec .1.</li></ul>
+<div data-w="maska" data-t="Vyzkoušej: jsou ve stejné síti?"></div>
 <h3>Podsítě</h3>
-<p>Každý půjčený bit dá dvakrát víc podsítí o poloviční velikosti. První adresa je <b>adresa sítě</b>, poslední <b>broadcast</b>, zařízení je dostat nesmí.</p>
+<ul><li>Každý <b>půjčený bit</b> dá dvakrát víc podsítí o poloviční velikosti.</li>
+<li>První adresa je <b>adresa sítě</b>, poslední <b>broadcast</b>.</li>
+<li>Tyhle dvě zařízení dostat <b>nesmí</b>.</li></ul>
 <h3>DHCP</h3>
-<p>Server pozná zařízení podle MAC adresy a přidělí mu IP z nastaveného rozsahu.</p>
-<div class="cmp"><div><strong>Dynamicky</strong><p>Pracovní stanice.</p></div><div><strong>Staticky</strong><p>Servery, routery a switche. Ruční nastavení má být výjimka.</p></div></div>
+<ul><li>Zařízení pozná podle <b>MAC adresy</b> a přidělí mu IP z nastaveného rozsahu.</li>
+<li><b>Dynamicky</b>: pracovní stanice.</li>
+<li><b>Staticky</b>: servery, routery a switche. Ruční nastavení má být výjimka.</li></ul>
 </div>
 
 <div class="lc" id="L-dns"><h2>DNS a URL</h2>
@@ -788,6 +801,7 @@ Biflovna.subject({
 <p>Fyzické nebo virtuální objekty se senzory a softwarem, které si vyměňují data. Jednotná definice není, nemusí jít ani o Internet.</p>
 <p class="hl">Cílem je řízení bez zásahu člověka: méně chyb, rychlejší reakce, lepší řízení. Spojuje se s Industry 4.0.</p>
 <h3>Cesta dat</h3>
+<div data-w="iot"></div>
 <table class="lt"><tr><th>Část</th><th>Co dělá</th></tr>
 <tr><td>Věci</td><td>jednoduchá zařízení, vyrábějí „malá data“: teplotu, vlhkost, polohu</td></tr>
 <tr><td>Lokální brána</td><td>základní logika, data shromáždí a pošle dál</td></tr>

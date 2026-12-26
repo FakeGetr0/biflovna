@@ -10,8 +10,8 @@ const size = () => { const f = store.get("biflovna.font", 15); return SIZES.some
 export function applyLook() {
   const t = store.get("biflovna.theme", null) === "light" ? "light" : "dark", el = document.documentElement;
   el.dataset.theme = t; el.style.setProperty("--fs", size() + "px");
-  $$('meta[name="theme-color"]').forEach(m => { m.content = t === "dark" ? "#000000" : "#faf9f6"; });
-  tint(t === "light", $("#view .hero"));
+  $$('meta[name="theme-color"]').forEach(m => { m.content = t === "dark" ? "#090e1d" : "#e6ebfc"; });
+  tint(t === "light");
 }
 export function settings(keep) {
   const th = document.documentElement.dataset.theme, fs = size();
@@ -21,7 +21,7 @@ export function settings(keep) {
   screen(`${top("#/", "Předměty")}<h1 class="h1">Nastavení</h1>
     ${updateLabel()}
     <div class="rows box sklo">
-      <div class="row col"><span class="gr">Pozadí</span>${seg([["dark", "Černé"], ["light", "Bílé"]], th, "theme")}</div>
+      <div class="row col"><span class="gr">Vzhled</span>${seg([["dark", `${ic("mesic")}Tmavý`], ["light", `${ic("slunce")}Světlý`]], th, "theme")}</div>
       <div class="row col"><span class="gr">Písmo v zápiscích</span>${seg(SIZES, fs, "font")}</div>
     </div>
     <h2 class="h2">Statistiky</h2>

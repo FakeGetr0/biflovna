@@ -11,7 +11,8 @@ import * as esbuild from "esbuild";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const at = (...p) => path.join(ROOT, ...p), read = p => fs.readFileSync(at(p), "utf8");
 const pkg = JSON.parse(read("package.json"));
-const OUT = at("dist", "www"), TARGET = ["safari15", "chrome100"];
+const UKAZKA = process.argv.includes("--ukazka");                                      // zkušební vzhled do dist/ukazka: s přepínačem barev, bez aktualizací
+const OUT = at("dist", UKAZKA ? "ukazka" : "www"), TARGET = ["safari15", "chrome100"];
 const sha = (s, n = 10) => crypto.createHash("sha256").update(s).digest("hex").slice(0, n);
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "icons"), { recursive: true });
@@ -45,27 +46,27 @@ const pdf = text(await esbuild.build({ ...opts, entryPoints: ["src/pdf.js"], glo
 const pdfFile = `pdf-${sha(pdf)}.js`;
 fs.writeFileSync(path.join(OUT, pdfFile), pdf);
 const js = text(await esbuild.build({ ...opts, entryPoints: ["src/app/start.js"],
-  define: { __VERSION__: JSON.stringify(pkg.version), __CONTENT__: JSON.stringify({ hash, date }), __UPDATE_URL__: JSON.stringify(webUrl) } }));
+  define: { __VERSION__: JSON.stringify(pkg.version), __CONTENT__: JSON.stringify({ hash, date }), __UPDATE_URL__: JSON.stringify(UKAZKA ? "" : webUrl), __UKAZKA__: String(UKAZKA) } }));
 const css = (await esbuild.transform(read("assets/fonts.css") + read("src/styles.css"), { loader: "css", minify: true, target: TARGET, charset: "utf8", legalComments: "none" })).code.trim();
 // barva pozadí ještě před prvním vykreslením, ať bílý motiv neblikne černě
 // a kdo appku zavřel před chvílí, nečeká na načítací animaci
-const look = `window.__T0=performance.now();window.__PDF=${JSON.stringify(pdfFile)};try{if(JSON.parse(localStorage.getItem("biflovna.theme"))==="light")document.documentElement.dataset.theme="light";if(Date.now()-localStorage.getItem("biflovna.at")<6e5)document.getElementById("boot").remove()}catch(e){}`
+const look = `window.__T0=performance.now();window.__PDF=${JSON.stringify(pdfFile)};try{if(JSON.parse(localStorage.getItem("biflovna.theme"))==="light")document.documentElement.dataset.theme="light";if(!document.documentElement.classList.contains("okenko")&&Date.now()-localStorage.getItem("biflovna.at")<${UKAZKA ? 3e3 : 6e5})document.getElementById("boot").remove()}catch(e){}`
   // Android: okraje pod lištami telefonu
   + `if(window.AndroidHost){const s=document.documentElement.style;(window.__insets=(t,b)=>{s.setProperty("--top",t+"px");s.setProperty("--bot",b+"px")})(...AndroidHost.insets().split(" "))}`;
 const h64 = s => `'sha256-${crypto.createHash("sha256").update(s).digest("base64")}'`;
 const origin = u ? " " + u.origin : "";
 const csp = `default-src 'none';script-src 'self' ${h64(look)} ${h64(js)};style-src 'unsafe-inline';img-src 'self' data:${origin};font-src data:;connect-src 'self'${origin};manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'`;
-const webp = f => "data:image/webp;base64," + fs.readFileSync(at("src", "obrazy", f)).toString("base64");
 const png = f => "data:image/png;base64," + fs.readFileSync(at("build", "icons", f)).toString("base64");
 const html = read("src/index.html").replace(/\r\n/g, "\n").replace(/^\s+/gm, "").replace(/>\n+</g, "><")          // zhustit jen kostru, vložený kód už ne (otisk v CSP)
   .replace("<!--CSP-->", () => `<meta http-equiv="Content-Security-Policy" content="${csp}">`)
   .replace("<!--PWA-->", () => `<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Biflovna">`)
-  .replace("%%FAVICON%%", () => png("icon-32.png")).replace("%%BEZ%%", () => webp("kniha-bez.webp")).replace("%%KNIHA%%", () => webp("kniha-m.webp"))
+  .replace("%%FAVICON%%", () => png("icon-32.png"))
   .replace("%%CSS%%", () => css).replace("%%LOOK%%", () => look).replace("%%CONTENT%%", contentFile).replace("%%JS%%", () => js);
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 
 fs.mkdirSync(path.join(OUT, "obrazy"), { recursive: true });
-fs.copyFileSync(at("src", "obrazy", "kniha.webp"), path.join(OUT, "obrazy", "kniha.webp"));
+const OBRAZY = ["pozadi-noc.webp", "pozadi-den.webp", "pozadi-noc-tel.webp", "pozadi-den-tel.webp"];
+for (const f of OBRAZY) fs.copyFileSync(at("src", "obrazy", f), path.join(OUT, "obrazy", f));
 
 // ---------- obrázky seminářů: src/seminare/<předmět>/ → dist/www/sem/<předmět>/ ----------
 const semSrc = at("src", "seminare"), semFiles = [];
@@ -86,14 +87,14 @@ for (const f of ["icon-192.png", "icon-512.png", "maskable-192.png", "maskable-5
   if (fs.existsSync(at("build", "icons", f))) fs.copyFileSync(at("build", "icons", f), path.join(OUT, "icons", f));
 fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
   name: "Biflovna", short_name: "Biflovna", lang: "cs", description: "Testy a zápisky ke zkouškám. Funguje i bez internetu.",
-  start_url: "./", scope: "./", display: "standalone", background_color: "#000000", theme_color: "#000000",
+  start_url: "./", scope: "./", display: "standalone", background_color: "#090e1d", theme_color: "#090e1d",
   icons: [
     { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
     { src: "icons/maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
     { src: "icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
   ],
 }));
-const cache = ["./", "index.html", "manifest.webmanifest", contentFile, pdfFile, "obrazy/kniha.webp", "icons/apple-touch-180.png", ...semFiles];
+const cache = ["./", "index.html", "manifest.webmanifest", contentFile, pdfFile, ...OBRAZY.map(f => "obrazy/" + f), "icons/apple-touch-180.png", ...semFiles];
 fs.writeFileSync(path.join(OUT, "sw.js"), `const C="biflovna-${pkg.version}-${sha(html + contentJson + pdf, 8)}",F=${JSON.stringify(cache)};
 // soubory se berou přímo ze sítě (GitHub Pages mají 10min cache, jinak by se pod novým názvem uložila stará stránka)
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});

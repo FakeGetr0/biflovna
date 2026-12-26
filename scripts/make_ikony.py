@@ -1,5 +1,5 @@
 """Nakreslí ikony Biflovny do build/icons/: PNG pro web a Android, .ico pro Windows, obrázky instalátoru.
-Černá kniha shora: slonovinové „B“ a zlatá záložka, stejné barvy jako obraz na úvodu.
+Tmavě modrá dlaždice a „B“, jehož noha je záložka: stejná značka, jaká se kreslí při načítání (#boot v src/index.html).
 Spuštění: uv run --no-project --python 3.13 --with resvg-py --with pillow python scripts/make_ikony.py
 """
 import io
@@ -11,40 +11,37 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "icons"
-# obrys „B“ (Playfair Display 600, licence OFL) v síti 1000, výška 708
-B = "M36.4 0Q60.7 1 100.1 2T178.4 3Q226.6 3 270.8 2T333.4 1Q451.2 1 509.8 45T568.4 158Q568.4 193 549.7 228.1T490.5 291.1T384.8 333.2V335.2Q473.4 343.2 524.9 370.5T598.4 435.4T620.4 514Q620.4 575 588.9 618.3T498.1 684.8T356.4 708Q333.6 708 288.7 706.5T180.4 705Q139.4 705 100.1 705.5T36.4 706V688Q69.2 686 85.7 680T107.8 656T113.4 602V106Q113.4 69 107.7 51.5T85.4 27.5T36.4 20ZM316.4 20Q275.4 20 262.9 37T250.4 106V602Q250.4 637 256.1 655T276.9 679T321.4 685Q402.6 685 439.5 639.5T476.4 510Q476.4 433 436.9 391T306.4 349H215.4V332H301.4Q352.4 332 380 309.5T418 249.5T428.4 169Q428.4 95 402.4 57.5T316.4 20Z"
+# síť 100 × 100: B = bříška jedním tahem, NOHA = záložka (z B kreslí i jednobarevnou ikonu build-android.mjs)
+B = "M38 25.5H55.5a11.7 11.7 0 0 1 0 23.4H38H58.5a12.3 12.3 0 0 1 0 24.6H38"
+NOHA = "M25 25a5.7 5.7 0 0 1 5.7-5.7H39.5V87l-7.25-7L25 87z"
+NOC = (9, 14, 29)
 DEFS = """<defs>
-<linearGradient id="k" x1="0" y1="0" x2=".72" y2="1"><stop offset="0" stop-color="#312c24"/><stop offset=".42" stop-color="#15130f"/><stop offset="1" stop-color="#050403"/></linearGradient>
-<radialGradient id="s" cx=".24" cy=".04" r=".8"><stop offset="0" stop-color="#ffeccb" stop-opacity=".2"/><stop offset="1" stop-color="#ffeccb" stop-opacity="0"/></radialGradient>
-<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0d2" stop-opacity=".62"/><stop offset=".3" stop-color="#ffe6b4" stop-opacity=".2"/><stop offset="1" stop-color="#e0ad55" stop-opacity=".34"/></linearGradient>
-<linearGradient id="b" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset=".55" stop-color="#efe6d2"/><stop offset="1" stop-color="#cdbb95"/></linearGradient>
-<linearGradient id="z" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a87527"/><stop offset=".2" stop-color="#f0cd7e"/><stop offset=".36" stop-color="#fff3c9"/><stop offset=".56" stop-color="#deac4c"/><stop offset="1" stop-color="#8b5c1b"/></linearGradient>
-<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22305c"/><stop offset="1" stop-color="#0b1022"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".62"/><stop offset=".45" stop-color="#cfe0ff" stop-opacity=".1"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".32"/></linearGradient>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="42" y1="18" x2="70" y2="80"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c5d5fb"/></linearGradient>
+<linearGradient id="t" gradientUnits="userSpaceOnUse" x1="39" y1="0" x2="51" y2="0"><stop offset="0" stop-color="#0a1648" stop-opacity=".62"/><stop offset="1" stop-color="#0a1648" stop-opacity="0"/></linearGradient>
+<linearGradient id="z" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="87"><stop offset="0" stop-color="#a5dcff"/><stop offset=".5" stop-color="#4f8bff"/><stop offset="1" stop-color="#3a56f2"/></linearGradient>
 </defs>"""
+S = 512
+PLOCHA = f'<rect width="{S}" height="{S}" fill="url(#k)"/>'
 
 
-def mark(cx, cy, u, ribbon=True, big=False, top=None):
-    """Písmeno a záložka ve čtverci o straně u se středem (cx, cy). top = odkud záložka visí (telefon si ikonu ořízne sám)."""
-    h = u * (.66 if big else .43)
-    k = h / 708
-    x, y = cx - 328 * k - (0 if big or not ribbon else u * .035), cy - h / 2 + (0 if big or not ribbon else u * .05)
-    s = f'<path transform="translate({x:.2f} {y + u * .012:.2f}) scale({k:.5f})" d="{B}" fill="#000" opacity=".45"/><path transform="translate({x:.2f} {y:.2f}) scale({k:.5f})" d="{B}" fill="url(#b)"/>'
-    if ribbon:
-        w, rx, y0, y1 = u * .132, cx + u * .168, cy - u / 2 if top is None else top, cy - u * .015
-        p = lambda o: f"M{rx + o:.2f} {y0:.2f}h{w:.2f}V{y1 + o:.2f}l{-w / 2:.2f} {-u * .056:.2f}l{-w / 2:.2f} {u * .056:.2f}z"
-        s += f'<path d="{p(u * .012)}" fill="#000" opacity=".42"/><path d="{p(0)}" fill="url(#z)"/><path d="{p(0)}" fill="url(#t)"/>'
-    return s
+def mark(u, tah=12.5):
+    """Značka se středem uprostřed; u = strana dlaždice v síti 512."""
+    k = u / 100
+    return (f'<g transform="translate({S / 2 - 51 * k:.3f} {S / 2 - 52 * k:.3f}) scale({k:.5f})"><path d="{B}" fill="none" stroke="url(#b)" stroke-width="{tah}" stroke-linejoin="round"/>'
+            f'<path d="{B}" fill="none" stroke="url(#t)" stroke-width="{tah}" stroke-linejoin="round"/><path d="{NOHA}" fill="url(#z)"/></g>')
 
 
 def svg(kind, n):
-    S = 512
-    body = {"full": lambda: f'<clipPath id="c"><rect width="{S}" height="{S}" rx="115"/></clipPath><g clip-path="url(#c)"><rect width="{S}" height="{S}" fill="url(#k)"/><rect width="{S}" height="{S}" fill="url(#s)"/>{mark(256, 256, S, n >= 32, n < 32)}</g>'
-                             f'<rect x="{(e := max(4, S / n * .5)):.2f}" y="{e:.2f}" width="{S - 2 * e:.2f}" height="{S - 2 * e:.2f}" rx="{115 - e:.2f}" fill="none" stroke="url(#r)" stroke-width="{2 * e:.2f}" clip-path="url(#c)"/>',
-            "round": lambda: f'<clipPath id="c"><circle cx="256" cy="256" r="256"/></clipPath><g clip-path="url(#c)"><rect width="{S}" height="{S}" fill="url(#k)"/><rect width="{S}" height="{S}" fill="url(#s)"/>{mark(256, 262, S * .94, top=0)}</g>',
-            "bleed": lambda: f'<rect width="{S}" height="{S}" fill="url(#k)"/><rect width="{S}" height="{S}" fill="url(#s)"/>{mark(256, 256, S * .8, top=0)}',
-            "apple": lambda: f'<rect width="{S}" height="{S}" fill="url(#k)"/><rect width="{S}" height="{S}" fill="url(#s)"/>{mark(256, 256, S)}',
-            "bg": lambda: f'<rect width="{S}" height="{S}" fill="url(#k)"/><rect width="{S}" height="{S}" fill="url(#s)"/>',
-            "fg": lambda: mark(256, 256, S * .6, top=0)}[kind]()
+    e = max(3, S / n * .5)
+    body = {"full": lambda: f'<clipPath id="c"><rect width="{S}" height="{S}" rx="140"/></clipPath><g clip-path="url(#c)">{PLOCHA}{mark(S * (1.24 if n <= 24 else 1.12 if n <= 40 else 1), 12.5)}</g>'
+                             f'<rect x="{e:.2f}" y="{e:.2f}" width="{S - 2 * e:.2f}" height="{S - 2 * e:.2f}" rx="{140 - e:.2f}" fill="none" stroke="url(#r)" stroke-width="{2 * e:.2f}" clip-path="url(#c)"/>',
+            "round": lambda: f'<clipPath id="c"><circle cx="256" cy="256" r="256"/></clipPath><g clip-path="url(#c)">{PLOCHA}{mark(S * .86)}</g>',
+            "bleed": lambda: f'{PLOCHA}{mark(S * .8)}',
+            "apple": lambda: f'{PLOCHA}{mark(S * .98)}',
+            "bg": lambda: PLOCHA,
+            "fg": lambda: mark(S * .6)}[kind]()
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {S} {S}" width="{n}" height="{n}">{DEFS}{body}</svg>'
 
 
@@ -96,10 +93,11 @@ for n, raw in parts:
     head += struct.pack("<BBBBHHII", n % 256, n % 256, 0, 0, 1, 32, len(raw), off + len(body)); body += raw
 (OUT / "icon.ico").write_bytes(head + body)
 
-# instalátor: výřez z obrazu knihy (záložka a zlatá hrana), vpravo nahoře malá ikona
-src = ROOT / "src" / "obrazy" / "instalator.webp"
+# instalátor: výřez z pozadí appky a na něm značka, vpravo nahoře malá ikona
+src = Image.open(ROOT / "src" / "obrazy" / "pozadi-noc-tel.webp").convert("RGB")
 for n, h in ((164, 314), (328, 628)):
-    Image.open(src).convert("RGB").resize((n, h), Image.LANCZOS).save(OUT / f"wizard-{n}.bmp")
+    w = min(src.width, src.height * n // h); im = src.crop(((src.width - w) // 2, 0, (src.width + w) // 2, w * h // n)).resize((n, h), Image.LANCZOS)
+    m = round(n * .46); ic = draw("full", m); im.paste(ic, ((n - m) // 2, round(h * .3)), ic); im.save(OUT / f"wizard-{n}.bmp")
 for n in (55, 110):
-    im = Image.new("RGB", (n, n), (0, 0, 0)); m = round(n * .62); ic = draw("full", m); im.paste(ic, (n - m - n // 6, n // 6), ic); im.save(OUT / f"wizsmall-{n}.bmp")
+    im = Image.new("RGB", (n, n), NOC); m = round(n * .62); ic = draw("full", m); im.paste(ic, (n - m - n // 6, n // 6), ic); im.save(OUT / f"wizsmall-{n}.bmp")
 print("ikony:", ", ".join(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(OUT.glob("*")) if p.suffix in (".png", ".ico", ".bmp")))

@@ -3,10 +3,10 @@
 import { build } from "esbuild";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path"; import fs from "node:fs"; import vm from "node:vm";
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), N = +process.argv[2] || 600, OUT = path.join(ROOT, "build", "kontrola-priklady.mjs");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), N = +process.argv[2] || 600, OUT = path.join(ROOT, "build", `kontrola-priklady-${process.pid}.mjs`); process.on("exit", () => fs.rmSync(OUT, { force: true }));      // vlastní soubor, ať jde pustit i víckrát zároveň
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-await build({ stdin: { contents: 'export { GEN } from "./src/app/priklady.js"; export { norm } from "./src/app/norma.js"; export { parse, minimal } from "./src/app/hra-cisla.js";', resolveDir: ROOT }, bundle: true, format: "esm", outfile: OUT, define: { __VERSION__: '"0"', __CONTENT__: "{}", __UPDATE_URL__: '""' }, logLevel: "error" });
-const { GEN, norm, parse, minimal } = await import(pathToFileURL(OUT) + "?" + Date.now());
+await build({ stdin: { contents: 'export { GEN } from "./src/app/priklady.js"; export { norm } from "./src/app/norma.js"; export { parse, minimal } from "./src/app/hra-cisla.js"; export { ULOHY, ZDROJ, zhodnot, zkusAlgoritmus, vzorove, pruchod } from "./src/app/algoritmy.js"; export { cti, spust, srovnej } from "./src/app/zapis.js";', resolveDir: ROOT }, bundle: true, format: "esm", outfile: OUT, define: { __VERSION__: '"0"', __CONTENT__: "{}", __UPDATE_URL__: '""' }, logLevel: "error" });
+const { GEN, norm, parse, minimal, ULOHY, ZDROJ, zhodnot, zkusAlgoritmus, vzorove, pruchod, cti, spust, srovnej } = await import(pathToFileURL(OUT) + "?" + Date.now());
 const err = new Map(), bad = (id, t) => { const k = id + ": " + t.replace(/\d+/g, "#").slice(0, 60); if (!err.has(k)) err.set(k, `${id}: ${t}`); };
 
 // ---------- nezávislé přepočty ----------
@@ -23,7 +23,7 @@ function truth(f) {
 }
 const cpp = (code, inputs = []) => {                    // ukázky v C++ se přepíšou na JavaScript a opravdu spustí
   let src = code.replace(/\blong |\bint |\bfloat |\bvoid /g, m => m === "void " ? "function " : "let ").replace(/let (\w+)\((?:let )?/g, "function $1(").replace(/function (\w+)\(let /g, "function $1(").replace(/, let &?/g, ", ").replace(/let &/g, "").replace(/char Z;/g, "let Z;").replace(/cin >> Z;/g, "Z = __in.shift();").replace(/cout << ([^;]+);/g, (_, x) => "__out.push(" + x.split("<<").map(t => t.trim() === "endl" ? '"\\n"' : t.trim()).join(",") + ");");
-  return { src, run: call => { const c = { __out: [], __in: [...inputs], Math }; vm.runInNewContext(src + "\n" + (call ? `__r = ${call};` : ""), c, { timeout: 500 }); return { out: c.__out.join(""), r: c.__r, c }; } };
+  return { src, run: call => { const c = { __out: [], __in: [...inputs], Math }; vm.runInNewContext(src + "\n" + (call ? `__r = ${call};` : ""), c, { timeout: 5000 }); return { out: c.__out.join(""), r: c.__r, c }; } };
 };
 const V = {
   "z-do10": g => { const [s, z] = num(g.q, /\((\w+)\)_\{(\d+)\}/); return parseInt(s, z) === +g.fill[0].ok; },
@@ -41,7 +41,6 @@ const V = {
   "h-dmin": g => { const w = num(g.q, /X = ([01]+), Y = ([01]+), Z = ([01]+)/), d = Math.min(...[[0, 1], [0, 2], [1, 2]].map(([i, j]) => [...w[i]].filter((c, k) => c !== w[j][k]).length)); return d === +g.fill[0].ok && g.fill[1].ok === (d >= 3 ? "samoopravný" : d === 2 ? "zabezpečující" : "obyčejný"); },
   "h-kolik": g => { const d = +num(g.q, /vzdálenost (\d+)/)[0]; return +g.fill[0].ok === d - 1 && +g.fill[1].ok === Math.floor((d - 1) / 2); },
   "h-parita": g => { const w = num(g.q, /slovu ([01]+)/)[0], n = w.split("1").length - 1; return (n + +g.fill[0].ok) % 2 === 0 && (n + +g.fill[1].ok) % 2 === 1; },
-  "i-rada": g => { const r = Object.fromEntries([["A", num(g.q, /A = \((\w+)\)/)[0]], ["B", num(g.q, /B = \((\w+)\)/)[0]]].map(([k, v]) => [k, parseInt(v, 16)])); for (const l of g.code.split("\n")) { const [, o, x, y] = l.match(/(\w+) (\w), (\w)/); r[y] = o === "AND" ? r[x] & r[y] : o === "OR" ? r[x] | r[y] : r[x] ^ r[y]; } return r.A === parseInt(g.fill[0].ok, 16) && r.B === parseInt(g.fill[1].ok, 16); },
   "i-maska": g => { const at = num(g.q, /číslo ([\d, ]+) a/)[0].split(", ").map(Number), o = g.fill[0].ok, m = parseInt(g.fill[1].ok, 16); for (let t = 0; t < 20; t++) { const a = Math.random() * 65536 | 0, r = o === "AND" ? a & m : o === "OR" ? a | m : a ^ m; for (let i = 0; i < 16; i++) { const b = a >> (15 - i) & 1, c = r >> (15 - i) & 1, want = at.includes(i) ? (/vynul/.test(g.q) ? 0 : /nastavit/.test(g.q) ? 1 : 1 - b) : b; if (c !== want) return false; } } return true; },
   "c-rozsah": g => { const n = +num(g.q, /do (\d+)bitov/)[0], h = 2 ** (n - 1), [a, b] = [M(g.fill[0].ok), M(g.fill[1].ok)]; return /přímého/.test(g.q) ? a === 1 - h && b === h - 1 : /posunutou/.test(g.q) ? a === 1 - h && b === h : a === -h && b === h - 1; },
   "c-posun": g => { const [x, n] = num(g.q, /číslo (−?\d+) v (\d+)bitov/); return bin(g.fill[0].ok) === M(x) + 2 ** (n - 1) - 1 && g.fill[0].ok.length === +n; },
@@ -56,7 +55,6 @@ const V = {
   "a-modcyklus": g => { const [a, b] = num(g.q, /A = (\d+) a B = (\d+)/).map(Number); return +g.fill[0].ok === Math.floor(a / b) && +g.fill[1].ok === a % b; },
   "a-diagram": g => { const A = num(g.q, /posloupnost ([\d, ]+)\?/)[0].split(", ").map(Number), t = [...g.fig.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(m => m[1].replace(/&gt;/g, ">")); const cond = t.find(x => /^A\[I\]/.test(x)), a1 = t.find(x => /^Vysl := /.test(x)), a2 = t.find(x => /^Prom := /.test(x)); let Vysl = 0, Prom = 0; A.forEach((v, i) => { const c = /≠ 0/.test(cond) ? v % 2 !== 0 : /= 0/.test(cond) ? v % 2 === 0 : /> Vysl/.test(cond) ? v > Vysl : v > +cond.match(/> (\d+)/)[1]; if (c) { Vysl = /\+/.test(a1) ? Vysl + v : v; Prom = /\+/.test(a2) ? Prom + 1 : i + 1; } }); return Prom === +g.fill[0].ok && Vysl === +g.fill[1].ok; },
   "a-cteni": g => { const S = num(g.q, /hodnot ([\d, ]+)\./)[0].split(", ").map(Number); let p = /Prom1 := 1/.test(g.fig) ? 1 : 0, r = 0; const sum = /Prom2 \+ Číslo/.test(g.fig); for (const c of S) { if (c === 0) break; if (c % 2 === 0) p++; else r += sum ? c : 1; } return p === +g.fill[0].ok && r === +g.fill[1].ok; },
-  "a-hodnoty": g => { const [x0, y0, z0, n] = num(g.code, /x := (\d+);\ny := (\d+);\nz := (\d+);\npro i od 1 do (\d+)/).map(Number); let x = x0, y = y0, z = z0; for (let i = 0; i < n; i++) { x--; y += 2; z = z >> 1; } return x === +g.fill[0].ok && y === +g.fill[1].ok && z === +g.fill[2].ok; },
   "p-for": g => cpp(g.code).run().out === g.fill[0].ok + "" || cpp(g.code).run().out === String(g.fill[0].ok),
   "p-dowhile": g => { const r = cpp(g.code.replace(/int I = (\d+), C = 0;/, "I = $1; C = 0;")).run(); return r.c.C === +g.fill[0].ok; },
   "p-odkaz": g => { const [x, y] = num(g.q, /X = (\d+) a Y = (\d+)/).map(Number); return Math.floor(x / y) === +g.fill[0].ok && (/&A/.test(g.code) ? x % y : x) === +g.fill[1].ok; },
@@ -94,6 +92,19 @@ for (const id of Object.keys(GEN)) {
   }
   if (qs[id].size < 4) bad(id, `málo různých zadání: ${qs[id].size}`);
 }
+// ---------- zkouškové úlohy: vzory a výsledky podruhé jinou cestou (zápis přeložený do JavaScriptu), pokažené vzory neprojdou ----------
+{
+  const js = src => { const o = "([\\p{L}\\d_]+(?:\\[[^\\]]+\\])*|\\([^)]*\\))", R = x => new RegExp(x, "gu"); return src.replace(/\[([^\],]+), ([^\]]+)\]/g, "[$1][$2]").replace(/(?<=[\p{L}\d\])]) a (zároveň )?(?=[\p{L}(])/gu, " && ").replace(R(`${o} mod ${o}`), "MOD($1,$2)").replace(R(`${o} div ${o}`), "DIV($1,$2)").replace(/ = /g, " === ").replace(/<>/g, "!==").replace(/:=/g, "=").replace(/pro (\S+) od (.+?) do (.+?) opakuj/g, "for ($1 = $2; $1 <= $3; $1++)").replace(/dokud (.+?) opakuj/g, "while ($1)").replace(/jestliže (.+?) pak/g, "if ($1)").replace(/jinak/g, "else ").replace(/začátek/g, "{").replace(/konec[.;]?/g, "}").replace(/čti\([^)]*\)/g, "0").replace(/napiš\(/g, "OUT("); };
+  const beh = (src, vst) => { const V = {}, out = []; for (const [k, x] of Object.entries(vst)) V[k] = Array.isArray(x) ? [undefined, ...x.map(r => Array.isArray(r) ? [undefined, ...r] : r)] : x; const S = new Proxy(V, { has: (_, k) => typeof k === "string" && !["MOD", "DIV", "OUT", "Math"].includes(k), get: (t, k) => k === Symbol.unscopables ? undefined : k in t ? t[k] : /^[bPS]$/.test(k) ? (t[k] = []) : k === "N" ? (t[k] = Array.from({ length: 30 }, () => [])) : undefined, set: (t, k, x) => { t[k] = x; return true; } }); new Function("S", "MOD", "DIV", "OUT", `with (S) { ${js(src)} }`)(S, (a, b) => ((a % b) + b) % b, (a, b) => Math.floor(a / b), (...a) => out.push(...a.filter(x => typeof x === "number"))); return { V, out }; };
+  for (const [id, f] of Object.entries(ULOHY)) for (let i = 0; i < (/^sest/.test(id) ? 3 : N); i++) {
+    n++; const it = f(i === 0), zle = t => bad(id, t); if (/undefined|NaN|\[object/.test(JSON.stringify(it))) zle("v zadání je undefined nebo NaN");
+    if (it.alg) { const r = beh(it.alg, it.vst); it.fill.forEach(p => { const m = p.l.match(/^(\w+)\[(\d+)\]$/), x = m ? r.V[m[1]][+m[2]] : r.V[p.l]; if ((x === undefined ? "" : String(x)) !== p.ok) zle(`${p.l} má být ${x}, úloha tvrdí ${p.ok}`); }); }
+    it.val = it.fill.map(p => String(p.ok)); if (it.gr) { const v = zhodnot(it); if (!v.ok) zle("správná odpověď neprošla: " + JSON.stringify(v).slice(0, 160)); it.val = it.fill.map(() => ""); if (zhodnot(it).ok) zle("prázdná odpověď prošla"); }
+    const p = pruchod(it); if (p) { const s = spust(cti(p.src), p.vst, { kroky: true, volno: p.volno || 0 }); if (s.chyba || s.S.length < 3) zle("krokování nejde"); if (!/čti\((?!x|y|n|r|q|d|k|a1)/.test(p.src) && !/^sest-(5-12|5-14|7)$/.test(id)) { const r = beh(p.src, p.vst); if (r.out.some((x, k) => Math.abs(x - s.cisla[k]) > 1e-9) || r.out.length !== s.cisla.length) zle(`výpis ${r.out} proti ${s.cisla}`); } }
+  }
+  const SMI = /^(1: |5: pro|9: pro|16: pro|5-4q: počet|11b: |12[abcdfghijklmno]+: |13b: |14[abde]: pro|5-12: pro|5-13: jest|5-14: dokud)/;      // změny, po kterých algoritmus dál počítá správně
+  for (const id of Object.keys(ZDROJ.SEST)) { const L = vzorove(id).split("\n"); if (srovnej(vzorove(id)) !== vzorove(id)) bad("sest-" + id, "vzor je špatně odsazený"); let chyceno = 0; for (const [a, b] of [[/:= 0;/, ":= 1;"], [/ > /, " < "], [/ < /, " > "], [/ \+ /, " - "], [/ \* /, " + "], [/od 1 do/, "od 2 do"], [/do (n|\d+) opakuj/, "do $1 - 1 opakuj"]]) L.forEach((x, i) => { if (!a.test(x)) return; const y = [...L]; y[i] = x.replace(a, b); if (zkusAlgoritmus(id, y.join("\n")).ok) { if (!SMI.test(`${id}: ${x.trim()}`)) bad("sest-" + id, `pokažený vzor prošel: ${x.trim()} → ${y[i].trim()}`); } else chyceno++; }); if (!chyceno) bad("sest-" + id, "žádná chyba se nepozná"); }
+}
 // ---------- ukázky v zápiscích: vyhodnocení formulí a zjednodušení v Karnaughově mapě ----------
 for (const f of ["((p ∧ q) ∧ (¬p → q)) → q", "(p ∨ ¬q) ⊕ (q → p)", "¬(p → q) ∨ (p ∧ ¬q)", "(p → q) ⇔ (¬p ∨ q)", "(p → q) → p", "(p ∨ q) → (p ↓ q)", "((p ∨ q) ∧ ¬p) → q"]) {
   const x = parse(f), last = x.ord[x.ord.length - 1], got = [[0, 0], [0, 1], [1, 0], [1, 1]].map(r => x.row(...r)[last]).join("");
@@ -109,5 +120,5 @@ for (const [a, b, k, ok] of [["ea", "EA", "hex", 1], ["0x0EA", "EA", "hex", 1], 
   if ((norm(a, k) === norm(b, k) && a !== "") !== !!ok) bad("vpis", `„${a}“ proti „${b}“ (${k})`);
 for (const [k, [len, l, w]] of wide) bad(k.replace(w, ""), `řádek ${w === "work" ? "postupu" : "kódu"} má ${len} znaků: ${l}`);
 for (const e of err.values()) console.log("  CHYBA " + e);
-console.log(`${err.size ? "Chyb: " + err.size : "V pořádku"}: ${Object.keys(GEN).length} druhů příkladů, ${n} zadání přepočítaných jinou cestou.`);
+console.log(`${err.size ? "Chyb: " + err.size : "V pořádku"}: ${Object.keys(GEN).length + Object.keys(ULOHY).length} druhů příkladů, ${n} zadání přepočítaných jinou cestou.`);
 process.exit(err.size ? 1 : 0);

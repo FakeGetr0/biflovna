@@ -10,7 +10,7 @@ const [wk, ed] = await Promise.all([browser("webkit"), browser("edge")]);
 const NOISE = /version\.json|subjects\.json|ERR_|CORS|Failed to load|access control|Not allowed to request/i;
 
 async function open(br, opts, { theme = "", boot = false, route = null, name }) {
-  const cx = await br.newContext(opts), pg = await cx.newPage();
+  const cx = await br.newContext(opts); cx.setDefaultTimeout(8000); const pg = await cx.newPage();
   pg.on("pageerror", e => fail(name, "chyba JS " + e.message + (e.stack || "").split("\n").slice(0, 2).join(" ").slice(0, 160)));
   pg.on("console", m => { if (m.type() === "error" && !NOISE.test(m.text())) fail(name, "konzole " + m.text().slice(0, 200)); });
   if (route) await pg.route(/^https:/, route); else await pg.route(/^https:/, r => r.abort());
@@ -22,7 +22,7 @@ async function open(br, opts, { theme = "", boot = false, route = null, name }) 
 // věci, které nesmí být na žádné obrazovce
 const LOOK = () => {
   const o = [], de = document.documentElement, ow = de.scrollWidth - innerWidth;
-  if (ow > 0) o.push(`přesah ${ow} px: ` + [...document.querySelectorAll("#view *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".tw,.code,.wcode,.scr,.hero,.wseg,.ftab,.qfig,.fig,svg")).slice(0, 3).map(e => e.tagName + "." + e.className).join(", "));
+  if (ow > 0) o.push(`přesah ${ow} px: ` + [...document.querySelectorAll("#view *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".tw,.code,.wcode,.scr,.wseg,.ftab,.qfig,.fig,svg")).slice(0, 3).map(e => e.tagName + "." + e.className).join(", "));
   const t = document.querySelector("#view").innerText; const m = t.match(/undefined|NaN|\[object|\bnull\b/); if (m) o.push("v textu je " + m[0] + ": " + t.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\n/g, " "));
   for (const b of document.querySelectorAll("#view button,#view a,#act button")) { const r = b.getBoundingClientRect(); if (!r.width || !r.height || b.closest("svg")) continue; if (!(b.textContent.trim() || b.getAttribute("aria-label"))) o.push("tlačítko bez jména: " + b.outerHTML.slice(0, 80)); if (b.scrollWidth > b.clientWidth + 2 && getComputedStyle(b).overflow !== "hidden" && !b.closest(".wseg")) o.push("text se nevejde do tlačítka: " + b.textContent.trim().slice(0, 40)); }
   for (const i of document.images) if (i.closest("#view") && i.complete && !i.naturalWidth && i.src) o.push("obrázek se nenačetl: " + i.getAttribute("src"));
@@ -30,19 +30,23 @@ const LOOK = () => {
 };
 
 // ---------- 1. obrazovky a ukázky ----------
-async function screens(br, opts, name, theme) {
+async function screens(br, opts, name, theme) {      // tři stránky zároveň, každá projde svou třetinu
+  const r = await Promise.all([0, 1, 2].map(i => tretina(br, opts, name, theme, i))), s = k => r.reduce((a, x) => a + x[k], 0);
+  done.push(`${name}: ${s(0)} obrazovek, ${s(1)} ukázek, ${s(2)} klepnutí`);
+}
+async function tretina(br, opts, name, theme, dil) {
   const { cx, pg } = await open(br, opts, { theme, name });
-  const list = await pg.evaluate(() => { const o = ["#/", "#/nastaveni"]; for (const S of window.__biflovna.SUBJECTS) { o.push(`#/s/${S.id}`); S.chapters.forEach(c => o.push(`#/s/${S.id}/learn/${c.k}`)); (S.seminars || []).forEach(m => o.push(`#/s/${S.id}/sem/${m.n}`)); } return o; });
+  const list = await pg.evaluate(() => { const o = ["#/", "#/nastaveni"]; for (const S of window.__biflovna.SUBJECTS) { o.push(`#/s/${S.id}`); S.chapters.forEach(c => o.push(`#/s/${S.id}/learn/${c.k}`)); (S.seminars || []).forEach(m => o.push(`#/s/${S.id}/sem/${m.n}`)); } return o; }).then(l => l.filter((_, i) => i % 3 === dil));
   let widgets = 0, clicks = 0;
   for (const h of list) {
-    await pg.evaluate(h => { location.hash = h; }, h); await pg.waitForTimeout(25);
+    await pg.evaluate(h => new Promise(r => { if (location.hash === h) return r(); addEventListener("hashchange", () => requestAnimationFrame(() => r()), { once: true }); location.hash = h; }), h);
     if (/sem\//.test(h)) await pg.waitForFunction(() => [...document.images].filter(i => i.closest("#view") && i.getBoundingClientRect().top < innerHeight).every(i => i.complete)).catch(() => {});
     for (const e of await pg.evaluate(LOOK)) fail(`${name} ${h}`, e);
     if (!/learn/.test(h)) continue;
     const r = await pg.evaluate(async seed => {       // naslepo, ale pokaždé stejně: tlačítka i posuvníky
       const o = []; let x = seed, n = 0; const rnd = k => { x = (x * 1103515245 + 12345) & 0x7fffffff; return x % k; }, tick = () => new Promise(r => requestAnimationFrame(() => r()));
       const ws = [...document.querySelectorAll(".w")];
-      for (const w of ws) for (let i = 0; i < 45; i++) {
+      for (const w of ws) for (let i = 0; i < (w.dataset.w === "otazka" ? 6 : 45); i++) {      // rychlá otázka má jen odpověď a další
         const id = w.dataset.w, bs = [...w.querySelectorAll("[data-a]")].filter(b => !b.disabled), rs = [...w.querySelectorAll("input[type=range]")]; if (!bs.length && !rs.length) { o.push(id + ": nejde na nic klepnout"); break; }
         const k = rnd(bs.length + rs.length * 2);
         if (k < bs.length) bs[k].dispatchEvent(new MouseEvent("click", { bubbles: true })); else { const r = rs[(k - bs.length) % rs.length]; r.value = [r.min, r.max, +r.min + rnd(+r.max - +r.min + 1)][rnd(3)]; r.dispatchEvent(new Event("input", { bubbles: true })); }
@@ -55,7 +59,7 @@ async function screens(br, opts, name, theme) {
     widgets += r.w; clicks += r.n; for (const e of r.o) fail(`${name} ${h}`, e);
     for (const e of await pg.evaluate(LOOK)) fail(`${name} ${h} po hraní`, e);
   }
-  done.push(`${name}: ${list.length} obrazovek, ${widgets} ukázek, ${clicks} klepnutí`); await cx.close();
+  await cx.close(); return [list.length, widgets, clicks];
 }
 
 // ---------- 2. test ze všech otázek, zkouška, návraty ----------
@@ -68,8 +72,11 @@ async function tests(br, opts, name) {
       for (let i = 0; i < n; i++) {
         const it = T.items[i], right = i % 3 !== 1; if (right) want++;
         if (document.documentElement.scrollWidth > innerWidth) o.push("přesah u otázky " + it.key);
-        if (it.fill) {
-          it.fill.forEach((f, j) => { const v = right ? (f.k === "hex" ? f.ok.toLowerCase() : f.ok) : f.opts ? f.opts.find(x => x !== f.ok) : f.k === "chr" ? "~" : "99999"; if (f.opts) $(`[data-do=fopt][data-j="${j}"][data-v="${v}"]`).click(); else { const e = $("#f" + j); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); } });
+        if (it.lay === "alg") {                       // algoritmus: napíše se, špatný se dá opravovat, dokud se člověk nevzdá
+          it.psat = true; B.test.typed(S, 0, right ? it.fill[0].ok : "začátek\nx := 1;\nkonec."); $("#act [data-do=check]").click();
+          if (!right) { if (!$(".fb.bad") || it.done) o.push("špatný algoritmus se má dát opravit " + it.key); $("[data-do=vzdat]").click(); }
+        } else if (it.fill) {
+          it.fill.forEach((f, j) => { if (["bity", "instr"].includes(f.k)) return B.test.choice(S, j, right ? f.ok : f.k === "bity" ? "0".repeat(f.n) : "AND A,B"); const v = right ? (f.k === "hex" ? f.ok.toLowerCase() : f.ok) : f.opts ? f.opts.find(x => x !== f.ok) : f.k === "chr" ? "~" : "99999"; if (f.opts) $(`[data-do=fopt][data-j="${j}"][data-v="${v}"]`).click(); else { const e = $("#f" + j); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); } });
           if (!/Zkontrolovat/.test($("#act").textContent)) o.push("chybí Zkontrolovat u " + it.key); $("#act [data-do=check]").click();
         } else { if ($("#act [data-do=next]:not(:disabled)")) o.push("jde přeskočit otázku bez odpovědi " + it.key); document.querySelectorAll(".opt")[right ? it.ci : (it.ci + 1) % 4].click(); }
         const fb = $(".fb"); if (!fb) o.push("chybí vyhodnocení u " + it.key); else if (fb.classList.contains("ok") !== right) o.push("špatné vyhodnocení u " + it.key);
@@ -101,12 +108,101 @@ async function tests(br, opts, name) {
   await pg.evaluate(() => { window.__biflovna.test.T.end = Date.now() + 700; }); await pg.waitForFunction(() => /result$/.test(location.hash), null, { timeout: 5000 }).catch(() => fail(name, "po vypršení času se zkouška neodevzdala"));
   for (const e of await pg.evaluate(LOOK)) fail(name + " výsledek zkoušky", e);
   // nastavení testu: počet, druhy, kapitoly
-  await pg.evaluate(() => { location.hash = "#/s/pt"; }); await pg.waitForSelector("[data-do=opts]"); await pg.click("[data-do=opts]"); await pg.waitForSelector("#sheet[open]");
-  await pg.click('[data-do=what][data-v=gen]'); await pg.click('[data-do="topic-g"][data-v="2"]'); await pg.click('[data-do="topic-g"][data-v="3"]'); await pg.waitForTimeout(350); await pg.click("[data-do=sheet-x]"); await pg.waitForFunction(() => !document.querySelector("#sheet").open);
-  const lab = await pg.innerText("[data-do=start]"); await pg.click("[data-do=start]"); await pg.waitForSelector("#act button"); const only = await pg.evaluate(() => window.__biflovna.test.T.items.every(x => /gen:/.test(x.key) && ["sou", "spo", "for", "boo", "ham", "ins", "cel", "ope", "flo"].includes(x.t))); if (!only || !/2\d otáz|20/.test(lab)) fail(name, `nastavení testu se nepoužilo (${lab.trim()})`);
-  await pg.evaluate(() => { window.__biflovna.test.drop(); window.__biflovna.test.setMode({ what: "all", per: 0 }); location.hash = "#/s/pt"; }); await pg.waitForSelector(".over");
+  await pg.evaluate(() => { localStorage.setItem("biflovna.tab", '"t"'); location.hash = "#/s/pt"; }); await pg.waitForSelector(".druhy details"); await pg.evaluate(() => document.querySelectorAll(".druhy details").forEach(d => { d.open = true; })); await pg.waitForSelector("[data-do=opts]"); await pg.click("[data-do=opts]"); await pg.waitForSelector("#sheet[open]");
+  await pg.click('[data-do="topic-g"][data-v="2"]'); await pg.click('[data-do="topic-g"][data-v="3"]'); await pg.waitForTimeout(350);
+  const lab = await pg.innerText("#sheet .step b"); await pg.click("#sheet [data-do=start]"); await pg.waitForSelector("#act button"); const only = await pg.evaluate(() => window.__biflovna.test.T.items.every(x => !/gen:/.test(x.key) && ["sou", "spo", "for", "boo", "ham", "ins", "cel", "ope", "flo"].includes(x.t))); if (!only || lab.trim() !== "20") fail(name, `nastavení testu se nepoužilo (${lab.trim()})`);
+  await pg.evaluate(() => { window.__biflovna.test.drop(); window.__biflovna.test.setMode({ what: "all", per: 0 }); location.hash = "#/s/pt"; }); await pg.waitForSelector("[data-do=progress]");
   await pg.click("[data-do=progress]"); await pg.waitForSelector("#sheet[open]"); if (!/Jak ti to jde/.test(await pg.innerText("#sheet"))) fail(name, "okno s vývojem se neotevřelo"); await pg.waitForTimeout(350); await pg.click("[data-do=sheet-x]");
   await cx.close();
+}
+
+// ---------- zkouškové úlohy tak, jak je dělá člověk: skládání z řádků, psaní se znaky, krokování, zkouška nanečisto ----------
+async function ukoly(br, opts, name) {
+  const { cx, pg } = await open(br, opts, { name }), look = async kde => { for (const e of await pg.evaluate(LOOK)) fail(`${name} ${kde}`, e); };
+  const zacni = async g => { await pg.evaluate(g => { const B = window.__biflovna, S = B.SUBJECTS.find(x => x.id === "pt"); B.test.start(S, [S.pool.find(e => e.g === g), S.pool.find(e => e.g === "prom-18a")]); }, g); await pg.waitForFunction(g => window.__biflovna.test.T.items[0].key.endsWith(g) && document.querySelector("#act button"), g); };
+  const vyber = r => pg.evaluate(r => { const it = window.__biflovna.test.T.items[0], b = [...document.querySelectorAll("[data-do=pridat]")].find(x => it.sklad[+x.dataset.v] === r); if (!b) return false; b.click(); return true; }, r);
+  await zacni("sest-8"); if (await pg.locator("[data-do=psat][data-v='1'][aria-pressed=true]").count()) await pg.click("[data-do=psat][data-v='0']"); await look("skládání");
+  const R = (await pg.evaluate(() => window.__biflovna.test.T.items[0].fill[0].ok)).split("\n").slice(1, -1).map(x => x.trim());
+  for (const r of R.filter((_, i) => i !== 2)) if (!await vyber(r)) fail(name, "chybí řádek " + r);      // jeden řádek chybí
+  await pg.click("#act [data-do=check]"); if (!await pg.locator(".fb.bad .srov, .fb.bad p").count()) fail(name, "u chybného algoritmu není vidět, co nevyšlo"); await look("chyba");
+  const kryje = await pg.evaluate(() => { const f = document.querySelector(".fb h2").getBoundingClientRect(), k = document.querySelector(".sklad").getBoundingClientRect(); return innerWidth < 900 && f.bottom > k.top; }); await pg.waitForTimeout(400); if (kryje && await pg.evaluate(() => document.querySelector(".fb h2").getBoundingClientRect().bottom > document.querySelector(".sklad").getBoundingClientRect().top)) fail(name, "řádky zakrývají, co nevyšlo");
+  await pg.evaluate(() => { const b = [...document.querySelectorAll("[data-do=vyndat]")][2]; b.click(); }); await vyber(R[2]); await vyber(R[3]); await pg.click("#act [data-do=check]"); await pg.waitForSelector(".fb.ok", { timeout: 3000 }).catch(() => fail(name, "správně složený algoritmus neprošel"));
+  await pg.click("[data-do=krok]"); await pg.waitForSelector("[data-w=alg] .now"); for (let i = 0; i < 12; i++) await pg.evaluate(() => document.querySelector("[data-w=alg] [data-a=next]:not(:disabled)")?.click()); await look("krokování");
+  await zacni("sest-6"); if (!await pg.locator("#f0").count()) await pg.click("[data-do=psat][data-v='1']"); await pg.focus("#f0"); await pg.evaluate(() => { const f = document.querySelector("#f0"); f.value = ""; f.dispatchEvent(new Event("input", { bubbles: true })); });
+  await pg.keyboard.type("začátek"); await pg.keyboard.press("Enter"); await pg.keyboard.type("pro i od 1 do n opakuj"); await pg.keyboard.press("Enter"); await pg.keyboard.type("jestliže a[i] mod 2 = 1 pak"); await pg.keyboard.press("Enter"); await pg.keyboard.type("a[i] := 2 * a[i] jinak a[i] := a[i] / 2;"); const psano = await pg.inputValue("#f0"); if (!/\n {6}a\[i\]/.test(psano)) fail(name, "Enter neodsadil další řádek: " + JSON.stringify(psano));
+  await pg.evaluate(() => { const f = document.querySelector("#f0"); f.focus(); f.setSelectionRange(f.value.length, f.value.length); const b = [...document.querySelectorAll(".klav button")].find(x => x.textContent === "konec;"); b.click(); }); if (!/konec;/.test(await pg.inputValue("#f0"))) fail(name, "lišta znaků nic nevložila"); await look("psaní");
+  await pg.click("#act [data-do=check]"); await pg.waitForSelector(".fb.ok", { timeout: 3000 }).catch(async () => fail(name, "vlastní řešení neprošlo: " + await pg.innerText(".fb")));
+  // vlastní složení zkoušky: co tam nechci, zmizí, co chci, přibude; návrat na původní
+  await pg.evaluate(() => { window.__biflovna.test.drop(); localStorage.setItem("biflovna.tab", '"t"'); location.hash = "#/s/pt"; }); await pg.waitForSelector("[data-do=zk-opts]"); await pg.click("[data-do=zk-opts]"); await pg.waitForSelector("#sheet .zkr"); await pg.waitForTimeout(250); await look("nastavení zkoušky"); const zk = async (v, n = 1) => { for (let i = 0; i < n; i++) await pg.click(`#sheet [data-v="${v}"]`); };
+  await zk("tab|-1", 2); await zk("sest|-1"); await zk("cpp|1", 3); await zk("abcd|5"); if (await pg.isEnabled('#sheet [data-v="tab|-1"]')) fail(name, "počet úloh jde pod nulu"); if (!/15 úloh/.test(await pg.innerText("#sheet footer"))) fail(name, "součet úloh nesedí: " + await pg.innerText("#sheet footer")); await pg.click("#sheet [data-do=zkouska]"); await pg.waitForSelector("#act button");
+  const slozeni = await pg.evaluate(() => { const o = {}; for (const it of window.__biflovna.test.T.items) { const k = it.z || it.fill || /:/.test(it.key) ? it.key.replace(/^.*:/, "").split("-")[0] : "abcd"; o[k] = (o[k] || 0) + 1; } return { n: window.__biflovna.test.T.items.length, tab: o.tab || 0, sest: o.sest || 0, prom: o.prom || 0 }; }); if (slozeni.n !== 15 || slozeni.tab || slozeni.sest || slozeni.prom !== 2) fail(name, "složení zkoušky neodpovídá nastavení " + JSON.stringify(slozeni));
+  await pg.evaluate(() => { window.__biflovna.test.drop(); location.hash = "#/s/pt"; }); await pg.waitForSelector("[data-do=zk-opts]"); if (!/15 úloh/.test(await pg.innerText(".zk"))) fail(name, "karta neukazuje vlastní počet úloh"); await pg.click("[data-do=zk-opts]"); await pg.click('#sheet .lnk[data-do="zk-n"]'); if (!/10 úloh/.test(await pg.innerText("#sheet footer"))) fail(name, "návrat na složení jako u zkoušky nefunguje"); await pg.click("#sheet [data-do=sheet-x]"); await pg.waitForTimeout(300);
+  // zkouška nanečisto z tlačítka, prázdná i částečná, až do výsledku
+  await pg.evaluate(() => { window.__biflovna.test.drop(); localStorage.setItem("biflovna.tab", '"t"'); location.hash = "#/s/pt"; }); await pg.waitForSelector("[data-do=zkouska]"); await look("záložka Test"); await pg.click("[data-do=zkouska]"); await pg.waitForSelector("#act button");
+  const n = await pg.evaluate(() => { const B = window.__biflovna, S = B.SUBJECTS.find(x => x.id === "pt"); B.test.T.items.forEach((it, i) => { if (i % 2 === 0) { B.test.T.i = i; if (it.lay === "alg") it.psat = true; it.fill ? it.fill.forEach((f, j) => B.test.typed(S, j, f.ok)) : B.test.pick(S, it.ci); } }); return B.test.T.items.length; });
+  if (n !== 10) fail(name, `zkouška má ${n} úloh`); if (await pg.locator(".fb").count()) fail(name, "zkouška prozradila výsledek"); await pg.evaluate(() => { const B = window.__biflovna; B.test.submit(true); }); await pg.waitForSelector(".score"); if (!/5 z 10 správně/.test(await pg.innerText("#view"))) fail(name, "výsledek zkoušky: " + (await pg.innerText("#view h1"))); await look("výsledek zkoušky");
+  done.push(`${name}: skládání, psaní, krokování a zkouška nanečisto`); await cx.close();
+}
+// ---------- vyhodnotit hned: vypínač na kartě, v nastavení i uprostřed testu; do statistik jde každá odpověď jednou ----------
+async function hned(br, opts, name) {
+  const { cx, pg } = await open(br, opts, { name }), je = q => pg.locator(q).count(), chci = async (ok, co) => { if (!await ok) fail(name, co); }, stav = () => pg.evaluate(() => { const T = window.__biflovna.test.T; return { hned: T.hned, i: T.i, done: T.items.map(x => !!x.done), ch: T.items.map(x => x.ch) }; });
+  const vyber = spravne => pg.evaluate(spravne => { const it = window.__biflovna.test.T.items[window.__biflovna.test.T.i]; document.querySelector(`.opt[data-j="${spravne ? it.ci : (it.ci + 1) % 4}"]`).click(); }, spravne), dal = () => pg.click("#act [data-do=next]");
+  await pg.evaluate(() => { localStorage.setItem("biflovna.tab", '"t"'); location.hash = "#/s/pt"; }); await pg.waitForSelector(".zk .vyp[role=switch]"); await chci(/až na konci/.test(await pg.innerText(".zk")), "karta zkoušky má mít vypnuto");
+  await pg.click(".zk .vyp[role=switch]"); await pg.waitForSelector('.zk .vyp[aria-checked="true"]'); await chci(/hned vidíš/.test(await pg.innerText(".zk")), "karta zkoušky nezměnila popis"); await pg.click("[data-do=zkouska]"); await pg.waitForSelector(".qt .vyp"); await chci((await stav()).hned === true, "zkouška nezačala s okamžitým vyhodnocením");
+  await pg.evaluate(() => { const f = window.__biflovna.test.T; document.querySelector("#act [data-do=check]").click(); }); await pg.waitForSelector(".fb").catch(() => fail(name, "ve zkoušce se po odpovědi neukázalo vyhodnocení"));
+  // test A až D: zkouška s časem na pozadí, přehazuje se uprostřed
+  await pg.evaluate(() => { const B = window.__biflovna, S = B.SUBJECTS.find(x => x.id === "upcs"); B.test.setMode({ hnedZk: false }); B.test.start(S, S.pool.filter(e => !e.g).slice(0, 6), { exam: true }); }); await pg.waitForSelector(".opt");
+  await vyber(true); await chci(!await je(".fb") && await je(".opt.sel"), "vypnuté vyhodnocení prozradilo výsledek"); await dal(); await vyber(false); await chci(!await je(".fb"), "druhá otázka prozradila výsledek");
+  await pg.click(".qt .vyp"); await pg.waitForSelector(".fb.bad").catch(() => fail(name, "po zapnutí se zodpovězená otázka nevyhodnotila")); await chci((await stav()).done.join() === "true,true,false,false,false,false", "po zapnutí mají být vyhodnocené obě odpovědi"); await chci(await pg.evaluate(() => (document.querySelector(".fb p")?.textContent || "").length > 0 || !window.__biflovna.test.T.items[1].ex), "chybí vysvětlení");
+  await dal(); await chci(await pg.isDisabled("#act [data-do=next]"), "bez odpovědi se nemá jít dál"); await vyber(true); await pg.waitForSelector(".fb.ok").catch(() => fail(name, "správná odpověď se hned neukázala")); await dal();
+  await pg.click(".qt .vyp"); await vyber(true); await chci(!await je(".fb"), "po vypnutí se výsledek pořád ukazuje"); await pg.click('#act [data-do="prev"]'); await chci(await je(".fb.ok"), "už vyhodnocená otázka se po vypnutí schovala"); await dal(); await vyber(false); await dal(); await vyber(true); await dal(); await vyber(true); await dal();
+  await pg.click("#dlgOk"); await pg.waitForSelector(".score"); await chci(/4 z 6 správně/.test(await pg.innerText("#view")), "výsledek po přehazování nesedí: " + (await pg.innerText(".score")).replace(/\n/g, " "));
+  await chci(await pg.evaluate(() => { const S = window.__biflovna.SUBJECTS.find(x => x.id === "upcs"), st = JSON.parse(localStorage.getItem("biflovna.v1.upcs")).stats; return Object.values(st).length === 6 && Object.values(st).every(x => x.s === 1); }), "odpověď se do statistik zapsala víckrát nebo vůbec");
+  // obyčejný test: vypnuto v nastavení, výsledek až na konci
+  await pg.evaluate(() => { const B = window.__biflovna, S = B.SUBJECTS.find(x => x.id === "upcs"); B.test.setMode({ hnedTest: false }); B.test.start(S, S.pool.filter(e => !e.g).slice(6, 8)); }); await pg.waitForSelector(".opt"); await vyber(true); await chci(!await je(".fb"), "test s vypnutým vyhodnocením ho ukázal"); await dal(); await vyber(true); await dal(); await pg.click("#dlgOk"); await pg.waitForSelector(".score"); await chci(/2 z 2 správně/.test(await pg.innerText("#view")), "test s výsledkem na konci nesedí");
+  // rozdělaný test ze starší verze (bez značky hned) se načte a pokračuje
+  await pg.evaluate(() => { const B = window.__biflovna, S = B.SUBJECTS.find(x => x.id === "upcs"); B.test.setMode({ hnedTest: true }); B.test.start(S, S.pool.filter(e => !e.g).slice(8, 11)); B.test.pick(S, B.test.T.items[0].ci); const T = JSON.parse(localStorage.getItem("biflovna.run")); delete T.hned; T.items.forEach(x => delete x.done); localStorage.setItem("biflovna.run", JSON.stringify(T)); }); await pg.reload(); await pg.waitForSelector(".fb.ok").catch(() => fail(name, "rozdělaný test ze starší verze ztratil odpověď"));
+  await pg.evaluate(() => document.querySelector("[data-do=quit]").click()); done.push(`${name}: zapnuto, vypnuto, uprostřed testu, statistiky, starší verze`); await cx.close();
+}
+// ---------- tabulky jako hra: každá se vysype, jednou se zkusí špatný pojem a pak se celá poskládá zpátky ----------
+async function tabulky(br, opts, name) {
+  const { cx, pg } = await open(br, { ...opts, reducedMotion: "reduce" }, { name });
+  const r = await pg.evaluate(async () => {
+    const ceka = ms => new Promise(r => setTimeout(r, ms)), zle = [], kde = []; let n = 0;
+    for (const S of window.__biflovna.SUBJECTS) for (const { k } of S.chapters) {
+      location.hash = `#/s/${S.id}/learn/${k}`; await ceka(40); let tady = 0;
+      for (const pod of document.querySelectorAll(".tabh")) {
+        const w = pod.parentNode, t = w.querySelector("table"), pred = t.innerText, bad = x => zle.push(`${S.id}/${k}: ${x}`), sirka = w.scrollWidth, muj = b => b.textContent === w.querySelector("tr.ted .poj").textContent, kostky = () => [...w.querySelectorAll(".tabz button:not(.pryc)")]; n++; tady++;
+        w.querySelector("[data-h=start]").click(); await ceka(0); if (document.documentElement.scrollWidth > innerWidth || w.scrollWidth > Math.max(sirka, w.clientWidth) + 1) bad("vysypaná tabulka přetéká"); { const a = w.querySelector("tr.ted").getBoundingClientRect(), z = w.querySelector(".tabz").getBoundingClientRect(); if (a.top < 0 || a.bottom > z.top + 1 || (w.classList.contains("volne") && z.bottom > innerHeight + 1)) bad(`vyplňovaný řádek není vidět (${Math.round(a.top)}–${Math.round(a.bottom)}, kostky ${Math.round(z.top)}–${Math.round(z.bottom)})`); } for (const b of kostky()) if (b.scrollWidth > b.clientWidth + 1 || b.offsetHeight < 40) bad("kostka je malá nebo přetéká: " + b.textContent);
+        kostky().find(b => !muj(b)).click(); if (w.querySelectorAll("tr.prazd").length !== kostky().length || !w.querySelector(".tabz .ne")) bad("špatný pojem se přijal");
+        for (let i = 0; i < 12 && w.querySelector("tr.ted"); i++) kostky().find(muj).click(); await ceka(20); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (w.querySelector(".prazd,.tabz") || !/1 pokus vedle/.test(pod.innerText)) bad("tabulka se nedoskládala: " + pod.innerText); if (t.innerText !== pred) bad("po poskládání je v tabulce jiný text: " + JSON.stringify([pred, t.innerText]));
+      }
+      if (tady) kde.push(k + tady);
+    }
+    return { n, zle, kde };
+  });
+  r.zle.forEach(x => fail(name, x)); if (r.n < 30) fail(name, "her s tabulkou je jen " + r.n); done.push(`${name}: ${r.n} tabulek poskládáno (${r.kde.join(" ")})`); await cx.close();
+}
+// ---------- pozadí se při posouvání nesmí hnout ani překrýt ----------
+async function pozadi(br, opts, name) {
+  await Promise.all(["dark", "light"].map(async tema => {
+    const { cx, pg } = await open(br, opts, { theme: tema, name }), okraj = pg.viewportSize(), vyrez = [0, okraj.width - 8].map(x => ({ x, y: 64, width: 8, height: okraj.height - 164 })), foto = async () => (await Promise.all(vyrez.map(clip => pg.screenshot({ clip, animations: "disabled" })))).map(b => b.toString("base64"));
+    const lisi = (a, b) => pg.evaluate(async ([a, b]) => { const L = async x => { const i = new Image(); i.src = "data:image/png;base64," + x; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data; }; let m = 0; for (let k = 0; k < a.length; k++) { const A = await L(a[k]), B = await L(b[k]); for (let i = 0; i < A.length; i++) m = Math.max(m, Math.abs(A[i] - B[i])); } return m; }, [a, b]);
+    for (const h of ["#/s/pt", "#/s/upcs/learn/zak", "#/s/pt/learn/vzo"]) {
+      await pg.evaluate(h => { location.hash = h; }, h); await pg.waitForTimeout(800); await pg.evaluate(() => { document.querySelectorAll("details").forEach(d => { d.open = true; }); document.querySelector("#view").style.paddingBottom = "900px"; const c = document.querySelector(".cteni"); if (c) c.style.visibility = "hidden"; /* čára postupu se měnit má */ }); const a = await foto();
+      for (const y of [30, 300]) { await pg.evaluate(y => scrollTo(0, y), y); await pg.waitForTimeout(260); const d = await lisi(a, await foto()); if (d > 12) fail(name, `${tema} ${h}: pozadí se při posunu o ${y} px změní o ${d}`); }
+    }
+    // šev: okraj obrazovky musí být stejný jako samotné pozadí bez obsahu (kromě lišt nahoře a dole, tam se pozadí rozostřuje)
+    const skryj = on => pg.evaluate(on => { for (const q of ["#view", "#act", "#side", ".clock"]) { const e = document.querySelector(q); if (e) e.style.visibility = on ? "hidden" : ""; } }, on), dno = () => pg.evaluate(() => Math.min(...["#act", ".sklad"].map(q => document.querySelector(q)?.getBoundingClientRect().top || innerHeight)) - 44);
+    for (const [g, radku, posun] of [["sest-5-11f", 0, 0], ["sest-12c", 0, 0], ["sest-12c", 9, 0], ["sest-12c", 14, 120], ["reg-9", 0, 90], ["prom-18a", 0, 0]]) {
+      await pg.evaluate(([g, n]) => { const B = window.__biflovna, S = B.SUBJECTS.find(x => x.id === "pt"); localStorage.setItem("biflovna.psat", "false"); B.test.start(S, [S.pool.find(e => e.g === g)]); }, [g]); await pg.waitForTimeout(250);
+      await pg.evaluate(async ([n, y]) => { for (let i = 0; i < n; i++) { document.querySelector("[data-do=pridat]")?.click(); await new Promise(r => requestAnimationFrame(() => r())); } if (y) scrollTo(0, y); }, [radku, posun]); await pg.waitForTimeout(420);
+      const d = await dno(), pruh = async () => (await Promise.all([0, okraj.width - 5].map(x => pg.screenshot({ clip: { x, y: 120, width: 5, height: Math.max(40, d - 120) }, animations: "disabled" })))).map(b => b.toString("base64")), a = await pruh(); await skryj(true); const b = await pruh(); await skryj(false); const m = await lisi(a, b); if (m > 12) fail(name, `${tema} ${g} (${radku} řádků, posun ${posun}): na okraji je něco navíc, rozdíl ${m}`);
+    }
+    await cx.close();
+  }));
+  done.push(`${name}: drží v tmavém i světlém vzhledu, bez zlomů`);
 }
 
 // ---------- 3. klávesnice, hledání, záloha, mazání, PDF ----------
@@ -153,8 +249,8 @@ async function boot(br, opts, name) {
   for (const [label, o] of [["", {}], [" bez pohybu", { reducedMotion: "reduce" }]]) {
     const { cx, pg } = await open(br, { ...opts, ...o }, { name: name + label, boot: true }), t = Date.now();
     await pg.waitForFunction(() => !document.getElementById("boot"), null, { timeout: 5000 }).catch(() => fail(name + label, "načítání nezmizelo do 5 s"));
-    const ms = Date.now() - t; if (!label && (ms < 500 || ms > 3200)) fail(name, `načítání trvalo ${ms} ms`); done.push(`${name}${label}: načítání ${ms} ms`);
-    const op = await pg.evaluate(() => { const i = document.querySelector(".hero img"), r = i.getBoundingClientRect(); return { w: r.width, vis: getComputedStyle(i).visibility, ov: document.querySelector(".hero").style.overflow }; }); if (op.w < 100 || op.vis !== "visible" || op.ov) fail(name + label, "kniha na úvodu nesedí " + JSON.stringify(op));
+    const ms = Date.now() - t; if (!label && (ms < 500 || ms > 2400)) fail(name, `načítání trvalo ${ms} ms`); done.push(`${name}${label}: načítání ${ms} ms`);
+    const op = await pg.evaluate(() => { const i = document.querySelector(".hlava .znacka"), r = i.getBoundingClientRect(); return { w: r.width, vis: getComputedStyle(i).visibility, ov: "" }; }); if (op.w < 30 || op.vis !== "visible" || op.ov) fail(name + label, "kniha na úvodu nesedí " + JSON.stringify(op));
     await pg.goto(s.url + "?podruhe"); await pg.waitForTimeout(60); if (await pg.locator("#boot").count()) fail(name + label, "podruhé za chvíli se načítání nemá ukazovat"); await cx.close();
   }
   const { cx, pg } = await open(br, opts, { name: name + " přeskočení", boot: true }); await pg.waitForTimeout(150); await pg.mouse.click(200, 300); const t = Date.now(); await pg.waitForFunction(() => !document.getElementById("boot")); if (Date.now() - t > 1200) fail(name, "klepnutí načítání nepřeskočí"); await cx.close();
@@ -162,9 +258,12 @@ async function boot(br, opts, name) {
 
 const SMALL = { ...PHONE, viewport: { width: 320, height: 640 } }, jobs = {
   telefon: () => screens(wk, PHONE, "telefon", ""), "malý telefon": () => screens(wk, SMALL, "malý telefon", ""), počítač: () => screens(ed, DESKTOP, "počítač", ""), světlý: () => screens(wk, PHONE, "světlý", "light"),
-  testy: () => tests(wk, PHONE, "testy"), "testy na počítači": () => tests(ed, DESKTOP, "testy na počítači"), nástroje: () => tools(ed, DESKTOP, "nástroje"), aktualizace: () => updates(wk, PHONE, "aktualizace"), načítání: () => boot(wk, PHONE, "načítání"), "načítání na počítači": () => boot(ed, DESKTOP, "načítání na počítači"),
+  testy: () => tests(wk, PHONE, "testy"), "testy na počítači": () => tests(ed, DESKTOP, "testy na počítači"), úlohy: () => ukoly(wk, PHONE, "úlohy"), "úlohy na počítači": () => ukoly(ed, DESKTOP, "úlohy na počítači"), pozadí: () => pozadi(wk, PHONE, "pozadí"), "pozadí na počítači": () => pozadi(ed, DESKTOP, "pozadí na počítači"),
+  hned: () => hned(wk, PHONE, "hned"), "hned na počítači": () => hned(ed, DESKTOP, "hned na počítači"),
+  tabulky: () => tabulky(wk, SMALL, "tabulky"), "tabulky na počítači": () => tabulky(ed, DESKTOP, "tabulky na počítači"),
+  nástroje: () => tools(ed, DESKTOP, "nástroje"), aktualizace: () => updates(wk, PHONE, "aktualizace"), načítání: () => boot(wk, PHONE, "načítání"), "načítání na počítači": () => boot(ed, DESKTOP, "načítání na počítači"),
 };
-const pick = process.argv.slice(2), names = Object.keys(jobs).filter(n => !pick.length || pick.includes(n));
+const arg = process.argv.slice(2), pick = arg.filter(a => a[0] !== "-"), krome = arg.filter(a => a[0] === "-").map(a => a.slice(1)), names = Object.keys(jobs).filter(n => (!pick.length || pick.includes(n)) && !krome.includes(n));      // „-telefon“ = všechno kromě téhle části
 await Promise.all(names.map(n => jobs[n]().catch(e => fail(n, "kontrola spadla: " + String(e.message).split("\n")[0]))));
 await Promise.all([wk.close(), ed.close()]); s.close();
 for (const d of done) console.log("  " + d);

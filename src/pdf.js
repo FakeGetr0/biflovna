@@ -7,13 +7,13 @@ import { ALGS, shapes } from "./app/diagram.js";
 
 export function make(subject, keys) {
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
-  for (const [k, n, st] of [["r", "Plex", "normal"], ["b", "Plex", "bold"], ["m", "Mono", "normal"]]) { doc.addFileToVFS(k + ".ttf", PDF_FONTS[k]); doc.addFont(k + ".ttf", n, st); }
+  for (const [k, n, st] of [["r", "Inter", "normal"], ["b", "Inter", "bold"], ["m", "Mono", "normal"]]) { doc.addFileToVFS(k + ".ttf", PDF_FONTS[k]); doc.addFont(k + ".ttf", n, st); }
   const W = 210, H = 297, M = 18, CW = W - 2 * M, BOTTOM = H - 20, PT = .3528;
   const INK = "#1c1914", MUTED = "#6f685b", LINE = "#e3ddd0", HEAD = "#cfc6b3", GOLD = "#8a6114", RIB = "#c89a4a", TINT = "#fbf3df", SOFT = "#f6f3ec", OK = "#0b6d40", BAD = "#b1271f";
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   let y = M;
   const lh = size => size * PT * 1.45;
-  const font = (r, size) => { doc.setFont(r.m ? "Mono" : "Plex", r.b && !r.m ? "bold" : "normal"); doc.setFontSize(r.s ? size * .72 : r.m ? size * .94 : size); };
+  const font = (r, size) => { doc.setFont(r.m ? "Mono" : "Inter", r.b && !r.m ? "bold" : "normal"); doc.setFontSize(r.s ? size * .72 : r.m ? size * .94 : size); };
   const width = (t, r, size) => { font(r, size); return doc.getTextWidth(t); };
   const fill = c => doc.setFillColor(...rgb(c)), stroke = (c, w = .2) => { doc.setDrawColor(...rgb(c)); doc.setLineWidth(w); };
   const newPage = () => { doc.addPage(); y = M; };

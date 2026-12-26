@@ -1,24 +1,26 @@
 // Zápisky: kapitola s ukázkami, seznam kapitol, hledání po větách a uložení do PDF.
-import { $, $$, esc, ic, nb, fold, plural, cpp, store, tally, topic, bookmark, screen, sheet, toast, top } from "./jadro.js";
+import { $, $$, calm, SUBJECTS, esc, ic, nb, fold, plural, cpp, store, topic, hue, bookmark, screen, sheet, toast, top } from "./jadro.js";
 import { glyphOf } from "./znaky.js";
 import { algSvg } from "./diagram.js";
 import { mount } from "./hra.js";
+import { barvy } from "./zapis.js";
 import "./hra-cisla.js";
+import "./hra-pocasi.js";
 import "./hra-program.js";
 import "./hra-site.js";
+import "./hra-cesty.js";
+import { ozivTabulky } from "./tabulka.js";
 import * as test from "./test.js";
 import { saveFile } from "./platforma.js";
 
 const url = (s, k) => `#/s/${s.id}/learn/${k}`;
 const readKey = s => "biflovna.read." + s.id;
 
-// ---------- seznam kapitol: znak, jméno, kolik z ní umíš ----------
+// ---------- seznam kapitol: znak v barvě kapitoly, jméno a háček, když je přečtená ----------
 export function toc(s) {
-  const read = store.get(readKey(s), null); let g = null;
-  return s.chapters.map(({ k }) => {
-    const t = topic(s, k), x = tally(s, k), head = s.groups && t.g !== g ? `<div class="grp">${esc(s.groups[g = t.g] || "")}</div>` : "";
-    return `${head}<a class="row chap" href="${url(s, k)}"><span class="tile" style="--v:${x.all ? (x.know / x.all).toFixed(2) : 0}">${glyphOf(s, k)}</span><span class="gr">${esc(t.n)}</span>${k === read ? `<span class="rib" title="Tady jsi skončil"></span>` : ""}${x.seen ? `<span class="v num${x.know === x.all ? " done" : ""}">${x.know}/${x.all}</span>` : ""}</a>`;
-  }).join("");
+  const read = store.get(readKey(s), null), done = store.get("biflovna.done." + s.id, {}), by = new Map(); for (const { k } of s.chapters) { const g = topic(s, k).g ?? ""; if (!by.has(g)) by.set(g, []); by.get(g).push(k); }
+  const open = [...by].find(([, ks]) => ks.includes(read))?.[0] ?? [...by][0]?.[0];
+  return [...by].map(([g, ks]) => `<details class="fold" ${g === open ? "open" : ""}><summary><span class="gr">${esc(s.groups?.[g] || "Kapitoly")}</span><small>${ks.length}</small>${ic("down")}</summary><div>${ks.map(k => `<a class="row chap${k === read ? " now" : ""}" data-h="${hue(s, k)}" href="${url(s, k)}"><span class="tile">${glyphOf(s, k)}</span><span class="gr">${esc(topic(s, k).n)}</span>${done[k] ? ic("check") : ""}</a>`).join("")}</div></details>`).join("");
 }
 
 // ---------- hledání: bez diakritiky, po větách a buňkách ----------
@@ -35,12 +37,12 @@ const cut = (x, q) => {                                // úryvek kolem nálezu 
 };
 export function search(s, raw) {
   const q = fold(raw.trim()), box = $("#lr"); if (!box) return;
-  if (q.length < 2) { QUERY = ""; box.innerHTML = `<div class="list2">${toc(s)}</div>`; return; }
+  if (q.length < 2) { QUERY = ""; box.innerHTML = toc(s); return; }
   QUERY = raw.trim();
   const by = new Map();
   for (const { k } of s.chapters) if (fold(topic(s, k).n).includes(q)) by.set(k, []);
   let n = 0; for (const x of index(s)) if (x.f.includes(q)) { n++; if (!by.has(x.k)) by.set(x.k, []); by.get(x.k).push(x); }
-  box.innerHTML = by.size ? `<p class="note" style="padding:12px 0 4px">${n ? plural(n, "nález", "nálezy", "nálezů") : "Jen v názvu kapitoly"}</p>` + [...by].map(([k, h]) => `<a class="row chap" href="${url(s, k)}" data-find="${h.length ? 1 : ""}"><span class="tile">${glyphOf(s, k)}</span><span class="gr">${esc(topic(s, k).n)}</span><span class="v num">${h.length || ""}</span></a>${h.slice(0, 3).map(x => `<a class="hit" href="${url(s, k)}" data-find="1">${cut(x, q)}</a>`).join("")}`).join("")
+  box.innerHTML = by.size ? `<p class="note" style="padding:12px 0 4px">${n ? plural(n, "nález", "nálezy", "nálezů") : "Jen v názvu kapitoly"}</p>` + [...by].map(([k, h]) => `<a class="row chap" data-h="${hue(s, k)}" href="${url(s, k)}" data-find="${h.length ? 1 : ""}"><span class="tile">${glyphOf(s, k)}</span><span class="gr">${esc(topic(s, k).n)}</span><span class="v num">${h.length || ""}</span></a>${h.slice(0, 3).map(x => `<a class="hit" href="${url(s, k)}" data-find="1">${cut(x, q)}</a>`).join("")}`).join("")
     : `<p class="note" style="padding:20px 0">V zápiscích nic takového není. Zkus jen začátek slova.</p>`;
 }
 export const setFind = on => { FIND = on ? QUERY : ""; };
@@ -57,40 +59,66 @@ function markIn(root, q) {                             // zvýrazní nálezy v o
 // ---------- kapitola ----------
 export function dress(root) {                          // úpravy HTML zápisků pro obrazovku (stejný obsah jde i do PDF)
   $$("table", root).forEach(t => { const w = document.createElement("div"); w.className = "tw"; t.replaceWith(w); w.append(t); });
-  $$("li.hl,p.hl", root).forEach(li => { const m = document.createElement("mark"); m.append(...li.childNodes); li.append(m); });
-  $$("pre.code", root).forEach(p => { if (p.classList.contains("cpp")) p.innerHTML = cpp(p.textContent.replace(/^\n/, "")); p.tabIndex = 0; });
+  $$("pre.code", root).forEach(p => { if (p.classList.contains("cpp")) p.innerHTML = cpp(p.textContent.replace(/^\n/, "")); if (p.classList.contains("alg")) { p.classList.remove("alg"); p.innerHTML = barvy(p.textContent.replace(/^\n/, "")); } p.tabIndex = 0; });
   $$("[data-alg]", root).forEach(f => f.insertAdjacentHTML("afterbegin", algSvg(f.dataset.alg)));
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), texts = []; while (w.nextNode()) texts.push(w.currentNode);
   for (const n of texts) {                             // nic nezůstane viset na konci řádku
     if (n.parentNode.closest("pre,code,svg")) continue; const t = nb(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t;
     if (t.includes("Wi-Fi")) n.replaceWith(...t.split(/(Wi-Fi)/).filter(Boolean).map(x => { if (x !== "Wi-Fi") return x; const e = document.createElement("span"); e.className = "nw"; e.textContent = x; return e; }));
   }
-  mount(root);
+  ozivTabulky(root); mount(root);
   return root;
+}
+// Kapitola je jedno plynulé čtení. Dělí se na části jen kvůli rozestupům, odkrývání a rychlým otázkám mezi nimi.
+function split(doc) {
+  const list = []; let cur = null;
+  for (const n of [...doc.childNodes]) {
+    if (n.nodeType === 3 && !n.nodeValue.trim()) { n.remove(); continue; }
+    const demo = n.nodeType === 1 && n.dataset.t;      // ukázka s data-t má vlastní obrazovku
+    if (!cur || demo || n.nodeName === "H3") { cur = document.createElement("section"); cur.className = "part"; list.push(cur); }
+    if (demo) { const h = document.createElement("h3"); h.textContent = demo.replace(/^Vyzkoušej: (.)/, (_, a) => a.toUpperCase()); cur.append(h); }
+    cur.append(n);
+  }
+  if (list.length > 1 && !$("p,table,pre,ul,ol,.cmp,h3", list[0])) { list[1].append(...list[0].childNodes); list.shift(); }
+  doc.replaceChildren(...list); return list;
+}
+export const move = d => { const [, , id, , k] = location.hash.split("/"), s = SUBJECTS.find(x => x.id === id); if (s) neighbour(s, k, d); };
+let OKO = null;                                        // části pod okrajem obrazovky se odkryjí, až k nim dojdeš
+function odkryvej(list) {
+  OKO?.disconnect(); if (calm() || !window.IntersectionObserver) return;
+  OKO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove("ceka"); OKO.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  for (const p of list) if (p.getBoundingClientRect().top > innerHeight) { p.classList.add("ceka"); OKO.observe(p); }
 }
 export function chapter(s, k, from) {
   const i = s.chapters.findIndex(c => c.k === k); if (i < 0) return false;
-  const t = topic(s, k), x = tally(s, k), prev = s.chapters[i - 1], next = s.chapters[i + 1], nQ = s.pool.filter(e => e.t === k && !e.g).length, nG = s.pool.filter(e => e.t === k && e.g).length;
+  const t = topic(s, k), prev = s.chapters[i - 1], next = s.chapters[i + 1], nQ = s.pool.filter(e => e.t === k && !e.g).length, nG = s.pool.filter(e => e.t === k && e.g).length;
   const back = test.running(s) ? ["test", "Zpět do testu"] : from === "result" && test.T && test.T.sid === s.id ? ["result", "Na výsledek"] : null;
-  const link = (c, l) => c ? `<a class="row chap" href="${url(s, c.k)}"><span class="tile">${glyphOf(s, c.k)}</span><span class="gr"><small>${l}</small>${esc(topic(s, c.k).n)}</span></a>` : "";
-  screen(`${top(`#/s/${s.id}`, s.name, back ? `<a class="btn sm" href="#/s/${s.id}/${back[0]}">${back[1]}</a>` : "", !!back)}
-    <header class="ch"><span class="tile" style="--v:${x.all ? (x.know / x.all).toFixed(2) : 0}">${glyphOf(s, k)}</span><h1>${esc(t.n)}</h1></header>
+  screen(`${top(`#/s/${s.id}`, s.name, back ? `<a class="btn sm" href="#/s/${s.id}/${back[0]}">${back[1]}</a>` : "", true)}<div class="cteni" aria-hidden="true"></div>
+    <header class="ch"><span class="velky" aria-hidden="true">${glyphOf(s, k)}</span><span class="tile">${glyphOf(s, k)}</span><h1>${esc(t.n)}</h1></header>
     <div class="doc" id="doc"></div>
     <footer class="end">
-      <div class="go">${nQ ? `<button class="btn main" data-do="chapter" data-v="${k}">Vyzkoušet</button>` : ""}${nG ? `<button class="btn${nQ ? "" : " main"}" data-do="drill" data-v="${k}">Počítat příklady</button>` : ""}</div>
-      <div class="rows" style="margin-top:18px">${link(next, "Další kapitola")}${link(prev, "Předchozí kapitola")}</div>
-    </footer>`, { title: t.n, cls: "read" });
-  const doc = $("#doc"); doc.append(...s.chapters[i].el.cloneNode(true).childNodes); dress(doc);
+      <div class="go">${nQ ? `<button class="btn main" data-do="chapter" data-v="${k}">Test z kapitoly</button>` : ""}${nG ? `<button class="btn${nQ ? "" : " main"}" data-do="drill" data-v="${k}">${nQ ? "Počítat příklady" : "Procvičit na úlohách"}</button>` : ""}</div>
+      ${next ? `<a class="dalsi" data-h="${hue(s, next.k)}" href="${url(s, next.k)}"><span class="tile">${glyphOf(s, next.k)}</span><span class="gr"><small>Další kapitola</small>${esc(topic(s, next.k).n)}</span>${ic("next")}</a>` : ""}${prev ? `<a class="zpet1" href="${url(s, prev.k)}">${ic("prev")}${esc(topic(s, prev.k).n)}</a>` : ""}
+    </footer>`, { title: t.n, cls: "read", h: hue(s, k) });
+  const doc = $("#doc"); doc.append(...s.chapters[i].el.cloneNode(true).childNodes); const list = split(doc);
+  if (nQ > 3) for (const [n, at] of [...(list.length > 3 ? [[0, list[Math.floor(list.length / 2) - 1]]] : []), [1, list[list.length - 1]]]) { const q = document.createElement("section"); q.className = "part kviz"; q.innerHTML = `<div data-w="otazka" data-p="${s.id}|${k}|${n}"></div>`; at.after(q); list.splice(list.indexOf(at) + 1, 0, q); }
+  dress(doc);
   store.set(readKey(s), k); bookmark(s, url(s, k), t.n);
-  if (FIND) { const m = markIn(doc, fold(FIND)); FIND = ""; m?.scrollIntoView({ block: "center" }); }
+  const m = FIND && markIn(doc, fold(FIND)), was = store.get("biflovna.part", null); FIND = "";
+  if (m) m.scrollIntoView({ block: "center" }); else if (was && was.k === s.id + "/" + k && was.y > 200) scrollTo(0, was.y);      // pokračuje se tam, kde čtení skončilo
+  CTU = { s, k }; odkryvej(list);
   return true;
 }
 export function neighbour(s, k, d) { const i = s.chapters.findIndex(c => c.k === k), c = s.chapters[i + d]; if (c) location.hash = url(s, c.k); }
 
-// ---------- horní lišta: při čtení dolů se schová, při posunu zpátky se vrátí ----------
-let y0 = 0;
+// ---------- horní lišta: při čtení dolů se schová, při posunu zpátky se vrátí; čára nahoře ukazuje, jak jsi daleko ----------
+let y0 = 0, CTU = null, ulozT = 0;
+function postup(y) {
+  const c = $(".cteni"); if (!c || !CTU) return; const max = document.documentElement.scrollHeight - innerHeight, r = max > 40 ? Math.min(1, y / max) : 1; c.style.transform = `scaleX(${r.toFixed(4)})`;
+  clearTimeout(ulozT); const { s, k } = CTU; ulozT = setTimeout(() => { store.set("biflovna.part", { k: s.id + "/" + k, y: r > .93 ? 0 : Math.round(y) }); if (r > .9) { const d = store.get("biflovna.done." + s.id, {}); if (!d[k]) { d[k] = 1; store.set("biflovna.done." + s.id, d); } } }, 250);
+}
 export function onScroll() {
-  const y = Math.max(0, scrollY), b = document.body.classList; b.toggle("lift", y > 6);
+  const y = Math.max(0, scrollY), b = document.body.classList; b.toggle("lift", y > 6); if (b.contains("read")) postup(y); else CTU = null;
   if (!b.contains("read") || y < 60 || y < y0 - 8) { b.remove("away"); y0 = y; } else if (y > y0 + 8) { b.add("away"); y0 = y; }
 }
 

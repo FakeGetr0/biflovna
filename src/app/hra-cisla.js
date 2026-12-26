@@ -7,7 +7,7 @@ def("bity", () => ({ n: 74, g: 4 }), s => {
   const groups = g === 4 ? [b.slice(0, 4), b.slice(4)] : [b.slice(0, 2), b.slice(2, 5), b.slice(5)];
   return bits(b, "flip", { gap: g, w: i => 2 ** (7 - i) })
     + `<div class="wgrp" style="grid-template-columns:${groups.map(x => x.length + "fr").join(" ")}">${groups.map(x => `<b>${X(parseInt(x, 2))}</b>`).join("")}</div>`
-    + seg("g", [[4, "po čtyřech: šestnáctkově"], [3, "po třech: osmičkově"]], g)
+    + seg("g", [[4, "čtveřice, šestnáctkově"], [3, "trojice, osmičkově"]], g)
     + out([["součet vah", on.join(" + ") || "0", "wide"], ["desítkově", s.n], [g === 4 ? "šestnáctkově" : "osmičkově", g === 4 ? X(s.n) : s.n.toString(8)]])
     + row(act("add", "−1", { v: -1 }), act("add", "+1", { v: 1 }), act("any", "Jiné číslo"));
 }, { flip: (s, i) => { s.n ^= 2 ** (7 - i); }, g: (s, v) => { s.g = +v; }, add: (s, v) => { s.n = (s.n + +v + 256) % 256; }, any: s => { s.n = rnd(20, 250); } });
@@ -17,18 +17,6 @@ def("zlomky", () => ({ b: "1010" }), s => {
   return `<div class="frac">${[...s.b].map((c, i) => `<button data-a="t" data-v="${i}" class="${c === "1" ? "on" : ""}" style="flex:${2 ** (4 - i)}" aria-label="${M(2 ** -(i + 1))}"><b>${c}</b><small>${["½", "¼", "⅛", "¹⁄₁₆"][i]}</small></button>`).join("")}<i style="flex:1"></i></div>`
     + out([["dvojkově", "0," + s.b], ["desítkově", M(v)], ["součet", parts.join(" + ") || "0", "wide"]]);
 }, { t: (s, i) => { s.b = flip(s.b, +i); } });
-
-// ---------- logické spojky ----------
-const OPS = { "∧": ["a", (p, q) => p && q, "Prší a svítí slunce."], "∨": ["nebo", (p, q) => p || q, "Prší nebo svítí slunce."], "→": ["jestliže, pak", (p, q) => !p || q, "Jestliže prší, pak svítí slunce."], "⇔": ["právě když", (p, q) => p === q, "Prší právě tehdy, když svítí slunce."], "⊕": ["buď, nebo", (p, q) => p !== q, "Buď prší, nebo svítí slunce."], "↑": ["NAND", (p, q) => !(p && q), "Není pravda, že prší a svítí slunce."], "↓": ["NOR", (p, q) => !(p || q), "Neprší ani nesvítí slunce."] };
-const REG = [["M4 4h192v112H4Z", 0, 0], ["M100 24.2A42 42 0 1 0 100 95.8A42 42 0 0 1 100 24.2Z", 1, 0], ["M100 24.2A42 42 0 1 1 100 95.8A42 42 0 0 0 100 24.2Z", 0, 1], ["M100 24.2A42 42 0 0 1 100 95.8A42 42 0 0 1 100 24.2Z", 1, 1]];
-def("spojky", () => ({ p: 1, q: 0, o: "∧" }), s => {
-  const [name, f, text] = OPS[s.o], v = +!!f(!!s.p, !!s.q), at = [[24, 22], [58, 60], [142, 60], [100, 60]][s.p && s.q ? 3 : s.p ? 1 : s.q ? 2 : 0];
-  return seg("o", Object.keys(OPS).map(k => [k, k]), s.o)
-    + `<div class="two"><svg class="venn" viewBox="0 0 200 120">${REG.map(([d, p, q]) => `<path d="${d}" class="${f(!!p, !!q) ? "on" : ""}" data-a="r" data-v="${p}${q}" tabindex="0"/>`).join("")}<text x="50" y="112">p</text><text x="150" y="112">q</text><circle r="5" class="dot" style="transform:translate(${at[0]}px,${at[1]}px)"/></svg>
-      <table class="tt"><tr><th>p</th><th>q</th><th>p ${s.o} q</th></tr>${[[0, 0], [0, 1], [1, 0], [1, 1]].map(([p, q]) => `<tr class="${p === s.p && q === s.q ? "cur" : ""}"><td>${p}</td><td>${q}</td><td>${+!!f(!!p, !!q)}</td></tr>`).join("")}</table></div>`
-    + row(`<button class="wbtn tog" data-a="p" aria-pressed="${!!s.p}">p: ${s.p ? "prší" : "neprší"}</button>`, `<button class="wbtn tog" data-a="q" aria-pressed="${!!s.q}">q: ${s.q ? "svítí slunce" : "nesvítí slunce"}</button>`)
-    + say(`„${text}“ <b class="${v ? "ok" : "no"}">${v ? "pravda" : "nepravda"}</b>`);
-}, { o: (s, v) => { s.o = v; }, p: s => { s.p ^= 1; }, q: s => { s.q ^= 1; }, r: (s, v) => { s.p = +v[0]; s.q = +v[1]; } });
 
 // ---------- vyhodnocení formule po krocích ----------
 const FORM = ["((p ∧ q) ∧ (¬p → q)) → q", "(p ∨ ¬q) ⊕ (q → p)", "¬(p → q) ∨ (p ∧ ¬q)", "(p → q) ⇔ (¬p ∨ q)", "(p → q) → p", "(p ∨ q) → (p ↓ q)", "((p ∨ q) ∧ ¬p) → q"];

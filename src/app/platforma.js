@@ -13,7 +13,9 @@ export const pc = (cmd, a = "", b = "") => new Promise(res => { const id = ++seq
 window.__host = (id, m) => { const f = wait.get(id); if (!f) return; if (m.progress !== undefined) return f.progress?.(m.progress); wait.delete(id); f(m); };
 export const host = (cmd, data = {}, progress) => new Promise(res => { const id = ++seq, m = JSON.stringify({ id, cmd, ...data }); res.progress = progress; wait.set(id, res); if (droid) droid.post(m); else gtk.postMessage(m); });
 // lišta okna a lišty telefonu mají barvu stránky; nahoře na úvodu je i ve světlém vzhledu černý obraz
-export const tint = (light, hero) => { if (chromeHost) chromeHost.postMessage(`0\nlook\n${light ? "light" : "dark"}`); else if (droid) droid.look(light, light && !hero); };
+export const tint = light => { if (chromeHost) chromeHost.postMessage(`0\nlook\n${light ? "light" : "dark"}`); else if (droid) droid.look(light, light); };
+
+export const velikost = cmd => { if (chromeHost) chromeHost.postMessage("0\n" + cmd); };      // „velke“ a „ukaz“: malé načítací okno se změní na velké
 
 const b64 = bytes => { let r = ""; for (let i = 0; i < bytes.length; i += 0x8000) r += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(r); };
 

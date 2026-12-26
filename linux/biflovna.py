@@ -127,7 +127,7 @@ class App(Gtk.Application):
         view.connect("decide-policy", on_policy)
         view.connect("context-menu", on_menu)
         view.connect("web-process-terminated", lambda v, _why: v.reload())
-        view.set_background_color(Gdk.RGBA(0, 0, 0, 1))
+        view.set_background_color(Gdk.RGBA(9 / 255, 14 / 255, 29 / 255, 1))
         view.load_uri(HOME)
 
         Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)

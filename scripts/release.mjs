@@ -31,7 +31,8 @@ if (doBuild) {
     run("okno pro Windows", "cargo", ["build", "--release", "--locked"], at("pc")).then(() => run("zkoušky okna", "cargo", ["test", "--bin", "Biflovna", "--locked"], at("pc"))).then(() => run("pomocníci", "cargo", ["build", "--examples", "--locked"], at("pc"))));
   await all(run("instalátor", ISCC, ["/Q", "/DAppVersion=" + version, at("installer/Biflovna.iss")]));
   step("Kontroly"); await all(js("okno a instalátor", "kontrola-pc.mjs"));                  // samotné: všechno naráz by počítač přetížilo a okna by nestíhala
-  await all(js("appka v prohlížečích", "kontrola.mjs"), ...(args.includes("--bez-telefonu") ? [] : [js("telefony", "kontrola-android.mjs", ...(args.includes("--nech") ? ["--nech"] : []))]));
+  const OBR = ["telefon", "malý telefon", "světlý"]; await all(...OBR.map(x => js("obrazovky: " + x, "kontrola.mjs", x))); await all(js("testy, úlohy a ostatní", "kontrola.mjs", ...OBR.map(x => "-" + x)));
+  if (!args.includes("--bez-telefonu")) await all(js("telefony", "kontrola-android.mjs", ...(args.includes("--nech") ? ["--nech"] : [])));
   const v = JSON.parse(fs.readFileSync(at("dist/www/version.json"), "utf8")); for (const k of ["pc", "android", "linux"]) v[k + "Sha256"] = sha(fs.readFileSync(FILES[k]));      // appky pustí dál jen soubor s tímhle otiskem
   fs.writeFileSync(at("dist/www/version.json"), JSON.stringify(v, null, 2));
 }

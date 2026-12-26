@@ -1,5 +1,19 @@
 // Co je nového: při každém vydání přidej nahoru záznam. Krátce, lidsky, jen to, co pozná uživatel. Bez záznamu build spadne.
 export const NEWS = [
+  { v: "2.1.0",
+    added: [
+      "Nový vzhled: klidná tmavě modrá, nebo světlá, karty jako ze skla a každá kapitola má svou barvu",
+      "Programovací techniky mají úlohy jako u zkoušky: hodnoty proměnných, tabulka pole, doplnit a sestavit algoritmus, kódy a registry. Vlastní řešení se opravdu spustí a uvidíš, kde se rozešlo",
+      "Zkouška nanečisto: vybereš si, kolik kterých úloh v ní bude",
+      "Vypínač Vyhodnotit hned: po odpovědi rovnou vidíš, jestli je správně, a vysvětlení. Jde přepnout i uprostřed testu",
+      "Kapitola se čte plynule shora dolů, mezi částmi jsou rychlé otázky a tabulky jdou poskládat z pojmů",
+      "Nové kapitoly Zápis algoritmu a Vzory algoritmů",
+      "Nové logo a krátké načítání v malém okně",
+    ],
+    fixed: [
+      "Barvy v pozadí při posouvání neblikají a nemají švy",
+      "Obrázky v seminářích se vejdou na šířku",
+    ] },
   { v: "2.0.0",
     added: [
       "Nový předmět Programovací techniky: 21 kapitol, 257 otázek a příklady, které mají pokaždé jiná čísla a ukážou celý postup",

@@ -18,8 +18,9 @@ const ids = new Set();
 // co appka umí: druhy příkladů, diagramy, ukázky a znaky kapitol (odkazy z obsahu na nic neexistujícího jsou chyba)
 const tmp = path.join(ROOT, "build", "kontrola-obsahu.mjs");
 fs.mkdirSync(path.dirname(tmp), { recursive: true });
-await build({ stdin: { contents: 'export { GEN } from "./src/app/priklady.js"; export { ALGS } from "./src/app/diagram.js"; export { W } from "./src/app/hra.js"; import "./src/app/hra-cisla.js"; import "./src/app/hra-program.js"; import "./src/app/hra-site.js"; export { GLYPHS } from "./src/app/znaky.js";', resolveDir: ROOT }, bundle: true, format: "esm", outfile: tmp, define: { __VERSION__: '"0"', __CONTENT__: "{}", __UPDATE_URL__: '""' }, logLevel: "error" });
-const { GEN, ALGS, W, GLYPHS } = await import(pathToFileURL(tmp) + "?" + Date.now());
+await build({ stdin: { contents: 'export { GEN } from "./src/app/priklady.js"; export { ULOHY } from "./src/app/algoritmy.js"; import "./src/app/ulohy.js"; export { ALGS } from "./src/app/diagram.js"; export { W } from "./src/app/hra.js"; import "./src/app/hra-cisla.js"; import "./src/app/hra-pocasi.js"; import "./src/app/hra-program.js"; import "./src/app/hra-site.js"; import "./src/app/hra-cesty.js"; export { GLYPHS } from "./src/app/znaky.js";', resolveDir: ROOT }, bundle: true, format: "esm", outfile: tmp, define: { __VERSION__: '"0"', __CONTENT__: "{}", __UPDATE_URL__: '""' }, logLevel: "error" });
+const { GEN: GEN1, ULOHY, ALGS, W, GLYPHS } = await import(pathToFileURL(tmp) + "?" + Date.now()), GEN = { ...GEN1, ...ULOHY };
+const druhy = g => g.endsWith("*") ? Object.keys(GEN).filter(k => k.startsWith(g.slice(0, -1))) : GEN[g] ? [g] : [];
 const plain = t => String(t).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const usedW = new Set();
 
@@ -62,9 +63,11 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && !f.startsWi
       for (const l of (x.code || "").split("\n")) if ([...l].length > LINE) warn(S, `${at}: řádek kódu má ${[...l].length} znaků: ${l}`);
     }
   });
-  for (const k of Object.keys(T)) if (!perTopic[k]) warn(S, `téma "${k}" nemá žádnou otázku`);
+  for (const k of Object.keys(T)) if (!perTopic[k] && !(T[k].gen || []).length) warn(S, `téma "${k}" nemá žádnou otázku`);
   const pc = (a, b) => Math.round(a / (b || 1) * 100) + " %";
-  const gens = Object.values(T).flatMap(t => t.gen || []);
+  const gens = Object.values(T).flatMap(t => (t.gen || []).flatMap(druhy));
+  if (new Set(gens).size !== gens.length) err(S, "některý druh příkladu je ve dvou tématech");
+  if (subj.ulohy) { const v = subj.ulohy.flatMap(u => u.gen.flatMap(druhy)); for (const g of gens) if (v.filter(x => x === g).length !== 1) err(S, `druh ${g} má být právě v jedné skupině úloh`); for (const u of subj.ulohy) if (!subj.skupiny?.[u.g] || !GLYPHS.includes(u.i) || !u.gen.flatMap(druhy).length) err(S, `skupina úloh ${u.k}: chybí znak nebo příklady`); }
   console.log(`  správná odpověď je nejdelší u ${pc(longest, Q.length)} a nejkratší u ${pc(shortest, Q.length)} otázek${gens.length ? `, k tomu ${gens.length} druhů příkladů` : ""}`);
   if (Q.length >= 20 && shortest / Q.length > LONGEST_SHARE) warn(S, `správná odpověď je nejkratší u ${pc(shortest, Q.length)} otázek, dá se podle toho tipovat`);
   if (Q.length >= 20 && longest / Q.length > LONGEST_SHARE) {
@@ -72,7 +75,7 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && !f.startsWi
     warn(S, `správná odpověď je nejdelší u víc než ${LONGEST_SHARE * 100} % otázek – vylepši špatné odpovědi (nejhorší: ${worst.join(", ")})`);
   }
   for (const [k, t] of Object.entries(T)) {
-    for (const g of t.gen || []) if (!GEN[g]) err(S, `téma "${k}": neznámý druh příkladu "${g}"`);
+    for (const g of t.gen || []) if (!druhy(g).length) err(S, `téma "${k}": neznámý druh příkladu "${g}"`);
     if (t.i && !GLYPHS.includes(t.i)) err(S, `téma "${k}": neznámý znak "${t.i}"`);
   }
   if (subj.groups) for (const [k, t] of Object.entries(T)) if (t.g != null && !subj.groups[t.g]) err(S, `téma "${k}" má neznámou skupinu g:${t.g}`);
@@ -95,6 +98,6 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && !f.startsWi
     for (const [tag, n] of Object.entries(open)) if (n) err(S, `zápisky: značka <${tag}> není správně uzavřená (${n > 0 ? "chybí konec" : "přebývá konec"})`);
   } else warn(S, "chybí learning");
 }
-for (const w of Object.keys(W)) if (!usedW.has(w)) warn("appka", `ukázka "${w}" není v žádných zápiscích`);
+for (const w of Object.keys(W)) if (!usedW.has(w) && w !== "otazka") warn("appka", `ukázka "${w}" není v žádných zápiscích`);
 console.log(errors ? `\n${errors} chyb, ${warns} varování` : `\nOK – ${warns} varování`);
 process.exit(errors ? 1 : 0);

@@ -1,12 +1,12 @@
 // Zkouška APK ve virtuálních telefonech bez okna (Android 14 se starším WebView 113 a Android 16). Na obrazovce se nic neukáže.
 // Spuštění:  node scripts/kontrola-android.mjs [34|36] [--nech]      (po jednom, každý asi 80 s; dva najednou se na počítači perou o výkon. --nech = nechat běžet)
 // Emulátor a obrazy systému stáhne:  node scripts/setup-tools.mjs --telefony
-import { spawn, execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { ROOT, T, androidTestApk } from "./tools.mjs";
+import { ROOT, T, androidTestApk, pkg } from "./tools.mjs";
 
 const at = (...p) => path.join(ROOT, ...p), SDK = path.join(T, "android-sdk"), HOME = path.join(T, "android-home"), AVD = path.join(HOME, "avd"), ADB = path.join(SDK, "platform-tools", "adb.exe"), OUT = at("_pomocne", "android");
 Object.assign(process.env, { ANDROID_USER_HOME: HOME, ANDROID_AVD_HOME: AVD, ANDROID_SDK_ROOT: SDK, ANDROID_ADB_SERVER_PORT: "5039" });
@@ -21,6 +21,10 @@ function avd(api, tag) {                                                // virtu
   fs.writeFileSync(path.join(dir, "config.ini"), Object.entries({ AvdId: "bif" + api, "PlayStore.enabled": "false", "abi.type": "x86_64", "disk.dataPartition.size": "2G", "hw.audioInput": "no", "hw.audioOutput": "no", "hw.camera.back": "none", "hw.camera.front": "none", "hw.cpu.arch": "x86_64", "hw.cpu.ncore": 4, "hw.gps": "no", "hw.gpu.enabled": "yes", "hw.gpu.mode": "auto", "hw.keyboard": "no", "hw.lcd.density": 420, "hw.lcd.height": 2400, "hw.lcd.width": 1080, "hw.mainKeys": "no", "hw.ramSize": 2560, "hw.sdCard": "no", "image.sysdir.1": `system-images/android-${api}/${tag}/x86_64/`, "tag.id": tag }).map(x => x.join("=")).join("\n"));
 }
 
+// Emulátor se spouští se schovanou konzolí. Bez ní (detached) si k jeho potomkovi Windows otevřou na obrazovce okno Terminálu.
+const ps = c => new Promise(r => execFile("powershell", ["-NoProfile", "-Command", c], { windowsHide: true, timeout: 20000 }, (e, o) => r(String(o || "").trim())));
+const emulator = a => ps(`Start-Process -WindowStyle Hidden -FilePath '${path.join(SDK, "emulator", "emulator.exe")}' -ArgumentList '${a.join(" ")}'`), okna = async () => +await ps("@(Get-Process WindowsTerminal -ErrorAction SilentlyContinue).Count") || 0;
+
 async function phone([api, tag, port], newer) {
   const id = "emulator-" + port, name = "Android " + { 34: 14, 36: 16 }[api], bad = t => errors.push(`${name}: ${t}`), note = t => info.push(`${name}: ${t}`);
   const adb1 = (...a) => new Promise((res, no) => execFile(ADB, ["-s", id, ...a], { encoding: "buffer", maxBuffer: 1 << 26, timeout: 60000 }, (e, o, er) => e && !o.length ? no(new Error(er.toString().trim().split("\n").pop() || e.message)) : res(o)));
@@ -28,7 +32,8 @@ async function phone([api, tag, port], newer) {
   const sh = async (...a) => (await adb("shell", ...a)).toString().replace(/\r/g, "").trim();
   const wait = async (f, ms, what) => { const end = Date.now() + ms; for (;;) { const v = await Promise.resolve().then(f).catch(() => null); if (v) return v; if (Date.now() > end) throw new Error("nedočkal jsem se: " + what); await sleep(120); } };
   if ((await sh("getprop", "sys.boot_completed").catch(() => "")) !== "1") {
-    avd(api, tag); spawn(path.join(SDK, "emulator", "emulator.exe"), ["-avd", "bif" + api, "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot", "-gpu", "host", "-no-metrics", "-ports", `${port},${port + 1}`], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+    avd(api, tag); const terminaly = await okna(); await emulator(["-avd", "bif" + api, "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot", "-gpu", "host", "-no-metrics", "-ports", `${port},${port + 1}`]);
+    for (let i = 0; i < 5; i++) { await sleep(1200); if (await okna() > terminaly) { await adb1("emu", "kill").catch(() => {}); execFile("taskkill", ["/F", "/IM", "qemu-system-x86_64-headless.exe"], { windowsHide: true }, () => {}); throw new Error("virtuální telefon otevřel na obrazovce okno, vypínám ho"); } }
     setTimeout(() => execFile("powershell", ["-NoProfile", "-Command", "Get-Process qemu-system* | ForEach-Object { $_.PriorityClass = 'BelowNormal' }"], { windowsHide: true }, () => {}), 4000);       // hra nebo práce na počítači má přednost
     await wait(async () => (await sh("getprop", "sys.boot_completed")) === "1", 150000, "naběhnutí telefonu");
   }
@@ -103,16 +108,18 @@ async function phone([api, tag, port], newer) {
   await offer("99.0.0", "0".repeat(64)); const t4 = await toast(); if (!/nepovedlo/.test(t4) || !(await top()).startsWith(PKG)) bad("špatný otisk: „" + t4 + "“, " + await top());
   const uid = (await sh("stat", "-c", "%U", "/data/data/" + PKG)); await adb("push", newer, "/data/local/tmp/nova.apk"); await sh(`cp /data/local/tmp/nova.apk /data/data/${PKG}/cache/nova.apk && chown ${uid}:${uid} /data/data/${PKG}/cache/nova.apk && restorecon /data/data/${PKG}/cache/nova.apk && chmod 600 /data/data/${PKG}/cache/nova.apk`);
   await sh("appops", "set", PKG, "REQUEST_INSTALL_PACKAGES", "allow"); await offer("99.0.0", crypto.createHash("sha256").update(fs.readFileSync(newer)).digest("hex")); await wait(async () => /packageinstaller/i.test(await top()), 9000, "systémová instalace"); await sleep(500); await shot("instalace"); await dev.close().catch(() => {}); dev = null; await tap(/^(update|aktualizovat|install|instalovat)$/i, 15000);
-  await wait(async () => /versionName=2\.0\.99/.test(await sh(`dumpsys package ${PKG} | grep versionName`)), 25000, "nainstalovaná novější verze"); await sleep(600); await shot("po-instalaci"); note("špatný otisk odmítla, novější verzi nainstalovala");
+  await wait(async () => (await sh(`dumpsys package ${PKG} | grep versionName`)).includes("versionName=" + pkg().version.replace(/\d+$/, "99")), 25000, "nainstalovaná novější verze"); await sleep(600); await shot("po-instalaci"); note("špatný otisk odmítla, novější verzi nainstalovala");
   lap("aktualizace"); note("vteřiny: " + times.join(", ")); await adb("uninstall", PKG);
   const log = (await sh("logcat -d | grep -E 'FATAL EXCEPTION|ANR in cz.biflovna|E AndroidRuntime' | head -5").catch(() => "")); if (log) bad("pád v záznamu: " + log.split("\n").slice(0, 3).join(" / "));
 }
 
 const t0 = Date.now(); for (const f of [APK, ADB]) if (!fs.existsSync(f)) { console.error("Chybí " + f); process.exit(1); }
+const stray = path.join(process.env.USERPROFILE || "", ".android"), before = new Set(fs.existsSync(stray) ? fs.readdirSync(stray) : []);      // emulátor si píše i mimo projekt, nakonec se to po něm uklidí
 execFileSync(ADB, ["start-server"], { stdio: "ignore" }); const newer = androidTestApk();
 for (const x of PHONES) {
   await phone(x, newer).catch(e => { errors.push(`Android ${x[0]}: ${e.message.split("\n")[0]}`); try { fs.writeFileSync(path.join(OUT, x[0] + "-chyba.png"), execFileSync(ADB, ["-s", "emulator-" + x[2], "exec-out", "screencap", "-p"], { maxBuffer: 1 << 26 })); } catch { /* bez snímku */ } });
   if (!args.includes("--nech")) try { execFileSync(ADB, ["-s", "emulator-" + x[2], "emu", "kill"], { stdio: "ignore" }); } catch { /* už neběží */ }
 }
+if (!args.includes("--nech")) { try { execFileSync(ADB, ["kill-server"], { stdio: "ignore" }); } catch { /* neběží */ } await sleep(1500); if (fs.existsSync(stray)) for (const f of fs.readdirSync(stray)) if (!before.has(f) && /^(adbkey|emu-|modem-nv-ram)/.test(f)) fs.rmSync(path.join(stray, f), { force: true, recursive: true }); }
 console.log([...info, ...errors.map(e => "CHYBA " + e)].map(x => "  " + x).join("\n")); console.log(errors.length ? `\nChyb: ${errors.length}` : `\nV pořádku za ${Math.round((Date.now() - t0) / 1000)} s.`);
 process.exit(errors.length ? 1 : 0);

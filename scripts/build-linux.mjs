@@ -36,7 +36,7 @@ StartupNotify=true
 `);
 for (const n of [48, 64, 128, 256, 512])
   add(`usr/share/icons/hicolor/${n}x${n}/apps/biflovna.png`, fs.readFileSync(path.join(ROOT, "build", "icons", `icon-${n}.png`)));
-add("usr/share/doc/biflovna/copyright", `Biflovna ${pkg.version}\nZdrojový kód: ${REPO}\nPísmo IBM Plex: SIL Open Font License 1.1\n`);
+add("usr/share/doc/biflovna/copyright", `Biflovna ${pkg.version}\nZdrojový kód: ${REPO}\nPísma Inter a IBM Plex: SIL Open Font License 1.1\n`);
 
 const installedKb = Math.ceil([...files.values()].reduce((a, f) => a + f.data.length, 0) / 1024);
 const control = `Package: biflovna

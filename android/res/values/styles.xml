@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="noc">#090e1d</color>
     <style name="App" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowBackground">@color/noc</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:colorAccent">#d9b56e</item>
+        <item name="android:navigationBarColor">@color/noc</item>
+        <item name="android:colorAccent">#91c1fe</item>
     </style>
 </resources>

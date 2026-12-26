@@ -2,7 +2,7 @@
 import path from "node:path";
 import { ROOT, serve, browser, sheet, PHONE, DESKTOP } from "./prohlizec.mjs";
 const [out, mode = "phone", ...only] = process.argv.slice(2);
-const s = await serve();
+const s = await serve(process.env.UKAZKA ? path.join(ROOT, "dist", "ukazka") : undefined);
 const desk = mode.startsWith("desk"), light = mode.includes("light");
 const br = await browser(desk ? "edge" : "webkit");
 const cxo = desk ? { ...DESKTOP, viewport: { width: 1280, height: 820 } } : mode === "small" ? { ...PHONE, viewport: { width: 320, height: 640 } } : PHONE;

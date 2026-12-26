@@ -16,7 +16,7 @@ Testy a zápisky ke zkouškám. Funguje i bez internetu a aktualizuje se sama.
 
 ## Co umí
 
-- Předměty Programovací techniky a Úvod do počítačových sítí: otázky, příklady s postupem a zápisky s ukázkami, na které jde klepnout.
+- Předměty Programovací techniky a Úvod do počítačových sítí: otázky, úlohy s algoritmy, které se opravdu spustí, příklady s postupem a zápisky s ukázkami, na které jde klepnout.
 - Test s vysvětlením po každé odpovědi, nebo zkouška nanečisto s časem.
 - Statistiky zůstávají jen v zařízení. Přenést jdou přes zálohu v Nastavení.
 
@@ -31,4 +31,4 @@ node scripts/build-web.mjs      # dist/www, jde rovnou otevřít přes místní 
 node scripts/validate.mjs       # kontrola obsahu
 ```
 
-Písmo IBM Plex je pod licencí SIL OFL 1.1 (`assets/OFL.txt`).
+Písma Inter a IBM Plex Mono jsou pod licencí SIL OFL 1.1 (`assets/OFL.txt`).

@@ -5,7 +5,7 @@
 #endif
 #define Root ".."
 #ifdef Zkouska
-  #define AppName "Biflovna zkouška"
+  #define AppName "Biflovna zkouska"
   #define Guid "{{6B7E2C1A-4F3D-4C8E-9B1A-B1F10A7A0000}"
   #define Out Root + "\_pomocne\pc"
 #else
@@ -28,10 +28,10 @@ DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
 WizardStyle=modern dark hidebevels
-WizardBackColor=#000000
+WizardBackColor=#090e1d
 SetupIconFile={#Root}\build\icons\icon.ico
-WizardImageBackColor=#000000
-WizardSmallImageBackColor=#000000
+WizardImageBackColor=#090e1d
+WizardSmallImageBackColor=#090e1d
 WizardImageFile={#Root}\build\icons\wizard-164.bmp,{#Root}\build\icons\wizard-328.bmp
 WizardSmallImageFile={#Root}\build\icons\wizsmall-55.bmp,{#Root}\build\icons\wizsmall-110.bmp
 UninstallDisplayIcon={app}\Biflovna.exe

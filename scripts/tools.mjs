@@ -52,6 +52,6 @@ export function gitGh(cwd, ...args) {
 /** APK s vyšší verzí (stejný obsah i podpis), aby šlo vyzkoušet aktualizaci v telefonu. */
 export function androidTestApk() {
   const f = path.join(ROOT, "_pomocne", "android", "novejsi.apk"); fs.mkdirSync(path.dirname(f), { recursive: true });
-  execFileSync(process.execPath, [path.join(ROOT, "scripts", "build-android.mjs"), "--zkouska", f, "2.0.99"], { stdio: "ignore" });
+  execFileSync(process.execPath, [path.join(ROOT, "scripts", "build-android.mjs"), "--zkouska", f, pkg().version.replace(/\d+$/, "99")], { stdio: "ignore" });
   return f;
 }

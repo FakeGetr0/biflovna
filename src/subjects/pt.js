@@ -14,12 +14,14 @@ Biflovna.subject({
     spo: { n: "Výroky a logické spojky", g: 1, i: "spojky", gen: ["l-hodnota", "l-dusledek"] },
     for: { n: "Formule a ekvivalence", g: 1, i: "tabulka", gen: ["l-druh", "l-ekviv"] },
     boo: { n: "Booleova algebra a normální formy", g: 1, i: "mapa", gen: ["l-dnf", "l-fuzzy"] },
-    ham: { n: "Hammingova vzdálenost a parita", g: 1, i: "krychle", gen: ["h-vzdalenost", "h-dmin", "h-kolik", "h-parita"] },
-    ins: { n: "Logické instrukce a masky", g: 1, i: "hradlo", gen: ["i-rada", "i-maska"] },
+    ham: { n: "Hammingova vzdálenost a parita", g: 1, i: "krychle", gen: ["h-vzdalenost", "h-dmin", "h-kolik", "h-parita", "kody-*"] },
+    ins: { n: "Logické instrukce a masky", g: 1, i: "hradlo", gen: ["i-maska", "reg-*"] },
     cel: { n: "Celá čísla v počítači", g: 1, i: "kolo", gen: ["c-rozsah", "c-posun", "c-primy", "c-zapis", "c-cti"] },
     ope: { n: "Počítání v doplňkovém kódu", g: 1, i: "soucet", gen: ["c-soucet", "c-krat", "c-deleno"] },
     flo: { n: "Reálná čísla, IEEE 754", g: 1, i: "carka", gen: ["f-cti", "f-uloz"] },
-    alg: { n: "Algoritmus a strukturogramy", g: 2, i: "diagram", gen: ["a-diagram", "a-cteni", "a-modcyklus", "a-hodnoty"] },
+    alg: { n: "Algoritmus a strukturogramy", g: 2, i: "diagram", gen: ["a-diagram", "a-cteni", "a-modcyklus"] },
+    zap: { n: "Zápis algoritmu", g: 2, i: "terminal", gen: ["prom-*", "tab-*"] },
+    vzo: { n: "Vzory algoritmů", g: 2, i: "rozcestnik", gen: ["dopl-*", "sest-*"] },
     typ: { n: "Proměnné a datové typy", g: 2, i: "promenna", gen: ["p-int"] },
     rid: { n: "Podmínky, cykly a funkce", g: 2, i: "cyklus", gen: ["p-for", "p-dowhile", "p-odkaz"] },
     dat: { n: "Datové struktury a soubory", g: 2, i: "rozklad" },
@@ -32,6 +34,20 @@ Biflovna.subject({
     raz: { n: "Řazení", g: 3, i: "razeni", gen: ["v-bubble", "v-quick"] },
     str: { n: "Vyhledávací strom", g: 3, i: "strom", gen: ["s-vloz", "s-nahrada"] },
   },
+  skupiny: { 1: "Algoritmy", 2: "Čísla a logika", 3: "C++ a otázky" },
+  // úlohy jako ve zkoušce: g = skupina, gen = druhy příkladů, z = kolik jich je ve zkoušce nanečisto, n1 = kolik jich je v jednom procvičení
+  ulohy: [
+    { k: "prom", g: 1, n: "Hodnoty proměnných", i: "promenna", gen: ["prom-*"], z: 2 },
+    { k: "tab", g: 1, n: "Tabulka pole", i: "tabulka", gen: ["tab-*"], z: 2 },
+    { k: "dopl", g: 1, n: "Doplň algoritmus", i: "terminal", gen: ["dopl-*"], z: 2 },
+    { k: "sest", g: 1, n: "Sestroj algoritmus", i: "rozcestnik", gen: ["sest-*"], z: 1, n1: 5 },
+    { k: "kody", g: 2, n: "Kódy", i: "krychle", gen: ["kody-*", "h-*"], z: 1 },
+    { k: "reg", g: 2, n: "Registry a masky", i: "hradlo", gen: ["reg-*", "i-maska"], z: 1 },
+    { k: "sou", g: 2, n: "Číselné soustavy", i: "soustavy", gen: ["z-*"], z: 1 },
+    { k: "log", g: 2, n: "Logika", i: "spojky", gen: ["l-*"] },
+    { k: "cis", g: 2, n: "Čísla v počítači", i: "kolo", gen: ["c-*", "f-*"] },
+    { k: "cpp", g: 3, n: "Diagramy, C++ a struktury", i: "diagram", gen: ["a-*", "p-*", "d-*", "r-*", "v-*", "s-*"] },
+  ],
   questions: [
 // ---------- číselné soustavy ----------
 ["sou","Proč počítače pracují ve dvojkové soustavě?","Dva stavy se rozliší snáz než deset",["Dvojkový zápis čísla je vždy nejkratší","Desítkové číslo dvojkově uložit nejde","Ve dvojkové soustavě nevzniká přenos"],"Kratší zápis má naopak osmičková a šestnáctková soustava."],
@@ -334,38 +350,38 @@ Biflovna.subject({
   ],
   learn: `
 <div class="lc" id="L-sou"><h2>Číselné soustavy</h2>
-<div data-w="bity"></div>
 <h3>Zápis čísla</h3>
-<p>Číslo je součet číslic krát mocnin základu. Základ Z má číslice 0 až Z − 1.</p>
+<p>Číslo je <b>součet číslic krát mocnin základu</b>. Základ Z má číslice <b>0 až Z − 1</b>.</p>
 <pre class="code">(375)₈ = 3·64 + 7·8 + 5·1 = 253</pre>
 <table class="lt"><tr><th>Soustava</th><th>Základ</th><th>Číslice</th></tr>
 <tr><td>dvojková</td><td>2</td><td>0, 1</td></tr>
 <tr><td>osmičková</td><td>8</td><td>0 až 7</td></tr>
 <tr><td>šestnáctková</td><td>16</td><td>0 až 9, A až F (10 až 15)</td></tr></table>
-<p class="hl">Počítač používá dvojkovou, protože dva stavy se rozliší snáz než deset.</p>
+<p class="hl">Počítač používá <b>dvojkovou</b>, protože dva stavy se rozliší snáz než deset.</p>
+<div data-w="bity" data-t="Vyzkoušej: přepínej bity"></div>
 <h3>Z desítkové</h3>
-<p>Odečítej největší mocniny základu, které se do čísla vejdou.</p>
+<p>Odečítej <b>největší mocniny základu</b>, které se do čísla vejdou.</p>
 <pre class="code">250   3·64  zbývá 58
       7·8   zbývá 2
       2·1   zbývá 0   → (372)₈</pre>
 <h3>Mezi dvojkovou, osmičkovou a šestnáctkovou</h3>
-<p>Osmičková číslice jsou tři bity, šestnáctková čtyři. Dělí se zprava. Mezi osmičkovou a šestnáctkovou se jde přes bity.</p>
+<p>Osmičková číslice jsou <b>tři bity</b>, šestnáctková <b>čtyři</b>. Dělí se <b>zprava</b>. Mezi osmičkovou a šestnáctkovou se jde přes bity.</p>
 <pre class="code">1010 1101  = (AD)₁₆
 10 101 101 = (255)₈</pre>
 <h3>Desetinná část</h3>
-<div data-w="zlomky"></div>
-<p>Násob dvěma. Když vyjde aspoň 1, piš 1 a odečti ji, jinak piš 0.</p>
+<p><b>Násob dvěma.</b> Když vyjde aspoň 1, piš 1 a odečti ji, jinak piš 0.</p>
 <pre class="code">0,625 · 2 = 1,25  → 1
 0,25  · 2 = 0,5   → 0
 0,5   · 2 = 1     → 1
 0,625 = (0,101)₂</pre>
-<p class="hl">Konečné desetinné číslo může mít ve dvojkové soustavě nekonečný rozvoj, třeba 0,1.</p>
+<p class="hl">Konečné desetinné číslo může mít dvojkově <b>nekonečný rozvoj</b>, třeba 0,1.</p>
+<div data-w="zlomky" data-t="Vyzkoušej: násobení dvěma"></div>
 </div>
 
 <div class="lc" id="L-spo"><h2>Výroky a logické spojky</h2>
-<p>Výrok je tvrzení, které je buď pravdivé, nebo nepravdivé. „Kolik je hodin?“ výrok není.</p>
+<p>Výrok je tvrzení, které je buď <b>pravdivé, nebo nepravdivé</b>. „Kolik je hodin?“ výrok není.</p>
 <div data-w="spojky"></div>
-<table class="lt"><tr><th>Spojka</th><th>Čte se</th><th>Platí, když</th></tr>
+<table class="lt jen-pdf"><tr><th>Spojka</th><th>Čte se</th><th>Platí, když</th></tr>
 <tr><td>¬p</td><td>není pravda, že</td><td>neplatí p</td></tr>
 <tr><td>p ∧ q</td><td>a zároveň</td><td>platí obě</td></tr>
 <tr><td>p ∨ q</td><td>nebo</td><td>platí aspoň jedno</td></tr>
@@ -376,14 +392,15 @@ Biflovna.subject({
 <tr><td>p ↓ q</td><td>Piercova šipka, NOR</td><td>neplatí ani jedno</td></tr></table>
 <h3>Co z výroků vyplývá</h3>
 <p>Závěr vyplývá, když platí ve <b>všech řádcích</b>, kde platí všechny předpoklady.</p>
-<pre class="code">Prší nebo svítí slunce. Neprší.
+<div data-w="vyplyva"></div>
+<pre class="code jen-pdf">Prší nebo svítí slunce. Neprší.
 
 p q  p ∨ q  ¬p
 0 0    0    1
 0 1    1    1   ← platí obojí
 1 0    1    0
 1 1    1    0</pre>
-<p>Zbyl jediný řádek a v něm je q = 1. Vyplývá, že svítí slunce.</p>
+<p class="jen-pdf">Zbyl jediný řádek a v něm je <b>q = 1</b>. Vyplývá, že svítí slunce.</p>
 <p class="hl">Jinak řečeno: (předpoklady spojené ∧) → závěr musí být tautologie.</p>
 </div>
 
@@ -404,11 +421,11 @@ p q  p ∨ q  ¬p
 <tr><td>Absorpce</td><td>p ∨ (p ∧ q) = p<br>p ∧ (p ∨ q) = p</td></tr>
 <tr><td>De Morgan</td><td>¬(p ∨ q) = ¬p ∧ ¬q<br>¬(p ∧ q) = ¬p ∨ ¬q</td></tr>
 <tr><td>Implikace</td><td>p → q = ¬p ∨ q</td></tr></table>
-<p>U implikace záleží na pořadí. Implikaci, NAND ani NOR nejde přezávorkovat.</p>
+<p>U implikace <b>záleží na pořadí</b>. Implikaci, NAND ani NOR <b>nejde přezávorkovat</b>.</p>
 </div>
 
 <div class="lc" id="L-boo"><h2>Booleova algebra a normální formy</h2>
-<p>Totéž co logika, jen se jinak píše: ¬ je ′, ∧ je · a ∨ je +. Přednost má ′, pak ·, nakonec +.</p>
+<p>Totéž co logika, jen se jinak píše: <b>¬ je ′, ∧ je · a ∨ je +</b>. Přednost má ′, pak ·, nakonec +.</p>
 <h3>Normální formy</h3>
 <pre class="code">p q  f   DNF         KNF
 0 0  1   (¬p ∧ ¬q)
@@ -418,37 +435,39 @@ p q  p ∨ q  ¬p
 <div class="cmp"><div><strong>DNF</strong><p>Řádky s <b>1</b>. Uvnitř ∧, nula znamená negaci. Závorky spojí ∨.</p></div><div><strong>KNF</strong><p>Řádky s <b>0</b>. Uvnitř ∨, jednička znamená negaci. Závorky spojí ∧.</p></div></div>
 <h3>Karnaughova mapa</h3>
 <div data-w="kmapa"></div>
-<p>Sousední jedničky spoj do skupin po 2, 4 nebo 8. Proměnná, která se ve skupině mění, z výrazu vypadne.</p>
+<p>Sousední jedničky spoj do skupin <b>po 2, 4 nebo 8</b>. Proměnná, která se ve skupině mění, <b>z výrazu vypadne</b>.</p>
 <p class="hl">Popisky jdou 00, 10, 11, 01, aby se sousedé lišili jen v jedné proměnné. Okraje mapy na sebe navazují.</p>
 <h3>Fuzzy logika</h3>
-<p>Pravdivost je číslo od 0 do 1.</p>
+<p>Pravdivost je číslo <b>od 0 do 1</b>.</p>
 <pre class="code">x · y = menší z obou
 x + y = větší z obou
 x′    = 1 − x</pre>
 </div>
 
 <div class="lc" id="L-ham"><h2>Hammingova vzdálenost a parita</h2>
-<p>Vzdálenost dvou slov je počet bitů, ve kterých se liší. Na krychli je to počet hran mezi nimi.</p>
-<div data-w="krychle"></div>
+<p>Vzdálenost dvou slov je <b>počet bitů, ve kterých se liší</b>. Na krychli je to počet hran mezi nimi.</p>
 <table class="lt"><tr><th>d<sub>min</sub></th><th>Kód</th><th>Co umí</th></tr>
 <tr><td>≥ 1</td><td>kód</td><td>rozlišit slova</td></tr>
 <tr><td>≥ 2</td><td>zabezpečující</td><td>poznat d<sub>min</sub> − 1 chyb</td></tr>
 <tr><td>≥ 3</td><td>samoopravný</td><td>opravit (d<sub>min</sub> − 1) div 2 chyb</td></tr></table>
-<p>Paritní bit doplní počet jedniček na sudý (sudá parita), nebo na lichý (lichá parita). Jednu chybu tak poznáš, opravit ji nejde.</p>
+<p>Paritní bit doplní <b>počet jedniček</b> na sudý (sudá parita), nebo na lichý (lichá parita). Jednu chybu tak <b>poznáš, opravit ji nejde</b>.</p>
+<div data-w="krychle" data-t="Vyzkoušej: vyber kódová slova"></div>
 <h3>Hammingův kód SEC</h3>
-<div data-w="sec"></div>
-<p class="hl">Paritní bity stojí na pozicích 1, 2, 4, 8… Sečti čísla kontrol, které nesedí, a máš pozici chyby.</p>
-<p>Pro m datových a k paritních bitů musí platit m + k + 1 ≤ 2<sup>k</sup>. Na 4 datové bity stačí 3 paritní, na 8 už 4.</p>
-<p>SEC-DED má navíc bit celkové parity. Jednu chybu opraví a dvě pozná.</p>
+<p>Paritní bity stojí na pozicích <b>1, 2, 4, 8…</b></p>
+<p class="hl">Sečti čísla kontrol, které nesedí, a máš <b>pozici chyby</b>.</p>
+<p>Pro m datových a k paritních bitů musí platit <b>m + k + 1 ≤ 2<sup>k</sup></b>. Na 4 datové bity stačí 3 paritní, na 8 už 4.</p>
+<p>SEC-DED má navíc <b>bit celkové parity</b>. Jednu chybu opraví a dvě pozná.</p>
+<div data-w="sec" data-t="Vyzkoušej: najdi chybný bit"></div>
 </div>
 
 <div class="lc" id="L-ins"><h2>Logické instrukce a masky</h2>
-<div data-w="registry"></div>
-<p class="hl"><code>OP A, B</code> uloží výsledek do druhého operandu, tedy do B. Registr A se nezmění.</p>
+<h3>Co dělají</h3>
+<p class="hl"><code>OP A, B</code> uloží výsledek do <b>druhého</b> operandu, tedy do B. Registr A se nezmění.</p>
 <table class="lt"><tr><th>Co chci s bitem</th><th>Instrukce</th><th>V masce</th></tr>
 <tr><td>vynulovat</td><td>AND</td><td>0, jinde 1</td></tr>
 <tr><td>nastavit na 1</td><td>OR</td><td>1, jinde 0</td></tr>
 <tr><td>otočit</td><td>XOR</td><td>1, jinde 0</td></tr></table>
+<div data-w="registry" data-t="Vyzkoušej: změň obsah registru"></div>
 <h3>Výměna dvou registrů</h3>
 <pre class="code">XOR A, B
 XOR B, A
@@ -475,16 +494,16 @@ XOR A, B</pre>
       11000110   otočit bity
 −57 = 11000111   přičíst 1</pre>
 <p class="hl">Začíná jedničkou? Je záporné. Hodnota: 11000111 = 199, 199 − 256 = −57.</p>
-<p>Přímý kód má dvě nuly, 00…0 a 10…0. Kód s posunutou nulou se používá u exponentu reálných čísel.</p>
+<p>Přímý kód má <b>dvě nuly</b>, 00…0 a 10…0. Kód s posunutou nulou se používá u <b>exponentu</b> reálných čísel.</p>
 <h3>Znaky</h3>
-<p>V UTF-8 má písmeno bez diakritiky 1 bajt, s diakritikou 2 a ostatní znaky 3 až 4.</p>
+<p>V UTF-8 má písmeno bez diakritiky <b>1 bajt</b>, s diakritikou <b>2</b> a ostatní znaky 3 až 4.</p>
 </div>
 
 <div class="lc" id="L-ope"><h2>Počítání v doplňkovém kódu</h2>
 <div data-w="scitacka"></div>
 <p class="hl">Porovnej dva přenosy nejvíc vlevo. Stejné: výsledek platí. Různé: přetečení.</p>
-<p>Přetéct může jen součet dvou čísel se stejným znaménkem.</p>
-<p>Odčítání je sčítání s opačným číslem: X − Y = X + d(Y).</p>
+<p>Přetéct může jen součet dvou čísel <b>se stejným znaménkem</b>.</p>
+<p>Odčítání je <b>sčítání s opačným číslem</b>: X − Y = X + d(Y).</p>
 <h3>Násobení a dělení mocninou dvou</h3>
 <div data-w="posun"></div>
 <table class="lt"><tr><th>Operace</th><th>Posun o k míst</th><th>Doplní se</th></tr>
@@ -503,7 +522,7 @@ posun o 3   11111100 | 011
 <tr><td>Exponent</td><td>8</td><td>e + 127</td></tr>
 <tr><td>Mantisa</td><td>23</td><td>m z tvaru 1,m · 2<sup>e</sup></td></tr></table>
 <h3>Uložení čísla</h3>
-<p>Děl dvěma, dokud před čárkou nezůstane 1. Kolikrát to bylo, takový je exponent.</p>
+<p>Děl dvěma, dokud před čárkou nezůstane 1. <b>Kolikrát to bylo, takový je exponent.</b></p>
 <pre class="code">−13,625 = −1,703125 · 2³
 znaménko  1
 exponent  3 + 127 = 130
@@ -518,11 +537,11 @@ mantisa   0,703125 = ,101101
 <tr><td>Nekonečno</td><td>exponent samé jedničky</td></tr>
 <tr><td>Přetečení</td><td>číslo je moc velké</td></tr>
 <tr><td>Podtečení</td><td>číslo je moc blízko nuly</td></tr></table>
-<p>Jednoduchá přesnost má 32 bitů, dvojnásobná 64 a rozšířená obvykle 80.</p>
+<p>Jednoduchá přesnost má <b>32 bitů</b>, dvojnásobná <b>64</b> a rozšířená obvykle 80.</p>
 </div>
 
 <div class="lc" id="L-alg"><h2>Algoritmus a strukturogramy</h2>
-<p>Algoritmus je konečná posloupnost kroků, u které je vždy jasné, co následuje. Zapíšeš ho volným textem, graficky, nebo programovacím jazykem.</p>
+<p>Algoritmus je <b>konečná posloupnost kroků</b>, u které je vždy jasné, co následuje. Zapíšeš ho volným textem, graficky, nebo programovacím jazykem.</p>
 <h3>Tři stavební kameny</h3>
 <div data-w="kameny"></div>
 <p class="hl">Sekvence, selekce a iterace stačí na každý problém, který jde vyřešit algoritmem.</p>
@@ -536,8 +555,71 @@ mantisa   0,703125 = ,101101
 <p><code>X := Y</code> přiřadí hodnotu, <code>X = Y</code> porovnává.</p>
 </div>
 
+<div class="lc" id="L-zap"><h2>Zápis algoritmu</h2>
+<h3>Příkazy</h3>
+<table class="lt"><tr><th>Co</th><th>Zápis ze cvičení</th></tr>
+<tr><td>přiřazení</td><td><code>x := 5</code></td></tr>
+<tr><td>vstup a výstup</td><td><code>čti(x)</code>, <code>napiš("Je to ", x)</code></td></tr>
+<tr><td>podmínka</td><td><code>jestliže … pak … jinak …</code></td></tr>
+<tr><td>daný počet opakování</td><td><code>pro i od 1 do n opakuj</code></td></tr>
+<tr><td>opakování s podmínkou</td><td><code>dokud … opakuj</code></td></tr></table>
+<ul><li><b>začátek a konec</b> spojí víc příkazů. Bez nich patří k podmínce nebo cyklu jen jeden.</li>
+<li><b>Středník</b> odděluje příkazy, před <code>jinak</code> se nepíše.</li></ul>
+<div data-w="alg" data-p="prom-18a" data-t="Vyzkoušej: podmínka krok za krokem"></div>
+<h3>div a mod</h3>
+<ul><li><b>div</b> je dělení beze zbytku, <b>mod</b> je ten zbytek.</li>
+<li><b>Sudé číslo</b> má <code>a mod 2 = 0</code>, liché <code>a mod 2 = 1</code>.</li>
+<li><b>Poslední číslice</b> je <code>n mod 10</code>, <code>n div 10</code> ji odřízne.</li></ul>
+<pre class="code">17 div 5 = 3
+17 mod 5 = 2</pre>
+<div data-w="alg" data-p="prom-18c" data-t="Vyzkoušej: hodnoty v cyklu"></div>
+<h3>Pole</h3>
+<ul><li><b>a[i]</b> je i-té číslo pole. Čísluje se od 1 do n.</li>
+<li><b>Už změněné hodnoty</b> se v dalších průchodech čtou změněné. Piš si tabulku.</li></ul>
+<div data-w="alg" data-p="tab-18i" data-t="Vyzkoušej: co zůstane v poli"></div>
+</div>
+
+<div class="lc" id="L-vzo"><h2>Vzory algoritmů</h2>
+<h3>Součet a počet</h3>
+<pre class="code alg">počet := 0;
+pro i od 1 do n opakuj
+  jestliže a[i] > 0 pak
+    počet := počet + 1;
+napiš(počet);</pre>
+<ul><li><b>Před cyklem</b> začíná součet i počet nulou, součin jedničkou.</li>
+<li><b>Průměr</b> je součet děleno počet. Počítá se až po cyklu.</li></ul>
+<div data-w="alg" data-p="dopl-18g" data-t="Vyzkoušej: průměr vybraných čísel"></div>
+<h3>Největší a nejmenší</h3>
+<pre class="code alg">maximum := a[1];
+pro i od 2 do n opakuj
+  jestliže a[i] > maximum pak
+    maximum := a[i];</pre>
+<ul><li><b>Začni prvním číslem</b>, ne nulou. U samých záporných by nula vyhrála.</li>
+<li><b>Ostrá nerovnost</b> najde první maximum, <code>>=</code> poslední.</li></ul>
+<div data-w="alg" data-p="dopl-max" data-t="Vyzkoušej: hledání maxima"></div>
+<h3>Výměna dvou čísel</h3>
+<pre class="code alg">p := a[i];
+a[i] := a[i + 1];
+a[i + 1] := p;</pre>
+<ul><li><b>Pomocná proměnná</b> podrží první hodnotu, jinak by se přepsala.</li>
+<li><b>Sousední dvojice</b> má indexy i a i + 1, cyklus proto končí u n − 1.</li></ul>
+<div data-w="alg" data-p="sest-12k" data-t="Vyzkoušej: výměna sousedů"></div>
+<h3>Matice</h3>
+<table class="lt"><tr><th>Kde leží a[i, j]</th><th>Podmínka</th></tr>
+<tr><td>hlavní diagonála</td><td><code>i = j</code></td></tr>
+<tr><td>nad ní, pod ní</td><td><code>i &lt; j</code>, <code>i > j</code></td></tr>
+<tr><td>vedlejší diagonála</td><td><code>i + j = n + 1</code></td></tr>
+<tr><td>nad ní, pod ní</td><td><code>i + j &lt; n + 1</code>, <code>i + j > n + 1</code></td></tr></table>
+<ul><li><b>První index</b> je řádek, druhý sloupec. Celou matici projdou dva cykly v sobě.</li></ul>
+<div data-w="alg" data-p="dopl-diag" data-t="Vyzkoušej: součet na diagonále"></div>
+<h3>Nejdelší úsek</h3>
+<ul><li><b>Dvě počítadla:</b> délka teď a nejdelší dosud.</li>
+<li><b>Když úsek skončí</b>, délka začne znovu od jedničky.</li></ul>
+<div data-w="alg" data-p="sest-12i" data-t="Vyzkoušej: nejdelší rostoucí úsek"></div>
+</div>
+
 <div class="lc" id="L-typ"><h2>Proměnné a datové typy</h2>
-<p>Proměnná je pojmenované místo v paměti. Má typ a hodnotu.</p>
+<p>Proměnná je <b>pojmenované místo v paměti</b>. Má typ a hodnotu.</p>
 <table class="lt"><tr><th>Typ</th><th>Co drží</th><th>Příklad</th></tr>
 <tr><td>bool</td><td>pravda, nepravda</td><td>true</td></tr>
 <tr><td>int</td><td>celé číslo</td><td>−17</td></tr>
@@ -553,7 +635,7 @@ cout << B << endl;  // výpis</pre>
 <p class="hl">Jedno rovnítko přiřazuje, dvě porovnávají.</p>
 <div class="cmp"><div><strong>Globální</strong><p>Vidí ji všechny funkce.</p></div><div><strong>Lokální</strong><p>Platí jen ve své funkci.</p></div></div>
 <div class="cmp"><div><strong>Statická</strong><p>Místo v paměti dostane před spuštěním.</p></div><div><strong>Dynamická</strong><p>Místo dostane až za běhu.</p></div></div>
-<p>V Pascalu má integer −2<sup>15</sup> až 2<sup>15</sup> − 1, long −2<sup>31</sup> až 2<sup>31</sup> − 1 a byte 0 až 255.</p>
+<p>V Pascalu má <b>integer</b> −2<sup>15</sup> až 2<sup>15</sup> − 1, <b>long</b> −2<sup>31</sup> až 2<sup>31</sup> − 1 a <b>byte</b> 0 až 255.</p>
 </div>
 
 <div class="lc" id="L-rid"><h2>Podmínky, cykly a funkce</h2>
@@ -568,12 +650,12 @@ else cout << B;</pre>
 <h3>Funkce</h3>
 <div data-w="predani"></div>
 <p class="hl">Bez &amp; dostane funkce kopii. S &amp; pracuje přímo s proměnnou a může ji změnit.</p>
-<p>Hodnotu vrací <code>return</code>. Funkce typu <code>void</code> nevrací nic. Program začíná funkcí <code>main()</code>.</p>
+<p>Hodnotu vrací <code>return</code>. Funkce typu <code>void</code> <b>nevrací nic</b>. Program začíná funkcí <code>main()</code>.</p>
 </div>
 
 <div class="lc" id="L-dat"><h2>Datové struktury a soubory</h2>
 <div data-w="rozklad" data-p="druhy"></div>
-<p>V rozkladu značí * opakování stejného typu a ○ výběr z možností.</p>
+<p>V rozkladu značí <b>*</b> opakování stejného typu a <b>○</b> výběr z možností.</p>
 <div class="cmp"><div class="yes"><strong>Dynamické, výhody</strong><p>Rostou podle potřeby a snadno se přeskládají.</p></div><div class="no"><strong>Dynamické, nevýhody</strong><p>K prvku se jde od jediného ukazatele. Ukazatele zabírají paměť a operace si píšeš sám.</p></div></div>
 <h3>Soubory</h3>
 <table class="lt"><tr><th>Pojem</th><th>Co popisuje</th></tr>
@@ -611,30 +693,31 @@ M[3][7] = 5;     // řádek 3, sloupec 7</pre>
 };
 TypZbozi Zbozi;
 Zbozi.Cena = 199.90;</pre>
-<p>Položky záznamu mají jména a můžou mít různé typy. Dostaneš se k nim tečkou, i o několik úrovní níž:</p>
+<p>Položky záznamu mají <b>jména</b> a můžou mít <b>různé typy</b>. Dostaneš se k nim tečkou, i o několik úrovní níž:</p>
 <div data-w="rozklad" data-p="kruh"></div>
 <h3>Objekt a třída</h3>
-<p>Objekt má proti záznamu navíc <b>metody</b>. Třída je předpis, objekt je její instance.</p>
+<p>Objekt má proti záznamu navíc <b>metody</b>. Třída je předpis, objekt je její <b>instance</b>.</p>
 <div data-w="trida"></div>
 <p class="hl">Na private smí jen třída sama, na public kdokoli. Konstruktor se zavolá sám při vzniku objektu.</p>
 </div>
 
 <div class="lc" id="L-uka"><h2>Ukazatele a spojový seznam</h2>
-<p>V ukazateli není hodnota, ale adresa, na které leží.</p>
+<p>V ukazateli není hodnota, ale <b>adresa, na které leží</b>.</p>
 <div data-w="ukazatele"></div>
 <pre class="code cpp">int * U = new int;  // vyhradí místo
 *U = -33;           // zapíše hodnotu
 delete U;           // uvolní místo</pre>
-<p>Hodnota <code>NULL</code> znamená, že ukazatel nikam neukazuje.</p>
+<p>Hodnota <code>NULL</code> znamená, že ukazatel <b>nikam neukazuje</b>.</p>
 <h3>Spojový seznam</h3>
 <div data-w="seznam"></div>
 <p class="hl">Prvek má Info (data) a Dalsi (ukazatel na následníka). Poslední má v Dalsi NULL.</p>
-<p>Nejdřív připoj nový prvek na zbytek seznamu, až pak na něj přepoj předchozí. Obráceně zbytek ztratíš.</p>
+<p><b>Nejdřív připoj nový prvek na zbytek</b> seznamu, až pak na něj přepoj předchozí. Obráceně zbytek ztratíš.</p>
 </div>
 
 <div class="lc" id="L-zas"><h2>Zásobník a fronta</h2>
-<div data-w="zasobnik"></div>
-<div class="cmp"><div><strong>Zásobník, LIFO</strong><p>PUSH vloží na vrchol, POP z něj vyjme.</p></div><div><strong>Fronta, FIFO</strong><p>Vkládá se na konec (KF), vybírá ze začátku (ZF).</p></div></div>
+<h3>Kdo jde ven první</h3>
+<div class="cmp"><div><strong>Zásobník, LIFO</strong><p><b>PUSH</b> vloží na vrchol, <b>POP</b> z něj vyjme.</p></div><div><strong>Fronta, FIFO</strong><p>Vkládá se na <b>konec</b> (KF), vybírá ze <b>začátku</b> (ZF).</p></div></div>
+<div data-w="zasobnik" data-t="Vyzkoušej: vlož a vyjmi"></div>
 <h3>Cyklická fronta v poli</h3>
 <pre class="code">vložení  KF = (KF + 1) % MAX
 vyjmutí  ZF = (ZF + 1) % MAX
@@ -644,7 +727,7 @@ délka    DF = (KF − ZF + MAX) % MAX</pre>
 </div>
 
 <div class="lc" id="L-rek"><h2>Rekurze</h2>
-<p>Rekurzivní funkce volá sama sebe. Musí mít podmínku, kdy přestane.</p>
+<p>Rekurzivní funkce <b>volá sama sebe</b>. Musí mít <b>podmínku, kdy přestane</b>.</p>
 <div data-w="rekurze"></div>
 <p class="hl">Příkaz před voláním běží cestou dovnitř, příkaz za voláním cestou zpátky, tedy v opačném pořadí.</p>
 <h3>Faktoriál cyklem</h3>
@@ -687,7 +770,7 @@ for (int I = 1; I <= P; I++)
 <div class="lc" id="L-str"><h2>Vyhledávací strom</h2>
 <div data-w="strom"></div>
 <p class="hl">Větší klíč doprava, menší doleva. Maximum je úplně vpravo, minimum úplně vlevo.</p>
-<p>Hledání trvá zhruba log N kroků. Záleží na pořadí vkládání: ze seřazených klíčů vznikne jen dlouhá řada.</p>
+<p>Hledání trvá zhruba <b>log N</b> kroků. Záleží na pořadí vkládání: ze seřazených klíčů vznikne jen dlouhá řada.</p>
 <h3>Smazání uzlu</h3>
 <table class="lt"><tr><th>Uzel má</th><th>Co se stane</th></tr>
 <tr><td>žádného potomka</td><td>jen se odebere</td></tr>

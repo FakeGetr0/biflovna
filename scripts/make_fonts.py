@@ -1,6 +1,6 @@
 """Vyrobí písma aplikace: assets/fonts.css (obrazovka) a assets/pdf-fonts.js (export do PDF).
 
-IBM Plex Sans (text) + IBM Plex Mono (kód a dvojková čísla) + pár značek logiky z Noto Sans Math. Vše licence OFL (assets/OFL.txt).
+Inter (text) + IBM Plex Mono (kód a dvojková čísla) + pár značek logiky z Noto Sans Math. Vše licence OFL (assets/OFL.txt).
 Bere jen znaky, které aplikace a předměty opravdu používají. Spusť po přidání neobvyklých znaků:
   uv run --no-project --python 3.13 --with fonttools --with brotli python scripts/make_fonts.py
 Originály stáhne jednou do _pomocne/pisma/ (v gitu nejsou).
@@ -25,7 +25,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "_pomocne" / "pisma"
 BASE = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
 FILES = {
-    "sans.ttf": "ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf",
+    "inter.ttf": "inter/Inter%5Bopsz,wght%5D.ttf",
+    "OFL-inter.txt": "inter/OFL.txt",
     "mono.ttf": "ibmplexmono/IBMPlexMono-Regular.ttf",
     "mono-b.ttf": "ibmplexmono/IBMPlexMono-SemiBold.ttf",
     "OFL-plex.txt": "ibmplexsans/OFL.txt",
@@ -61,16 +62,16 @@ def data(font: TTFont, flavor) -> bytes:
 
 # ---- obrazovka: proměnné řezy (woff2) ----
 faces, have = [], {}
-for name, fam, w in (("sans.ttf", "Plex", "300 700"), ("mono.ttf", "Plex Mono", "400"), ("mono-b.ttf", "Plex Mono", "600")):
+for name, fam, w in (("inter.ttf", "Inter", "400 700"), ("mono.ttf", "Plex Mono", "400"), ("mono-b.ttf", "Plex Mono", "600")):
     f = TTFont(SRC / name)                                    # nejdřív znaky, pak rozsah tloušťky (naopak chybí data proměnnosti)
     have.setdefault(fam, set(f.getBestCmap()))
     f = cut(f, wanted)
     if "fvar" in f:
-        f = instancer.instantiateVariableFont(f, {"wdth": 100, "wght": (300, 400, 700)})
+        f = instancer.instantiateVariableFont(f, {"opsz": 14, "wght": (400, 400, 700)})
     b = data(f, "woff2")
     faces.append((fam, w, b, ""))
     print(f"{fam} {w}: {len(b) / 1024:.1f} KB")
-missing = {c for c in wanted if c not in have["Plex"] or c not in have["Plex Mono"]}
+missing = {c for c in wanted if c not in have["Inter"] or c not in have["Plex Mono"]}
 math = TTFont(SRC / "math.ttf")
 sym = missing & set(math.getBestCmap())
 b = data(cut(math, sym, ()), "woff2")
@@ -80,7 +81,7 @@ print(f"Znacky: {len(b) / 1024:.1f} KB, znaky {''.join(map(chr, sorted(sym)))}")
 nic = sorted(missing - sym)
 print("bez písma (vezme se systémové):", " ".join(f"{chr(c)}(U+{c:04X})" for c in nic) or "-")
 (ROOT / "assets" / "fonts.css").write_text(
-    "/* Vygenerováno skriptem scripts/make_fonts.py: IBM Plex Sans + Mono, Noto Sans Math (OFL, viz assets/OFL.txt) */\n"
+    "/* Vygenerováno skriptem scripts/make_fonts.py: Inter, IBM Plex Mono, Noto Sans Math (OFL, viz assets/OFL.txt) */\n"
     + "\n".join(
         f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:block;{ur}src:url(data:font/woff2;base64,{base64.b64encode(b).decode()}) format('woff2')}}"
         for fam, w, b, ur in faces
@@ -90,10 +91,10 @@ print("bez písma (vezme se systémové):", " ".join(f"{chr(c)}(U+{c:04X})" for 
 
 # ---- PDF: pevné řezy TTF se značkami uvnitř (jsPDF neumí náhradní písmo) ----
 out = {}
-for key, name, w in (("r", "sans.ttf", 400), ("b", "sans.ttf", 650), ("m", "mono.ttf", 400)):
+for key, name, w in (("r", "inter.ttf", 400), ("b", "inter.ttf", 650), ("m", "mono.ttf", 400)):
     f = cut(TTFont(SRC / name), wanted, ())
     if "fvar" in f:
-        f = instancer.instantiateVariableFont(f, {"wdth": 100, "wght": w})
+        f = instancer.instantiateVariableFont(f, {"opsz": 14, "wght": w})
     miss = {c for c in wanted if c not in f.getBestCmap()}
     m = cut(TTFont(SRC / "math.ttf"), miss, ())
     scale_upem(m, f["head"].unitsPerEm)
@@ -113,6 +114,6 @@ for key, name, w in (("r", "sans.ttf", 400), ("b", "sans.ttf", 650), ("m", "mono
     "// Vygenerováno skriptem scripts/make_fonts.py\nexport const PDF_FONTS = " + repr(out).replace("'", '"') + ";\n", encoding="utf-8"
 )
 (ROOT / "assets" / "OFL.txt").write_text(
-    (SRC / "OFL-plex.txt").read_text(encoding="utf-8") + "\n\n----- Noto Sans Math -----\n" + (SRC / "OFL-noto.txt").read_text(encoding="utf-8"),
+    (SRC / "OFL-inter.txt").read_text(encoding="utf-8") + "\n\n----- IBM Plex Mono -----\n" + (SRC / "OFL-plex.txt").read_text(encoding="utf-8") + "\n\n----- Noto Sans Math -----\n" + (SRC / "OFL-noto.txt").read_text(encoding="utf-8"),
     encoding="utf-8",
 )

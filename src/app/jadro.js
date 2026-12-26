@@ -8,7 +8,7 @@ export const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": 
 export const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // text otázek: `kód`, ^{horní index}, _{dolní index}
 // jednopísmenné předložky a spojky nezůstanou viset na konci řádku, Wi-Fi a podobná slova se nerozdělí
-export const nb = s => s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, "$1$2\u00a0");
+export const nb = s => s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, "$1$2\u00a0").replace(/([pqrs]) ([∧∨→⇔⊕↑↓]) (?=¬?[pqrs])/g, "$1\u00a0$2\u00a0");
 export const nw = s => nb(s).replace(/Wi-Fi/g, '<span class="nw">Wi-Fi</span>');
 export const fmt = s => nw(esc(s)).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>").replace(/_\{([^}]*)\}/g, "<sub>$1</sub>");
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -28,15 +28,18 @@ export const store = {
 // ---------- předměty ----------
 // Otázka: [téma, text, správně, [3 špatně], vysvětlení | null, { code, mono, alg }?]. Téma může mít gen: [id] = příklady s náhodnými čísly (priklady.js).
 export const SUBJECTS = [];
+// „prom-*“ = všechny druhy, které tak začínají.
 let GENS = {};
-export const setGens = g => { GENS = g; };
+export const setGens = g => { GENS = g; }, gen = id => GENS[id];
+const druhy = l => (l || []).flatMap(g => g.endsWith("*") ? Object.keys(GENS).filter(k => k.startsWith(g.slice(0, -1))) : GENS[g] ? [g] : []);
 export function addSubject(s) {
   const ok = s.questions.filter(q => Array.isArray(q) && q.length >= 4 && s.topics[q[0]] && Array.isArray(q[3]) && q[3].length === 3);
   if (ok.length !== s.questions.length) console.warn(`[Biflovna] ${s.id}: vadných otázek ${s.questions.length - ok.length}`);
   s.questions = ok;
   s.pool = ok.map(q => ({ t: q[0], key: q[0] + "|" + q[1], q }));
-  for (const [t, v] of Object.entries(s.topics)) for (const g of v.gen || []) if (GENS[g]) s.pool.push({ t, key: `${t}|gen:${g}`, g });
+  for (const [t, v] of Object.entries(s.topics)) for (const g of druhy(v.gen)) s.pool.push({ t, key: `${t}|gen:${g}`, g });
   s.hasGen = s.pool.some(e => e.g);
+  s.tasks = (s.ulohy || []).map(u => { const g = new Set(druhy(u.gen)); return { ...u, pool: s.pool.filter(e => g.has(e.g)) }; }).filter(u => u.pool.length);      // úlohy jako ve zkoušce, po druzích
   // Zápisky se dělí na kapitoly podle témat; každá se vykreslí zvlášť, takže stránka zůstane lehká.
   s.chapters = [];
   if (s.learn) {
@@ -58,6 +61,7 @@ export function useContent(list) {                    // nahradí vestavěné p�
 }
 export const sortSubjects = () => SUBJECTS.sort((a, b) => a.name.localeCompare(b.name, "cs"));
 export const topic = (s, k) => s.topics[k] || { n: k };
+export const hue = (s, k) => Math.max(0, Object.keys(s.topics).indexOf(k)) % 9;                         // každá kapitola má svou barvu, sousední se liší
 
 // ---------- statistiky ----------
 // biflovna.v1.<předmět> = { stats: { klíč: { s: pokusů, c: správně, w: naposled špatně, d: den } }, off: [vypnutá témata] }
@@ -94,8 +98,8 @@ export function tally(s, t) {
   r.n = n;
   return r;
 }
-// ořízka knihy: dílek za každou kapitolu, zlatí se podle toho, kolik z ní umíš
-export const edge = (s, big) => { const k = Object.keys(s.topics); return `<div class="ori${big ? " big" : ""}" style="--n:${k.length}" aria-hidden="true">${k.map(t => { const x = tally(s, t); return `<i style="--v:${x.all ? +(x.know / x.all).toFixed(2) : 0}"></i>`; }).join("")}</div>`; };
+// proužek pod předmětem: dílek za každou kapitolu v její barvě, čím víc umíš, tím je sytější
+export const edge = (s, big) => { const k = Object.keys(s.topics); return `<div class="ori${big ? " big" : ""}" aria-hidden="true">${k.map(t => { const x = tally(s, t); return `<i data-h="${hue(s, t)}" style="--v:${x.all ? +(x.know / x.all).toFixed(2) : 0}"></i>`; }).join("")}</div>`; };
 export const histKey = s => "biflovna.hist." + s.id;
 export const hist = s => store.get(histKey(s), []);
 export function addHist(s, r) { const h = hist(s); h.push(r); store.set(histKey(s), h.slice(-60)); }
@@ -111,7 +115,7 @@ export function morph(a, b) {
   if (a.nodeType !== 1) return;
   for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
   for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
-  if (a.nodeName === "INPUT") { if (a !== document.activeElement && a.value !== b.value) a.value = b.value; return; }
+  if (a.nodeName === "INPUT" || a.nodeName === "TEXTAREA") { if (a !== document.activeElement && a.value !== b.value) a.value = b.value; return; }
   const x = [...a.childNodes], y = [...b.childNodes];
   if (x.some(keyed) || y.some(keyed)) {                // prvky s data-k (sloupce, uzly) zůstanou stejné, i když změní pořadí
     const old = new Map(x.filter(keyed).map(n => [n.dataset.k, n])), rest = x.filter(n => !keyed(n)), used = new Set(); let at = 0, pos = null;
@@ -128,8 +132,8 @@ export function morph(a, b) {
 export function put(el, html) { const n = el.cloneNode(false); n.innerHTML = html; morph(el, n); }
 
 // ---------- obrazovka ----------
-export function screen(html, { title, cls = "", solo = false, keep = false } = {}) {
-  const v = $("#view"), b = document.body, c = cls + (solo ? " solo" : "");
+export function screen(html, { title, cls = "", solo = false, keep = false, h = null } = {}) {
+  const v = $("#view"), b = document.body, c = cls + (solo ? " solo" : ""); if (h === null) delete b.dataset.h; else b.dataset.h = h;
   document.title = title ? title + " – Biflovna" : "Biflovna";
   if (keep) { b.className = c + (b.classList.contains("lift") ? " lift" : ""); v.classList.remove("in"); put(v, html); return v; }
   b.className = c; $("#act").innerHTML = "";

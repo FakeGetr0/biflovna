@@ -1,6 +1,6 @@
 {
   "name": "biflovna",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Biflovna: testy a zápisky ke zkouškám, funguje i bez internetu.",
   "type": "module",
@@ -16,6 +16,6 @@
     "esbuild": "^0.28.2"
   },
   "webUrl": "https://fakegetr0.github.io/biflovna/",
-  "contentMinApp": "2.0.0",
+  "contentMinApp": "2.1.0",
   "owner": "FakeGetr0"
 }

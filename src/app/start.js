@@ -1,11 +1,14 @@
 // Start: cesty (#/…), levý sloupec na počítači, klepnutí a klávesy.
-import { $, $$, esc, ic, put, SUBJECTS, addSubject, setGens, sortSubjects, go, state, saveState, topic, closeSheet, initSheet } from "./jadro.js";
+import { $, $$, esc, ic, put, hue, SUBJECTS, addSubject, setGens, sortSubjects, go, state, saveState, topic, store, closeSheet, initSheet } from "./jadro.js";
 import { GEN } from "./priklady.js";
+import { ULOHY } from "./algoritmy.js";
+import { vloz, novyRadek, usad } from "./ulohy.js";
 import { glyphOf } from "./znaky.js";
 import { W } from "./hra.js";
 import { home, refreshNews } from "./domu.js";
 import { subject, progress } from "./predmet.js";
-import { welcome } from "./uvitani.js";
+import { welcome, prelij } from "./uvitani.js";
+import { sklo } from "./sklo.js";
 import { PLATFORM, HOSTED, tint } from "./platforma.js";
 import * as test from "./test.js";
 import * as notes from "./zapisky.js";
@@ -38,12 +41,12 @@ function route(keep) {
 function bars() {                                      // levý sloupec na počítači: kapitoly otevřeného předmětu, jinak předměty
   const cur = (on, x) => on ? `aria-current="${x}"` : ""; let g = null;
   const list = S ? `<a class="hd" href="#/s/${S.id}" ${cur(where.sub === "subject", "page")}><span class="gr">${esc(S.name)}</span></a>`
-      + S.chapters.map(({ k }) => { const t = topic(S, k), h = S.groups && t.g !== g ? `<div class="grp">${esc(S.groups[g = t.g] || "")}</div>` : ""; return `${h}<a href="#/s/${S.id}/learn/${k}" ${cur(where.sub === "learn" && where.arg === k, "page")}>${glyphOf(S, k)}<span class="gr">${esc(t.n)}</span></a>`; }).join("")
+      + S.chapters.map(({ k }) => { const t = topic(S, k), h = S.groups && t.g !== g ? `<div class="grp">${esc(S.groups[g = t.g] || "")}</div>` : ""; return `${h}<a data-h="${hue(S, k)}" href="#/s/${S.id}/learn/${k}" ${cur(where.sub === "learn" && where.arg === k, "page")}>${glyphOf(S, k)}<span class="gr">${esc(t.n)}</span></a>`; }).join("")
       + (S.seminars && S.seminars.length ? `<div class="grp">Semináře</div>` + S.seminars.map(m => `<a href="#/s/${S.id}/sem/${m.n}" ${cur(where.sub === "sem" && where.arg === String(m.n), "page")}><span class="gr">${esc(m.n)}. ${esc(m.title)}</span></a>`).join("") : "")
     : SUBJECTS.map(x => `<a href="#/s/${x.id}"><span class="gr">${esc(x.name)}</span></a>`).join("");
   put($("#side"), `<a class="brand" href="#/"><span class="rib"></span>Biflovna</a>${list}<span class="gap"></span><a href="#/nastaveni" ${cur(where.sub === "set", "page")}>${ic("gear")}<span class="gr">Nastavení</span></a>`);
   const on = $("#side a[aria-current]"); if (on && on.offsetParent) { const p = $("#side"), y = on.offsetTop; if (y < p.scrollTop + 40 || y > p.scrollTop + p.clientHeight - 80) p.scrollTop = y - p.clientHeight / 2; }
-  notes.onScroll(); tint(document.documentElement.dataset.theme === "light", !S && !where.sub);
+  sklo(); notes.onScroll(); tint(document.documentElement.dataset.theme === "light", !S && !where.sub);
 }
 
 // ---------- klepnutí ----------
@@ -52,18 +55,26 @@ const DO = {
   "sheet-x": closeSheet,
   update: () => upd.runUpdate(), check: () => where.sub === "set" ? upd.check() : test.check(S),
   start: async () => { test.doStart(S); }, exam: () => test.doStart(S, true), wrong: () => test.doWrong(S), retry: () => test.doRetry(S), again: () => test.doAgain(S), resume: () => go(`#/s/${S.id}/test`),
+  tab: b => { store.set("biflovna.tab", b.dataset.v); subject(S, true); },
   opts: () => test.options(S), progress: () => progress(S),
   cnt: b => { test.setCount(+b.dataset.v); test.options(S); }, what: b => { test.setMode({ what: b.dataset.v }); test.options(S); }, per: b => { test.setMode({ per: +b.dataset.v }); test.options(S); },
   topic: b => offTopics(off => off.has(b.dataset.v) ? off.delete(b.dataset.v) : off.add(b.dataset.v)),
   "topic-g": b => offTopics(off => { const ks = Object.keys(S.topics).filter(k => String(topic(S, k).g ?? "") === b.dataset.v), on = ks.every(k => !off.has(k)); ks.forEach(k => on ? off.add(k) : off.delete(k)); }),
   opt: b => test.pick(S, +b.dataset.j), fopt: b => test.choice(S, +b.dataset.j, b.dataset.v), pm: b => test.flipSign(S, +b.dataset.j),
   next: () => test.step(S, 1), prev: () => test.step(S, -1), quit: () => test.quit(S),
+  ...Object.fromEntries(Object.entries(test.TAH).map(([k, f]) => [k, b => f(S, b)])), vzdat: () => test.check(S, true), uloha: b => test.doTask(S, b.dataset.v), zkouska: () => test.doZkouska(S), hned: () => test.prehod(S), "hned-test": b => { test.setMode({ hnedTest: b.getAttribute("aria-checked") !== "true" }); test.options(S); }, "hned-zk": b => { test.setMode({ hnedZk: b.getAttribute("aria-checked") !== "true" }); $("#sheet").open ? (S.tasks.length ? test.zkOptions : test.options)(S) : route(true); }, "zk-opts": () => test.zkOptions(S), "zk-n": b => { test.zkNastav(S, b.dataset.v); test.zkOptions(S); },
+  znak: b => { const f = document.activeElement?.dataset?.f !== undefined ? document.activeElement : POSLEDNI?.isConnected ? POSLEDNI : $("[data-f]"); if (f) vloz(f, b.dataset.v); },
   chapter: b => test.doChapter(S, b.dataset.v), drill: b => test.doChapter(S, b.dataset.v, true),
   pdf: () => notes.pdfSheet(S), "pdf-all": () => notes.pdfToggle(S), "pdf-k": b => notes.pdfToggle(S, b.dataset.v), "pdf-go": () => notes.pdfGo(S),
-  theme: b => { localStorage.setItem("biflovna.theme", JSON.stringify(b.dataset.v)); set.applyLook(); set.settings(true); },
+  theme: b => prelij(() => { localStorage.setItem("biflovna.theme", JSON.stringify(b.dataset.v)); set.applyLook(); set.settings(true); }),
   font: b => { localStorage.setItem("biflovna.font", b.dataset.v); set.applyLook(); set.settings(true); },
   backup: () => set.backup(), import: () => { $("#impFile").value = ""; $("#impFile").click(); }, wipe: b => set.wipe(b.dataset.id),
 };
+// lišta znaků je vidět jen při psaní a klepnutí na ni nesmí sebrat políčku kurzor
+let POSLEDNI = null;
+document.addEventListener("focusin", e => { const psani = e.target.dataset?.f !== undefined; if (psani) POSLEDNI = e.target; document.body.classList.toggle("pise", psani); });
+document.addEventListener("focusout", () => document.body.classList.remove("pise"));
+for (const t of ["pointerdown", "mousedown"]) document.addEventListener(t, e => { if (e.target.closest?.(".klav")) e.preventDefault(); });
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-find]"); if (f) notes.setFind(!!f.dataset.find);
   const b = e.target.closest("[data-do]"); if (b && !b.disabled) return DO[b.dataset.do]?.(b);
@@ -78,13 +89,14 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => { if (e.target.id === "impFile" && e.target.files[0]) set.restoreBackup(e.target.files[0]); });
 document.addEventListener("keydown", e => {
+  const t = e.target; if (t.nodeName === "TEXTAREA") { if (e.key === "Enter") { e.preventDefault(); e.ctrlKey ? (test.T.hned ? test.check(S) : test.step(S, 1)) : novyRadek(t); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey || $("dialog[open]")) return;
-  const t = e.target, it = where.sub === "test" && test.T && test.T.items[test.T.i];
+  const it = where.sub === "test" && test.T && test.T.items[test.T.i];
   if (t.id === "lq") { if (e.key === "Escape") { t.value = ""; notes.search(S, ""); } else if (e.key === "Enter") { e.preventDefault(); t.blur(); } return; }
   if (t.dataset && t.dataset.f !== undefined) {        // Enter: další prázdné pole, po posledním kontrola
     if (e.key !== "Enter") return; e.preventDefault();
     const n = $$("[data-f]").find(x => !x.value.trim()); if (n && t.value.trim()) return n.focus();
-    return test.T.exam ? test.step(S, 1) : t.value.trim() ? test.check(S) : undefined;
+    return !test.T.hned ? test.step(S, 1) : t.value.trim() ? test.check(S) : undefined;
   }
   if (t.matches?.("input")) return;
   if (t.matches?.(".sf img") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return sem.openImg(t); }
@@ -94,11 +106,12 @@ document.addEventListener("keydown", e => {
     else if ((e.key === "Enter" && !t.closest("button,a")) || e.key === "ArrowRight") { e.preventDefault(); $("#act [data-do=check]") ? e.key === "Enter" && test.check(S) : test.step(S, 1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); test.step(S, -1); }
   } else if (where.sub === "subject" && e.key === "/" && $("#lq")) { e.preventDefault(); $("#lq").focus(); }
-  else if (where.sub === "learn" && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !t.closest("pre,.tw,.w,svg")) notes.neighbour(S, where.arg, e.key === "ArrowRight" ? 1 : -1);
+  else if (where.sub === "learn" && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !t.closest("pre,.tw,.w,svg")) notes.move(e.key === "ArrowRight" ? 1 : -1);
 });
 addEventListener("scroll", notes.onScroll, { passive: true });
+addEventListener("scroll", () => { if ($(".sklad")) requestAnimationFrame(usad); }, { passive: true }); addEventListener("resize", usad);
 addEventListener("hashchange", () => route());
-addEventListener("redraw", () => { if (where.sub === "subject") subject(S, true); });
+addEventListener("redraw", () => { if (where.sub === "subject") { subject(S, true); sklo(); } });
 // Zpět na Androidu: nejdřív zavře, co je otevřené, pak o stránku zpátky; na úvodu vrátí false a okno se schová
 window.__back = () => {
   const d = [$("#lb"), $("#dlg"), $("#sheet")].find(x => x.open);
@@ -112,11 +125,11 @@ const vv = window.visualViewport;
 if (vv) vv.addEventListener("resize", () => { const k = vv.scale > 1.01 ? 0 : Math.round(innerHeight - vv.height - vv.offsetTop); document.documentElement.style.setProperty("--kb", (k > 90 ? k : 0) + "px"); });
 
 // ---------- start ----------
-setGens(GEN);
+setGens({ ...GEN, ...ULOHY });
 (window.__OBSAH || []).forEach(addSubject); sortSubjects();
 if (navigator.standalone) document.documentElement.classList.add("ios-app");
 upd.loadCached(); set.applyLook(); test.loadPrefs(); test.restore(); initSheet(); sem.initImg();
 upd.listen(() => { refreshNews(); set.refreshVersion(); if (where.sub === "set" && upd.NET.v) set.settings(true); }, () => { if (where.sub !== "test") route(true); });
-route(); welcome(); upd.initUpdates();
-if (HOSTED && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__biflovna = { SUBJECTS, test, GEN, W, PLATFORM, $$ };   // pro kontroly
+usad(); route(); welcome(); upd.initUpdates();
+if (!__UKAZKA__ && HOSTED && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+window.__biflovna = { SUBJECTS, test, GEN: { ...GEN, ...ULOHY }, W, PLATFORM, $$ };   // pro kontroly

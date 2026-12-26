@@ -5,6 +5,8 @@
 //!   prepare  A = adresa instalátoru, B = „otisk verze“  → stáhne na pozadí a ověří
 //!   apply                                               → zavře okno, nainstaluje a znovu spustí
 //!   look     A = light | dark                           → barva okna podle stránky
+//!   velke                                               → načteno, z malého okna velké
+//!   ukaz                                                → velká stránka je nakreslená
 use crate::{post, soubory};
 use std::cell::{Cell, RefCell};
 use webview2_com::Microsoft::Web::WebView2::Win32::*;
@@ -58,7 +60,7 @@ fn failed(hwnd: HWND, e: &windows::core::Error) {
 
 unsafe fn create(hwnd: HWND) -> Result<()> {
     // barva už od prvního okamžiku, jinak WebView2 blikne bíle
-    std::env::set_var("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", if crate::light() { "FFFAF9F6" } else { "FF000000" });
+    std::env::set_var("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", if crate::light() { "FFE6EBFC" } else { "FF090E1D" });
     let o = CoreWebView2EnvironmentOptions::default();
     o.set_additional_browser_arguments(ARGS.into());
     o.set_language("cs".into());
@@ -126,6 +128,11 @@ unsafe fn setup(hwnd: HWND, env: &ICoreWebView2Environment, ctl: ICoreWebView2Co
         let path = url.strip_prefix(ORIGIN).unwrap_or("?").split(['?', '#']).next().unwrap_or("");
         let path = if path.is_empty() { "index.html" } else { path };
         let r = match FILES.iter().find(|f| f.0 == path) {
+            // malému načítacímu oknu se to řekne rovnou v HTML: velikost okna by stránka mohla změřit moc brzy
+            Some((_, mime, bytes)) if path == "index.html" && crate::loading() => {
+                let page = String::from_utf8_lossy(bytes).replacen("<html ", "<html class=\"okenko\" ", 1);
+                e.CreateWebResourceResponse(SHCreateMemStream(Some(page.as_bytes())).as_ref(), 200, w!("OK"), &HSTRING::from(format!("Content-Type: {mime}\nX-Content-Type-Options: nosniff")))?
+            }
             Some((_, mime, bytes)) => e.CreateWebResourceResponse(SHCreateMemStream(Some(bytes)).as_ref(), 200, w!("OK"), &HSTRING::from(format!("Content-Type: {mime}\nX-Content-Type-Options: nosniff")))?,
             None => e.CreateWebResourceResponse(None, 404, w!("Not Found"), w!(""))?,
         };
@@ -221,6 +228,10 @@ fn message(hwnd: HWND, m: &str) {
             }
         }
         "look" => crate::set_look(hwnd, a == "light"),
+        // až mimo obsluhu zprávy, mění se při tom velikost WebView2
+        "velke" | "ukaz" => unsafe {
+            let _ = PostMessageW(Some(hwnd), if cmd == "velke" { crate::WM_GROW } else { crate::WM_REVEAL }, WPARAM(0), LPARAM(0));
+        },
         _ => {}
     }
 }
@@ -244,7 +255,7 @@ fn open(url: &str) {
 pub fn set_background(light: bool) {
     let Some(w) = web() else { return };
     if let Ok(c) = w.ctl.cast::<ICoreWebView2Controller2>() {
-        let (r, g, b) = if light { (0xfa, 0xf9, 0xf6) } else { (0, 0, 0) };
+        let (r, g, b) = if light { (0xe6, 0xeb, 0xfc) } else { (0x09, 0x0e, 0x1d) };
         unsafe {
             let _ = c.SetDefaultBackgroundColor(COREWEBVIEW2_COLOR { A: 255, R: r, G: g, B: b });
         }
