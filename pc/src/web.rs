@@ -6,7 +6,7 @@
 //!   apply                                               → zavře okno, nainstaluje a znovu spustí
 //!   look     A = light | dark                           → barva okna podle stránky
 use crate::{post, soubory};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use webview2_com::Microsoft::Web::WebView2::Win32::*;
 use webview2_com::*;
 use windows::core::{w, Interface, Result, HSTRING, PCWSTR, PWSTR};
@@ -26,7 +26,10 @@ struct Web {
     ctl: ICoreWebView2Controller,
     view: ICoreWebView2,
 }
-thread_local!(static WEB: RefCell<Option<Web>> = const { RefCell::new(None) });
+thread_local! {
+    static WEB: RefCell<Option<Web>> = const { RefCell::new(None) };
+    static SHOWN: Cell<bool> = const { Cell::new(true) };
+}
 fn web() -> Option<Web> {
     WEB.with_borrow(|w| w.clone()) // kopie, aby volání dovnitř WebView2 nedrželo půjčené pole
 }
@@ -186,6 +189,8 @@ unsafe fn setup(hwnd: HWND, env: &ICoreWebView2Environment, ctl: ICoreWebView2Co
     })), &mut t)?;
 
     WEB.set(Some(Web { ctl: ctl.clone(), view: view.clone() }));
+    SHOWN.set(true);
+    visible(!IsIconic(hwnd).as_bool()); // okno mohl někdo schovat dřív, než stránka naběhla
     set_background(crate::light());
     resize(hwnd);
     view.Navigate(&HSTRING::from(ORIGIN))?;
@@ -256,6 +261,9 @@ pub fn resize(hwnd: HWND) {
 /// Schované okno nic nekreslí a uvolní paměť, kterou nepotřebuje.
 pub fn visible(on: bool) {
     let Some(w) = web() else { return };
+    if SHOWN.replace(on) == on {
+        return; // zpráva chodí při každé změně velikosti
+    }
     unsafe {
         let _ = w.ctl.SetIsVisible(on);
         if let Ok(v) = w.view.cast::<ICoreWebView2_19>() {

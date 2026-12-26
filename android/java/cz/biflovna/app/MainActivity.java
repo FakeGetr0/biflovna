@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Base64;
 import android.view.View;
 import android.view.Window;
@@ -51,7 +52,8 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView web;
     private ValueCallback<Uri[]> picking;
-    private int saving = -1, shown = -1;
+    private int saving = -1, shown = -1, crashes;
+    private long crashed = -60000;
     private volatile String insets = "0 0";
     private volatile boolean updating;
 
@@ -178,7 +180,12 @@ public class MainActivity extends Activity {
             v.destroy();
             if (v == web) {
                 web = null;
-                if (!isFinishing()) open(url != null && url.startsWith(ORIGIN) ? url : ORIGIN);
+                long now = SystemClock.elapsedRealtime();
+                boolean again = now - crashed < 10000;               // podruhé hned po sobě: radši úvod než táž stránka
+                if (again && ++crashes > 3) finish();
+                else if (!isFinishing()) open(!again && url != null && url.startsWith(ORIGIN) ? url : ORIGIN);
+                if (!again) crashes = 0;
+                crashed = now;
             }
             return true;
         }

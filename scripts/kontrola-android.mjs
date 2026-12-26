@@ -1,5 +1,5 @@
 // Zkouška APK ve virtuálních telefonech bez okna (Android 14 se starším WebView 113 a Android 16). Na obrazovce se nic neukáže.
-// Spuštění:  node scripts/kontrola-android.mjs [34|36] [--nech]      (--nech = telefony nechat běžet; podruhé pak kontrola trvá asi minutu)
+// Spuštění:  node scripts/kontrola-android.mjs [34|36] [--nech]      (po jednom, každý asi 80 s; dva najednou se na počítači perou o výkon. --nech = nechat běžet)
 // Emulátor a obrazy systému stáhne:  node scripts/setup-tools.mjs --telefony
 import { spawn, execFile, execFileSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -23,11 +23,13 @@ function avd(api, tag) {                                                // virtu
 
 async function phone([api, tag, port], newer) {
   const id = "emulator-" + port, name = "Android " + { 34: 14, 36: 16 }[api], bad = t => errors.push(`${name}: ${t}`), note = t => info.push(`${name}: ${t}`);
-  const adb = (...a) => new Promise((res, no) => execFile(ADB, ["-s", id, ...a], { encoding: "buffer", maxBuffer: 1 << 26, timeout: 60000 }, (e, o, er) => e && !o.length ? no(new Error(er.toString().trim().split("\n").pop() || e.message)) : res(o)));
+  const adb1 = (...a) => new Promise((res, no) => execFile(ADB, ["-s", id, ...a], { encoding: "buffer", maxBuffer: 1 << 26, timeout: 60000 }, (e, o, er) => e && !o.length ? no(new Error(er.toString().trim().split("\n").pop() || e.message)) : res(o)));
+  const adb = async (...a) => { for (let i = 0; ; i++) try { return await adb1(...a); } catch (e) { if (i > 4 || !/closed|offline|protocol fault/.test(e.message)) throw e; await sleep(1500); } };      // spojení s virtuálním telefonem občas na okamžik vypadne
   const sh = async (...a) => (await adb("shell", ...a)).toString().replace(/\r/g, "").trim();
   const wait = async (f, ms, what) => { const end = Date.now() + ms; for (;;) { const v = await Promise.resolve().then(f).catch(() => null); if (v) return v; if (Date.now() > end) throw new Error("nedočkal jsem se: " + what); await sleep(120); } };
   if ((await sh("getprop", "sys.boot_completed").catch(() => "")) !== "1") {
     avd(api, tag); spawn(path.join(SDK, "emulator", "emulator.exe"), ["-avd", "bif" + api, "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot", "-gpu", "host", "-no-metrics", "-ports", `${port},${port + 1}`], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+    setTimeout(() => execFile("powershell", ["-NoProfile", "-Command", "Get-Process qemu-system* | ForEach-Object { $_.PriorityClass = 'BelowNormal' }"], { windowsHide: true }, () => {}), 4000);       // hra nebo práce na počítači má přednost
     await wait(async () => (await sh("getprop", "sys.boot_completed")) === "1", 150000, "naběhnutí telefonu");
   }
   await adb("root").catch(() => {}); await adb("wait-for-device");
@@ -91,7 +93,8 @@ async function phone([api, tag, port], newer) {
   await go("#/s/pt/learn/ham"); await turn(1); await sleep(500); const l = await p.evaluate(() => [innerWidth, innerHeight, document.documentElement.scrollWidth, location.hash]); await shot("nalezato"); if (l[0] < l[1] || l[2] > l[0] || !l[3].endsWith("ham")) bad("naležato: " + l); const br = await p.evaluate(() => { const b = document.querySelector("#side .brand"), c = document.querySelector(".clock").getBoundingClientRect(); return b && b.offsetParent ? b.getBoundingClientRect().top - c.bottom : 1; }); if (br < 0) bad("naležato je název pod hodinami"); await turn(0); await sleep(300);
 
   lap("vzhled"); // ---------- pád stránky, zabití na pozadí, bez internetu ----------
-  const ren = (await sh("ps -A -o PID,NAME | grep -i 'webview.*sandboxed' | tail -1")).trim().split(/\s+/)[0]; if (ren) { await sh("kill", "-9", ren); await sleep(1500); if (!(await top()).startsWith(PKG)) bad("po pádu stránky appka spadla"); await page(); const h = await p.evaluate(() => location.hash); if (!h.endsWith("ham")) bad("po pádu stránky je appka na " + (h || "úvodu")); } else bad("nenašel jsem proces stránky");
+  const ren = (await sh("ps -A -o PID,NAME | grep -i 'webview.*sandboxed' | tail -1")).trim().split(/\s+/)[0]; if (ren) { await sh("kill", "-9", ren); await sleep(1500); if (!(await top()).startsWith(PKG)) bad("po pádu stránky appka spadla"); await page(); const h = await p.evaluate(() => location.hash); if (!h.endsWith("ham")) bad("po pádu stránky je appka na " + (h || "úvodu"));
+    const r2 = (await sh("ps -A -o PID,NAME | grep -i 'webview.*sandboxed' | tail -1")).trim().split(/\s+/)[0]; await sh("kill", "-9", r2); await sleep(1500); await page(); const h3 = await p.evaluate(() => location.hash); if (h3.endsWith("ham")) note("druhý pád přišel až po pojistce"); await go("#/s/pt/learn/ham"); } else bad("nenašel jsem proces stránky");
   await sh("input", "keyevent", "HOME"); await sleep(1200); await sh("am", "kill", PKG); await sleep(600); const dead = !(await sh("pidof", PKG).catch(() => "")); await start(); await page(); const h2 = await p.evaluate(() => location.hash); if (!dead) note("systém appku na pozadí neukončil"); else if (!h2.endsWith("ham")) bad("po zabití na pozadí je appka na " + (h2 || "úvodu")); else note("po pádu i po zabití na pozadí zpátky ve stejné kapitole");
   await sh("cmd", "connectivity", "airplane-mode", "enable"); await sh("am", "force-stop", PKG); await start(); await page(); await go("#/nastaveni"); await sleep(1500); const net = await p.evaluate(() => document.querySelector("#ver")?.textContent); if (!/Bez internetu/.test(net)) bad("bez internetu hlásí „" + net + "“"); await sh("cmd", "connectivity", "airplane-mode", "disable");
 
@@ -107,7 +110,9 @@ async function phone([api, tag, port], newer) {
 
 const t0 = Date.now(); for (const f of [APK, ADB]) if (!fs.existsSync(f)) { console.error("Chybí " + f); process.exit(1); }
 execFileSync(ADB, ["start-server"], { stdio: "ignore" }); const newer = androidTestApk();
-await Promise.all(PHONES.map(x => phone(x, newer).catch(async e => { errors.push(`Android ${x[0]}: ${e.message.split("\n")[0]}`); try { fs.writeFileSync(path.join(OUT, x[0] + "-chyba.png"), execFileSync(ADB, ["-s", "emulator-" + x[2], "exec-out", "screencap", "-p"], { maxBuffer: 1 << 26 })); } catch { /* bez snímku */ } })));
-if (!args.includes("--nech")) for (const x of PHONES) try { execFileSync(ADB, ["-s", "emulator-" + x[2], "emu", "kill"], { stdio: "ignore" }); } catch { /* už neběží */ }
+for (const x of PHONES) {
+  await phone(x, newer).catch(e => { errors.push(`Android ${x[0]}: ${e.message.split("\n")[0]}`); try { fs.writeFileSync(path.join(OUT, x[0] + "-chyba.png"), execFileSync(ADB, ["-s", "emulator-" + x[2], "exec-out", "screencap", "-p"], { maxBuffer: 1 << 26 })); } catch { /* bez snímku */ } });
+  if (!args.includes("--nech")) try { execFileSync(ADB, ["-s", "emulator-" + x[2], "emu", "kill"], { stdio: "ignore" }); } catch { /* už neběží */ }
+}
 console.log([...info, ...errors.map(e => "CHYBA " + e)].map(x => "  " + x).join("\n")); console.log(errors.length ? `\nChyb: ${errors.length}` : `\nV pořádku za ${Math.round((Date.now() - t0) / 1000)} s.`);
 process.exit(errors.length ? 1 : 0);
