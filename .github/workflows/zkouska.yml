@@ -1,0 +1,52 @@
+# Zkouška na systémech, které na vývojovém počítači nejsou: balíček na Ubuntu a skutečné Safari v simulátoru iPhonu.
+# Snímky a výpis jsou u běhu v „Artifacts“.
+name: Zkouška na Linuxu a iPhonu
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: zkouska
+  cancel-in-progress: true
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: npm ci --no-audit --no-fund && pip install -q resvg-py pillow && python scripts/make_ikony.py && node scripts/build-web.mjs && node scripts/build-linux.mjs
+      - name: Instalace balíčku
+        run: sudo apt-get update -q && sudo apt-get install -yq ./Instalace/Linux/Biflovna.deb xvfb xdg-user-dirs desktop-file-utils && desktop-file-validate /usr/share/applications/biflovna.desktop && xdg-user-dirs-update && dpkg -s biflovna | head -8
+      - name: Appka v okně, dvakrát po sobě
+        run: |
+          export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 LIBGL_ALWAYS_SOFTWARE=1
+          timeout 120 xvfb-run -a -s "-screen 0 1360x920x24" /usr/bin/python3 scripts/zkouska-linux.py snimky/prvni
+          timeout 120 xvfb-run -a -s "-screen 0 1360x920x24" /usr/bin/python3 scripts/zkouska-linux.py snimky/druhe podruhe
+          ls -la ~/Downloads ~/Stažené 2>/dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.os }}", path: snimky, if-no-files-found: ignore }
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: npm ci --no-audit --no-fund && pip install -q resvg-py pillow && python scripts/make_ikony.py && node scripts/build-web.mjs && node scripts/build-ios.mjs
+      - run: sudo safaridriver --enable && node scripts/zkouska-iphone.mjs snimky
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: iphone, path: snimky, if-no-files-found: ignore }

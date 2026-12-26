@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<!--CSP-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Testy a zápisky ke zkouškám. Funguje i bez internetu.">
+<title>Biflovna</title>
+<!--PWA-->
+<link rel="icon" type="image/png" href="%%FAVICON%%">
+<style>%%CSS%%</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="sip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 .6 7.4 4 0 7.4z" stroke="none"/></marker>
+    <marker id="sipz" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 .6 7.4 4 0 7.4z" stroke="none"/></marker>
+    <linearGradient id="zlato" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b98d43"/><stop offset=".55" stop-color="#f3dba6"/><stop offset="1" stop-color="#cf9d4b"/></linearGradient>
+  </defs>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.8C10.2 5.3 7.8 4.7 4.5 4.7a1 1 0 0 0-1 1v11.8a1 1 0 0 0 1 1c3.3 0 5.7.6 7.5 2.1 1.8-1.5 4.2-2.1 7.5-2.1a1 1 0 0 0 1-1V5.7a1 1 0 0 0-1-1c-3.3 0-5.7.6-7.5 2.1zM12 6.8v13.8"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.2 5.5 10.4 2.8h3.2l.2 2.7 1.5.7 2.1-1.8 2.2 2.2-1.8 2.1.7 1.5 2.7.2v3.2l-2.7.2-.7 1.5 1.8 2.1-2.2 2.2-2.1-1.8-1.5.7-.2 2.7h-3.2l-.2-2.7-1.5-.7-2.1 1.8-2.2-2.2 1.8-2.1-.7-1.5-2.7-.2v-3.2l2.7-.2.7-1.5-1.8-2.1 2.2-2.2 2.1 1.8z"/><circle cx="12" cy="12" r="2.9"/></symbol>
+  <symbol id="i-opts" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></symbol>
+</svg>
+<div class="clock" aria-hidden="true"></div>
+<nav id="side" aria-label="Hlavní"></nav>
+<main id="view" tabindex="-1"></main>
+<div id="act"></div>
+
+<dialog class="sheet" id="sheet"></dialog>
+<dialog class="dlg" id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div><button class="btn sm" id="dlgNo">Zrušit</button><button class="btn sm main" id="dlgOk"></button></div></dialog>
+<dialog class="lb" id="lb" aria-label="Zvětšený obrázek"><button class="ib" aria-label="Zavřít"><svg class="i"><use href="#i-x"/></svg></button><div class="lb-s" id="lbS"><img id="lbImg" alt=""></div><p id="lbCap"></p></dialog>
+<div id="boot" aria-hidden="true"><div class="bk"><div><img src="%%BEZ%%" width="1080" height="501" alt=""><div class="rb"><img src="%%KNIHA%%" width="1080" height="501" alt=""></div></div></div><div class="nm"><b style="--i:0">B</b><b style="--i:1">i</b><b style="--i:2">f</b><b style="--i:3">l</b><b style="--i:4">o</b><b style="--i:5">v</b><b style="--i:6">n</b><b style="--i:7">a</b></div><div class="ln"></div></div>
+<script>%%LOOK%%</script>
+<script src="%%CONTENT%%"></script>
+<script>%%JS%%</script>
+</body>
+</html>

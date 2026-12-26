@@ -1,0 +1,40 @@
+# Okno Biflovny pro Windows: čisté Win32 + WebView2, stránka i obrázky jsou uvnitř jednoho exe.
+[package]
+name = "biflovna"
+version = "0.0.0"          # skutečná verze se bere z ../package.json (build.rs)
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "Biflovna"
+path = "src/main.rs"
+
+[dependencies]
+webview2-com = "0.39.1"
+windows-core = "0.62.2"
+
+[dependencies.windows]
+version = "0.62.2"
+features = [
+  "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Networking_WinHttp", "Win32_Security", "Win32_Security_Cryptography",
+  "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_System_Threading",
+  "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging",
+]
+
+[build-dependencies]
+embed-resource = "3.0"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# jen pro zkoušky (examples/plocha.rs)
+[dev-dependencies.windows]
+version = "0.62.2"
+features = [
+  "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security", "Win32_Storage_Xps", "Win32_System_Diagnostics_ToolHelp", "Win32_System_ProcessStatus",
+  "Win32_System_StationsAndDesktops", "Win32_System_Threading", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging",
+]
