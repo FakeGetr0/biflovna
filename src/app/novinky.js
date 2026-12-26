@@ -1,5 +1,12 @@
 // Co je nového: při každém vydání přidej nahoru záznam. Krátce, lidsky, jen to, co pozná uživatel. Bez záznamu build spadne.
 export const NEWS = [
+  { v: "2.1.1",
+    added: [],
+    fixed: [
+      "Na telefonu zase funguje tlačítko Zpět vlevo nahoře",
+      "V kapitole Výroky jde klepnout na měsíc",
+      "Při skládání algoritmu na malém telefonu jde vyndat i poslední řádek a naležato nabídka nezakrývá zadání",
+    ] },
   { v: "2.1.0",
     added: [
       "Nový vzhled: klidná tmavě modrá, nebo světlá, karty jako ze skla a každá kapitola má svou barvu",
