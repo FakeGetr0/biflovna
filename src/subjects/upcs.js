@@ -13,31 +13,31 @@ Biflovna.subject({
   art: "sit",
   legacyStorage: "kvizSiteStats_v1",
 
-  // g = skupina témat (filtr v Testu): 1 = přednášky 1–6, 2 = přednášky 7–10 a semináře
-  groups: {1:"Přednášky 1–6", 2:"Přednášky 7–10 a semináře"},
+  // g = skupina témat (seznam kapitol i filtr v Testu): 1 až 3 = přednášky 1–6, 4 a 5 = přednášky 7–10 a semináře; o = jednou větou, co v kapitole je
+  groups: {1:"Základy a protokoly", 2:"Adresy", 3:"Prvky a kabely", 4:"Další sítě (přednášky 7 až 10)", 5:"Internet a e-mail (přednášky 7 až 10)"},
 
   topics: {
-  zak:{n:"Základní pojmy",                 c:"#3B82F6", g:1},
-  osi:{n:"Vrstvy OSI, TCP a UDP",           c:"#6366F1", g:1},
-  pro:{n:"Aplikační protokoly",            c:"#DB2777", g:1},
-  adr:{n:"Adresace: MAC, IPv4, IPv6",         c:"#059669", g:1},
-  msk:{n:"Maska, brána, DHCP",             c:"#D97706", g:1},
-  dns:{n:"DNS a URL",                      c:"#0891B2", g:1},
-  prv:{n:"Aktivní a pasivní prvky",          c:"#EA580C", g:1},
-  nat:{n:"Switch, router, NAT, firewall",  c:"#DC2626", g:1},
-  kab:{n:"Koax a kroucená dvoulinka",      c:"#65A30D", g:1},
-  opt:{n:"Optika",                         c:"#0284C7", g:1},
-  wif:{n:"Bezdrát: Wi-Fi, FSO",             c:"#C026D3", g:1},
-  blu:{n:"Bluetooth, IrDA, PowerLine",  c:"#0F766E", g:2},
-  stk:{n:"Strukturovaná kabeláž",       c:"#A16207", g:2},
-  iot:{n:"Internet věcí (IoT)",         c:"#16A34A", g:2},
-  top:{n:"Typy sítí a topologie",       c:"#4338CA", g:2},
-  wan:{n:"Připojení k Internetu",       c:"#E11D48", g:2},
-  int:{n:"Internet, ping, traceroute",  c:"#0EA5E9", g:2},
-  rem:{n:"Telnet, SSH, FTP",            c:"#64748B", g:2},
-  mai:{n:"E-mail: SMTP, POP3, IMAP",    c:"#C2410C", g:2},
-  msb:{n:"E-mail: bezpečnost a etika",          c:"#9F1239", g:2},
-  sem:{n:"Praxe ze seminářů",           c:"#1D4ED8", g:2},
+  zak:{n:"Základní pojmy", o:"Uzly, pakety, adresy a protokol", c:"#3B82F6", g:1},
+  osi:{n:"Vrstvy OSI, TCP a UDP", o:"Kdo co řeší a čím se liší TCP od UDP", c:"#6366F1", g:1},
+  pro:{n:"Aplikační protokoly", o:"DNS, DHCP, HTTP, SMTP a další", c:"#DB2777", g:1},
+  adr:{n:"Adresace: MAC, IPv4, IPv6", o:"Fyzická a logická, veřejná a privátní", c:"#059669", g:2},
+  msk:{n:"Maska, brána, DHCP", o:"Kdo je ve stejné síti a kudy ven", c:"#D97706", g:2},
+  dns:{n:"DNS a URL", o:"Jak se ze jména stane adresa", c:"#0891B2", g:2},
+  prv:{n:"Aktivní a pasivní prvky", o:"Hub, switch, router a převodníky", c:"#EA580C", g:3},
+  nat:{n:"Switch, router, NAT, firewall", o:"Jedna adresa pro celý dům a kdo hlídá vstup", c:"#DC2626", g:3},
+  kab:{n:"Koax a kroucená dvoulinka", o:"Kategorie, stínění a konektory", c:"#65A30D", g:3},
+  opt:{n:"Optika", o:"Jednovidové, mnohovidové a útlum", c:"#0284C7", g:3},
+  wif:{n:"Bezdrát: Wi-Fi, FSO", o:"Pásma a generace Wi-Fi, přenos světlem", c:"#C026D3", g:3},
+  blu:{n:"Bluetooth, IrDA, PowerLine", o:"Krátký dosah a data po zásuvkách", c:"#0F766E", g:4},
+  stk:{n:"Strukturovaná kabeláž", o:"Délky, odstupy a normy", c:"#A16207", g:4},
+  iot:{n:"Internet věcí (IoT)", o:"Od čidla přes bránu do cloudu", c:"#16A34A", g:4},
+  top:{n:"Typy sítí a topologie", o:"Hvězda, kruh, LAN, WAN, server", c:"#4338CA", g:4},
+  wan:{n:"Připojení k Internetu", o:"ADSL, kabel, mobil, satelit", c:"#E11D48", g:4},
+  int:{n:"Internet, ping, traceroute", o:"Síť sítí a hledání poruchy", c:"#0EA5E9", g:5},
+  rem:{n:"Telnet, SSH, FTP", o:"Vzdálené ovládání a přenos souborů", c:"#64748B", g:5},
+  mai:{n:"E-mail: SMTP, POP3, IMAP", o:"Kdo poštu odesílá a kdo čte", c:"#C2410C", g:5},
+  msb:{n:"E-mail: bezpečnost a etika", o:"SPF, DKIM, DMARC, phishing a hoax", c:"#9F1239", g:5},
+  sem:{n:"Praxe ze seminářů", o:"Přístupový bod, Mikrotik, port mapping", c:"#1D4ED8", g:5},
 },
 
   questions: [
@@ -468,503 +468,764 @@ Biflovna.subject({
 
   learn: `
 <div class="lc" id="L-zak"><h2>Základní pojmy</h2>
-<h3>Co je počítačová síť</h3>
-<ul><li><b>Síť</b> je propojení několika <b>uzlů</b> (nodes, stanic), které spolu komunikují.</li>
-<li>Tvoří ji <b>přenosové médium</b>, <b>síťová karta (NIC)</b> a další prvky.</li>
-<li>Sdílí <b>data, disky i tiskárny</b>.</li></ul>
-<p class="hl">Funkční počítač = hardware + operační systém.<br><b>Funkční síť = hardware + komunikační protokol.</b></p>
-<h3>Jak se data přenáší</h3>
-<ul><li><b>Pakety</b>: data se dělí na malé části, aby neucpala síť.</li>
-<li><b>Adresy</b>: odesílatel i adresát musí být určeni jednoznačně.</li>
-<li><b>Protokol</b>: společná pravidla, podle kterých přenos probíhá.</li>
-<li><b>Požadavky</b>: množství, rychlost, spolehlivost, univerzálnost.</li>
-<li><b>Limity</b>: rychlost média, různorodost, množství služeb, bezpečnost.</li></ul>
-<div data-w="pakety" data-t="Vyzkoušej: cesta paketů"></div>
-<h3>Přenosový protokol</h3>
-<ul><li>Je to <b>předpis (software)</b> pro navázání spojení a přenos dat.</li>
-<li>Dělí se do <b>hierarchických vrstev</b> a nezávisí na implementaci.</li>
-<li><b>Umí</b> najít okolní zařízení, nastavit přenos, poznat začátek a konec paketu, opravit chyby a ukončit komunikaci.</li></ul>
-<h3>IPX/SPX nebo TCP/IP</h3>
-<div class="cmp"><div><strong>IPX/SPX</strong><p>Adresuje <b>MAC adresami</b> (sítě Novell). Rychlý, cesta je předem známá, ale <b>jen v LAN</b>. Na ústupu.</p></div>
-<div><strong>TCP/IP</strong><p>Adresuje <b>IP adresami</b> a <b>hledá trasu</b>. Celá rodina protokolů, běží na ní Internet.</p></div></div>
-<p class="hl"><b>Přenosový</b> protokol (IP, IPX) data přenese sítí. <b>Aplikační</b> (HTTP, DNS) je předá konkrétní aplikaci.</p>
+<p class="uvod">Síť je několik počítačů, telefonů nebo tiskáren, které jsou <b>propojené a umí si posílat data</b>. Tady jsou slova, na kterých stojí všechno ostatní.</p>
+<h3>Co síť potřebuje</h3>
+<p>Zařízení v síti se říká <b>uzel</b> nebo stanice. Aby si dva uzly rozuměly, potřebují cestu (kabel nebo vzduch, tedy přenosové médium), síťovou kartu (<b>NIC</b>) a společnou řeč. Tou řečí je <b>protokol</b>.</p>
+<table class="lt" data-hra="0"><tr><th>Co má fungovat</th><th>Co k tomu patří</th></tr>
+<tr><td>Počítač</td><td>hardware + operační systém</td></tr>
+<tr><td>Síť</td><td>hardware + komunikační protokol</td></tr></table>
+<p>Díky síti se sdílí data, disky i tiskárny.</p>
+<h3>Jak se data posílají</h3>
+<p>Představ si, že posíláš knihu po listech, každý list ve vlastní obálce. Přesně tak to dělá síť.</p>
+<table class="lt"><tr><th>Princip</th><th>Co znamená</th></tr>
+<tr><td>Pakety</td><td>data se rozdělí na malé kousky, aby neucpala síť</td></tr>
+<tr><td>Adresy</td><td>na každém kousku je jednoznačně odesílatel i příjemce</td></tr>
+<tr><td>Protokol</td><td>společná pravidla, podle kterých přenos probíhá</td></tr></table>
+<div data-w="pakety"></div>
+<p>Po přenosu chceme <b>množství, rychlost, spolehlivost a univerzálnost</b>. Omezuje ho rychlost média, různorodost zařízení, množství služeb a bezpečnost.</p>
+<h3>Co dělá přenosový protokol</h3>
+<p>Je to předpis, v počítači program. Najde okolní zařízení, domluví přenos, pozná začátek a konec paketu, opraví chyby a komunikaci ukončí. Je rozdělený do <b>vrstev</b> a nezáleží na tom, kdo ho naprogramoval.</p>
+<p class="poz">Přenosový protokol (IP, IPX) data jen přenese sítí. Aplikační (HTTP, DNS) je předá konkrétnímu programu. Je to jako pošťák a ten, kdo dopis čte.</p>
+<h3>IPX/SPX a TCP/IP</h3>
+<table class="lt" data-hra="0"><tr><th></th><th>IPX/SPX</th><th>TCP/IP</th></tr>
+<tr><td>Adresuje</td><td>MAC adresami</td><td>IP adresami</td></tr>
+<tr><td>Cestu</td><td>zná předem, proto je rychlý</td><td>teprve hledá</td></tr>
+<tr><td>Funguje</td><td>jen v LAN, sítě Novell</td><td>všude, běží na něm Internet</td></tr></table>
+<p>Jeden počítač může používat oba současně. IPX/SPX je na ústupu.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Funkční síť:</b> hardware + komunikační protokol.</li>
+<li><b>Tři principy:</b> pakety, adresy, protokol.</li>
+<li><b>NIC</b> je síťová karta.</li>
+<li><b>IPX/SPX:</b> MAC adresy, jen LAN. <b>TCP/IP:</b> IP adresy, celý Internet.</li></ul></div>
 </div>
 
 <div class="lc" id="L-osi"><h2>OSI vs TCP/IP, TCP vs UDP</h2>
+<p class="uvod">Poslat zprávu po síti je hodně práce, proto je <b>rozdělená do vrstev</b>. Každá řeší jednu věc a zbytek předá dál. Jako když dopis dáš do obálky, obálku na poštu a pošta ji naloží do auta.</p>
 <h3>Sedm vrstev OSI</h3>
-<table class="lt"><tr><th>Vrstva OSI</th><th>Co dělá</th><th>Prvek</th><th>TCP/IP</th></tr>
-<tr><td>7&nbsp;Aplikační<small>data</small></td><td>služby pro aplikace</td><td></td><td rowspan="3">Aplikační</td></tr>
-<tr><td>6&nbsp;Prezentační<small>data</small></td><td>formát, kódování, šifrování</td><td></td></tr>
-<tr><td>5&nbsp;Relační<small>data</small></td><td>řízení relace</td><td></td></tr>
-<tr><td>4&nbsp;Transportní<small>segment</small></td><td>doručení, řízení toku, <b>porty</b></td><td>TCP, UDP</td><td>Transportní</td></tr>
-<tr><td>3&nbsp;Síťová<small>paket</small></td><td><b>IP</b>, směrování</td><td><b>router</b></td><td>Síťová</td></tr>
-<tr><td>2&nbsp;Linková<small>rámec</small></td><td><b>MAC</b>, rámce, CRC</td><td><b>switch</b>, NIC</td><td rowspan="2">Síťové rozhraní</td></tr>
-<tr><td>1&nbsp;Fyzická<small>bity</small></td><td>signál, médium</td><td><b>hub</b>, repeater</td></tr></table>
-<div data-w="obal" data-t="Vyzkoušej: zpráva prochází vrstvami"></div>
-<h3>Čtyři vrstvy TCP/IP</h3>
-<ul><li><b>Aplikační</b>: programy, které síť využívají (Telnet, FTP, HTTP, DHCP, DNS).</li>
-<li><b>Transportní</b>: TCP a UDP, přizpůsobí síť potřebám aplikace. Je <b>jen v koncových zařízeních</b>.</li>
-<li><b>Síťová</b>: adresace a směrování (IP, ARP, RARP, ICMP, IGMP, IGRP, IPSEC). Je <b>ve všech prvcích sítě</b>.</li>
-<li><b>Síťové rozhraní</b>: přístup k médiu (Ethernet, Token Ring, FDDI).</li></ul>
-<h3>TCP nebo UDP</h3>
-<div class="cmp"><div class="yes"><strong>TCP, spolehlivý</strong><p><b>Naváže spojení</b>, posílá <b>po částech</b>, příjem <b>potvrzuje</b> a hlídá <b>pořadí</b>.</p><p>WWW, e-mail, SSH</p></div>
-<div class="no"><strong>UDP, jednoduchý</strong><p><b>Bez spojení</b>, celý blok v jednom datagramu. Data se můžou <b>ztratit, přehodit nebo dojít víckrát</b>.</p><p>DNS, DHCP, VoIP, online hry</p></div></div>
-<div data-w="tcpudp" data-t="Vyzkoušej: ztracený paket"></div>
+<table class="lt"><tr><th>Vrstva</th><th>Co řeší</th><th>Kde ji potkáš</th></tr>
+<tr><td>7 Aplikační</td><td>služby pro programy</td><td>HTTP, DNS</td></tr>
+<tr><td>6 Prezentační</td><td>formát, kódování, šifrování</td><td></td></tr>
+<tr><td>5 Relační</td><td>začne, řídí a ukončí dialog</td><td></td></tr>
+<tr><td>4 Transportní</td><td>spolehlivé doručení, porty</td><td>TCP, UDP</td></tr>
+<tr><td>3 Síťová</td><td>IP adresy a hledání cesty</td><td>router</td></tr>
+<tr><td>2 Linková</td><td>MAC adresy, rámce, kontrola chyb (CRC)</td><td>switch, NIC</td></tr>
+<tr><td>1 Fyzická</td><td>signál a kabel</td><td>hub, repeater</td></tr></table>
+<h3>Zpráva se balí do obálek</h3>
+<p>Cestou dolů přidá každá vrstva svou hlavičku, jako obálku do obálky. Na druhé straně se zase rozbaluje. Balíček má na každé vrstvě jiné jméno:</p>
+<table class="lt"><tr><th>Vrstva</th><th>Jméno dat</th></tr>
+<tr><td>Transportní</td><td>segment</td></tr>
+<tr><td>Síťová</td><td>paket</td></tr>
+<tr><td>Linková</td><td>rámec</td></tr>
+<tr><td>Fyzická</td><td>bity</td></tr></table>
+<div data-w="obal"></div>
+<h3>TCP/IP má jen čtyři vrstvy</h3>
+<table class="lt" data-hra="0"><tr><th>TCP/IP</th><th>V OSI</th><th>Co tam je</th></tr>
+<tr><td>Aplikační</td><td>5, 6, 7</td><td>HTTP, FTP, Telnet, DHCP, DNS</td></tr>
+<tr><td>Transportní</td><td>4</td><td>TCP, UDP</td></tr>
+<tr><td>Síťová</td><td>3</td><td>IP, ARP, RARP, ICMP, IGMP, IGRP, IPSEC</td></tr>
+<tr><td>Síťové rozhraní</td><td>1, 2</td><td>Ethernet, Token Ring, FDDI</td></tr></table>
+<p>Transportní vrstva je <b>jen v koncových zařízeních</b>, tedy v počítači a na serveru. Síťová je <b>ve všech prvcích sítě</b>.</p>
+<h3>TCP, nebo UDP</h3>
+<p><b>TCP</b> je jako doporučený dopis. Naváže spojení, posílá data po částech, příjem potvrzuje a hlídá pořadí. Používá ho web, e-mail a SSH.</p>
+<p><b>UDP</b> je jako pohlednice. Celý blok odejde v jednom datagramu a víc se o něj nikdo nestará. Může se ztratit, přehodit nebo dojít dvakrát. Hodí se tam, kde nemá cenu posílat znovu staré věci: online hry, hovory (VoIP), DNS a DHCP.</p>
+<div data-w="tcpudp"></div>
+<p class="poz">DNS používá TCP i UDP.</p>
 <h3>Porty</h3>
-<ul><li><b>Port</b> je domluvené číslo, které na jednom počítači rozliší aplikace.</li>
-<li>DNS používá <b>TCP i UDP</b>.</li></ul>
-<p class="hl">Spojení aplikace určuje <b>IP adresa + port + transportní protokol</b>.</p>
+<p>Na jednom počítači běží víc programů, třeba web i e-mail. <b>Port</b> je číslo, které řekne, kterému z nich data patří. Je to jako číslo bytu v domě.</p>
+<p>Spojení určuje trojice <b>IP adresa + port + transportní protokol</b>.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>OSI</b> má 7 vrstev, <b>TCP/IP</b> 4.</li>
+<li><b>Hub 1, switch 2, router 3.</b></li>
+<li><b>Jména dat:</b> segment, paket, rámec, bity.</li>
+<li><b>TCP</b> potvrzuje a hlídá pořadí, <b>UDP</b> jen pošle.</li>
+<li><b>Port</b> rozliší programy na jednom počítači.</li></ul></div>
 </div>
 
 <div class="lc" id="L-pro"><h2>Aplikační protokoly</h2>
-<div data-w="protokoly" data-t="Kdo co zařídí"></div>
-<h3>Adresy a web</h3>
-<table class="lt"><tr><td>DNS</td><td>překládá doménová jména na IP adresy</td></tr>
-<tr><td>DHCP</td><td>automaticky přiděluje IP adresy</td></tr>
+<p class="uvod">Každá služba na síti má svou řeč, aplikační protokol. Nejlíp si je zapamatuješ podle toho, <b>co ti zařídí</b>.</p>
+<p class="uk">Vyber, co se má stát, a uvidíš, který protokol to udělá:</p>
+<div data-w="protokoly"></div>
+<h3>Web a adresy</h3>
+<table class="lt"><tr><th>Protokol</th><th>Co zařídí</th></tr>
+<tr><td>DNS</td><td>ke jménu najde IP adresu</td></tr>
+<tr><td>DHCP</td><td>samo rozdává IP adresy</td></tr>
 <tr><td>HTTP</td><td>přenáší webové stránky</td></tr>
 <tr><td>WebDAV</td><td>rozšiřuje HTTP o práci se soubory</td></tr></table>
 <h3>Soubory</h3>
-<table class="lt"><tr><td>FTP</td><td>přenos souborů po síti</td></tr>
-<tr><td>TFTP</td><td>zjednodušený přenos souborů</td></tr>
+<table class="lt"><tr><th>Protokol</th><th>Co zařídí</th></tr>
+<tr><td>FTP</td><td>přenos souborů po síti</td></tr>
+<tr><td>TFTP</td><td>totéž zjednodušeně</td></tr>
 <tr><td>SMB</td><td>sdílení souborů a tiskáren ve Windows</td></tr>
-<tr><td>NFS</td><td>vzdálené soubory, jako by byly místní (Unix)</td></tr></table>
+<tr><td>NFS</td><td>vzdálené soubory jako by byly místní, v Unixu</td></tr></table>
 <h3>Pošta</h3>
-<table class="lt"><tr><td>SMTP</td><td>odesílání e-mailů</td></tr>
-<tr><td>POP3</td><td>stažení pošty ze serveru</td></tr>
-<tr><td>IMAP</td><td>práce se zprávami přímo na serveru</td></tr></table>
+<table class="lt"><tr><th>Protokol</th><th>Co zařídí</th></tr>
+<tr><td>SMTP</td><td>odešle e-mail</td></tr>
+<tr><td>POP3</td><td>stáhne poštu ze serveru</td></tr>
+<tr><td>IMAP</td><td>pracuje se zprávami přímo na serveru</td></tr></table>
+<p class="poz">SMTP poštu jen odesílá. Číst se dá přes POP3, nebo IMAP.</p>
 <h3>Správa a přístup</h3>
-<table class="lt"><tr><td>Telnet</td><td>vzdálený terminál, nezabezpečený</td></tr>
-<tr><td>SSH</td><td>vzdálený terminál, zabezpečený</td></tr>
+<table class="lt"><tr><th>Protokol</th><th>Co zařídí</th></tr>
+<tr><td>Telnet</td><td>ovládání vzdáleného počítače, nezabezpečené</td></tr>
+<tr><td>SSH</td><td>totéž zabezpečeně</td></tr>
 <tr><td>SNMP</td><td>správa síťových zařízení</td></tr>
-<tr><td>NTP</td><td>synchronizace přesného času</td></tr>
-<tr><td>NTLM</td><td>ověřování ve Windows</td></tr>
+<tr><td>NTP</td><td>přesný čas</td></tr>
+<tr><td>NTLM</td><td>ověření uživatele ve Windows</td></tr>
 <tr><td>X11</td><td>okna grafických programů v Unixu</td></tr></table>
-<h3>Komunikace</h3>
-<table class="lt"><tr><td>XMPP</td><td>zprávy a přítomnost (Jabber)</td></tr>
+<h3>Zprávy mezi lidmi</h3>
+<table class="lt"><tr><th>Protokol</th><th>Co zařídí</th></tr>
+<tr><td>XMPP</td><td>zprávy a kdo je zrovna přítomný (Jabber)</td></tr>
 <tr><td>IRC</td><td>jednoduchý chat</td></tr>
 <tr><td>NNTP</td><td>čtení a vkládání zpráv typu news</td></tr></table>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>DNS</b> překládá jména, <b>DHCP</b> rozdává adresy.</li>
+<li><b>SMTP</b> odesílá, <b>POP3</b> stahuje, <b>IMAP</b> nechává na serveru.</li>
+<li><b>SMB</b> je Windows, <b>NFS</b> Unix.</li>
+<li><b>SSH</b> je bezpečná náhrada za Telnet.</li>
+<li><b>SNMP</b> spravuje zařízení, <b>NTP</b> hlídá čas.</li></ul></div>
 </div>
 
 <div class="lc" id="L-adr"><h2>Adresace</h2>
-<div data-w="adresy"></div>
-<table class="lt"><tr><th></th><th>MAC</th><th>IPv4</th><th>IPv6</th></tr>
-<tr><td>Typ</td><td>fyzická (karta)</td><td>logická</td><td>logická</td></tr>
+<p class="uvod">Aby data došla, musí mít každý uzel adresu. Má dokonce dvě: <b>MAC</b>, kterou dostala karta ve výrobě, a <b>IP</b> podle toho, v jaké síti zrovna je.</p>
+<h3>Proč nestačí jedna</h3>
+<p>MAC je jako rodné číslo, IP jako poštovní adresa. Podle rodného čísla nikoho nenajdeš, protože neříká, kde bydlí. MAC adresa <b>není hierarchická</b>, cesta mezi sítěmi se podle ní hledat nedá. Na to je IP.</p>
+<table class="lt" data-hra="0"><tr><th></th><th>MAC</th><th>IPv4</th><th>IPv6</th></tr>
+<tr><td>Typ</td><td>fyzická</td><td>logická</td><td>logická</td></tr>
 <tr><td>Bitů</td><td>48</td><td>32</td><td>128</td></tr>
-<tr><td>Počet</td><td>≈ 2,8×10¹⁴</td><td>≈ 4×10⁹</td><td>≈ 3×10³⁸</td></tr></table>
-<p class="hl">Dva uzly v síti nesmí mít ve stejnou chvíli stejnou adresu.</p>
-<p>Jedno rozhraní může mít víc IP adres, ale stejná IP nesmí být na víc rozhraních.</p>
-<div class="cmp"><div><strong>K čemu je MAC</strong><p>Přeskok mezi sousedními uzly, rozpoznání pro DHCP, filtrování, ověření ve Wi-Fi. Prakticky jde změnit.</p></div>
-<div><strong>Proč nestačí</strong><p>Není hierarchická, takže se podle ní nedá hledat cesta mezi sítěmi. Na to je IP.</p></div></div>
-<h3>Veřejná, nebo privátní?</h3>
+<tr><td>Kolik jich je</td><td>2,8×10¹⁴</td><td>4×10⁹</td><td>3×10³⁸</td></tr></table>
+<p>MAC se píše jako 6 dvojic šestnáctkových číslic, třeba A0-48-1C-92-DB-CF. IPv6 má 8 skupin po 4 šestnáctkových číslicích.</p>
+<div data-w="adresy"></div>
+<p>MAC slouží k přeskoku mezi sousedními uzly, podle ní pozná zařízení DHCP a používá se k filtrování a ověření ve Wi-Fi. Teoreticky je neměnná, prakticky jde změnit.</p>
+<p class="poz">Dva uzly v síti nesmí mít ve stejnou chvíli stejnou adresu. Jedno rozhraní může mít víc IP adres, ale stejná IP nesmí být na víc rozhraních.</p>
+<h3>Veřejná a privátní IP</h3>
+<p><b>Veřejná</b> je dostupná z celého Internetu, a proto potřebuje dobrý firewall. <b>Privátní</b> platí jen uvnitř domácí nebo firemní sítě, od Internetu ji odděluje router s NAT.</p>
+<table class="lt" data-hra="0"><tr><th>Privátní rozsah</th><th>Jak ho poznáš</th></tr>
+<tr><td>10.0.0.0 až 10.255.255.255</td><td>začíná 10</td></tr>
+<tr><td>172.16.0.0 až 172.31.255.255</td><td>172 a druhé číslo 16 až 31</td></tr>
+<tr><td>192.168.0.0 až 192.168.255.255</td><td>začíná 192.168</td></tr></table>
+<p>Paket s privátním odesílatelem se na veřejné síti hned zahodí. Ven proto musí přes bránu (NAT).</p>
 <div data-w="privatni"></div>
-<table class="lt"><tr><th>Rozsah</th><th>Co je to</th></tr>
-<tr><td>10.0.0.0 až 10.255.255.255</td><td>privátní</td></tr>
-<tr><td>172.16.0.0 až 172.31.255.255</td><td>privátní</td></tr>
-<tr><td>192.168.0.0 až 192.168.255.255</td><td>privátní</td></tr>
-<tr><td>169.254.x.x</td><td>APIPA, rozsah třídy B</td></tr></table>
-<p>Veřejná IP je dostupná z celého Internetu, proto potřebuje kvalitní firewall. Privátní od něj odděluje NAT router.</p>
-<p class="hl">Paket s privátním odesílatelem se na veřejné síti zahodí. Ven musí přes bránu (NAT).</p>
-<p>Pakety z adres mimo vnitřní rozsah (masku) se ignorují.</p>
-<h3>Když adresy docházejí</h3>
-<p>DHCP, subnetting (CIDR) a NAT/PAT nedostatek IPv4 jen zmírňují. Skutečné řešení je IPv6.</p>
-<p>APIPA si zařízení přidělí samo, když nedostane adresu z DHCP. Funguje jen lokálně a DHCP se dál hledá každé 3 minuty.</p>
+<h3>APIPA, nouzová adresa</h3>
+<p>Když zařízení nedostane adresu od DHCP, přidělí si samo <b>169.254.x.x</b> (rozsah třídy B). Fungují pak jen místní služby a DHCP se hledá dál, každé 3 minuty.</p>
+<h3>Adresy IPv4 docházejí</h3>
+<p>Je jich jen asi 4 miliardy. DHCP, dělení na podsítě (CIDR) a NAT/PAT nedostatek <b>jen zmírňují</b>. Skutečné řešení je IPv6.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Bitů:</b> MAC 48, IPv4 32, IPv6 128.</li>
+<li><b>MAC</b> je fyzická, <b>IP</b> logická.</li>
+<li><b>Privátní:</b> 10.x, 172.16 až 172.31, 192.168.x.</li>
+<li><b>169.254.x.x</b> znamená, že nefunguje DHCP.</li>
+<li><b>Řešení nedostatku</b> je jen IPv6.</li></ul></div>
 </div>
 
 <div class="lc" id="L-msk"><h2>Maska, brána, DHCP</h2>
-<h3>Maska a brána</h3>
-<ul><li>Zařízení potřebuje <b>IP adresu, masku, bránu, DHCP a DNS</b>.</li>
-<li><b>Maska</b> má 32 bitů: <b>jedničky = síť, nuly = počítač</b>.</li>
-<li>V jedné síti musí mít zařízení <b>stejnou masku i stejné první bity</b> adresy.</li>
-<li><b>Brána</b> je adresa routeru, přes který jde všechno mimo domácí síť. Zvykem je konec .1.</li></ul>
-<div data-w="maska" data-t="Vyzkoušej: jsou ve stejné síti?"></div>
+<p class="uvod">Počítač se u každé zprávy rozhoduje: je ten druhý <b>ve stejné síti</b>, takže mu píšu přímo, nebo ji mám poslat <b>přes bránu</b>? Odpověď mu dá maska.</p>
+<h3>Co maska říká</h3>
+<p>IP adresa má dvě části, síť a počítač v ní. Je to jako ulice a číslo domu. Maska má také 32 bitů: kde jsou <b>jedničky, tam je síť</b>, kde jsou <b>nuly, tam je počítač</b>.</p>
+<div class="pr"><strong>Jsou 192.168.1.10 a 192.168.1.200 v jedné síti? Maska je 255.255.255.0</strong>
+<ol><li><span>255 jsou samé jedničky, síť jsou tedy první tři čísla</span><code>192.168.1</code></li>
+<li><span>Porovnej je u obou adres</span><code>192.168.1 a 192.168.1</code></li>
+<li class="v"><span>Jsou stejná</span><code>ano, píšou si přímo</code></li></ol></div>
+<p>V jedné síti musí mít všichni stejnou masku i stejné první bity adresy. Jinak spolu nemluví, ani když jsou propojení kabelem. Pakety z jiného rozsahu se ignorují.</p>
+<p class="uk">Změň masku nebo adresu a sleduj, jestli jsou ve stejné síti:</p>
+<div data-w="maska"></div>
+<h3>Brána</h3>
+<p>Brána je <b>adresa routeru</b>, přes který jde všechno mimo domácí síť. Zvykem končí jedničkou, třeba 10.30.0.1.</p>
+<p>Zařízení tedy potřebuje pět údajů: IP adresu, masku, bránu, adresu DHCP a adresu DNS.</p>
 <h3>Podsítě</h3>
-<ul><li>Každý <b>půjčený bit</b> dá dvakrát víc podsítí o poloviční velikosti.</li>
-<li>První adresa je <b>adresa sítě</b>, poslední <b>broadcast</b>.</li>
-<li>Tyhle dvě zařízení dostat <b>nesmí</b>.</li></ul>
+<p>Velkou síť jde rozdělit na menší. Každý bit, který si půjčíš z části pro počítače, <b>zdvojnásobí počet podsítí</b> a každou zmenší na polovinu.</p>
+<div class="pr"><strong>Rozděl 192.168.1.0/24 na čtyři podsítě</strong>
+<ol><li><span>Na čtyři potřebuješ půjčit 2 bity</span><code>2² = 4</code></li>
+<li><span>Maska se o ně prodlouží</span><code>/24 → /26</code></li>
+<li><span>Na počítače zbylo 6 bitů</span><code>2⁶ = 64 adres</code></li>
+<li class="v"><span>Dvě z nich se použít nesmí</span><code>62 počítačů v každé</code></li></ol></div>
+<p class="poz">První adresa je adresa celé sítě a poslední je broadcast, zpráva všem. Žádné zařízení je dostat nesmí.</p>
 <h3>DHCP</h3>
-<ul><li>Zařízení pozná podle <b>MAC adresy</b> a přidělí mu IP z nastaveného rozsahu.</li>
-<li><b>Dynamicky</b>: pracovní stanice.</li>
-<li><b>Staticky</b>: servery, routery a switche. Ruční nastavení má být výjimka.</li></ul>
+<p>Rozdává adresy z nastaveného rozsahu samo a zařízení pozná podle <b>MAC adresy</b>. Stanice je dostávají <b>dynamicky</b>. Servery, routery a switche <b>staticky</b>, aby je každý našel. Ruční nastavení má být výjimka.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Maska:</b> jedničky síť, nuly počítač, 32 bitů.</li>
+<li><b>Brána</b> je adresa routeru.</li>
+<li><b>Půjčený bit:</b> dvakrát víc podsítí, každá poloviční.</li>
+<li><b>Nepoužitelné:</b> první adresa (síť) a poslední (broadcast).</li>
+<li><b>DHCP</b> pozná zařízení podle MAC.</li></ul></div>
 </div>
 
 <div class="lc" id="L-dns"><h2>DNS a URL</h2>
-<h3>Jak se najde adresa</h3>
+<p class="uvod">V paketech jsou jen IP adresy, jména síť nezná. Když napíšeš www.czu.cz, někdo ho musí <b>přeložit na číslo</b>. To dělá DNS, telefonní seznam Internetu.</p>
+<h3>Jak se jméno přeloží</h3>
+<p>Počítač se zeptá svého DNS serveru. Když ten odpověď nezná, ptá se dál. DNS servery vyšších domén ho pošlou na server, který má danou doménu na starosti.</p>
 <div data-w="dotaz"></div>
-<p class="hl">V paketu jsou jen IP adresy. Jméno na IP přeloží DNS server.</p>
-<p>Doména se čte zprava, nejvyšší je úplně vpravo. Čísla v IP adrese doménám nijak neodpovídají.</p>
-<p>Přístup přes jméno je vždy pomalejší, protože je v něm dotaz navíc. Kvůli spolehlivosti má oblast víc DNS serverů.</p>
-<p>Napadené DNS pošle uživatele na podvodné stránky. Zabezpečené jsou Cloudflare 1.1.1.1, Google 8.8.8.8 a evropské 86.54.11.1.</p>
-<h3>URL</h3>
-<div data-w="url"></div>
+<p>Jméno se čte <b>zprava</b>. V adrese www.tf.czu.cz je nejvyšší doména cz. Čísla v IP adrese s doménami nijak nesouvisí.</p>
+<p>Přístup přes jméno je vždycky o dotaz pomalejší než přes IP. A protože dotaz může selhat, má každá oblast víc DNS serverů.</p>
+<p class="poz">Web jde otevřít přes IP adresu, ale přes jméno ne? Síť je v pořádku a chyba je v DNS.</p>
+<h3>Podvržené DNS</h3>
+<p>Napadený server vrátí jinou adresu a pošle tě na podvodnou stránku. Pomáhá používat zabezpečené DNS: Cloudflare 1.1.1.1, Google 8.8.8.8 nebo evropské 86.54.11.1.</p>
+<h3>URL řekne i to, co chceš</h3>
+<p>DNS najde počítač. <b>URL</b> (Uniform Resource Locator) navíc řekne, jakou službu na něm chceš, na kterém portu a který soubor. Vznikla, aby jeden počítač s jednou IP mohl nabízet víc služeb. Bez ní by nebyl web.</p>
+<div class="pr"><strong>Rozeber ftp://jan:tajne@Alpha.czu.cz:2121/index.htm</strong>
+<ol><li><span>Protokol, tedy služba</span><code>ftp</code></li>
+<li><span>Jméno a heslo, nemusí tam být</span><code>jan : tajne</code></li>
+<li><span>Server</span><code>Alpha.czu.cz</code></li>
+<li><span>Port, nemusí tam být</span><code>2121</code></li>
+<li class="v"><span>Cesta k souboru</span><code>/index.htm</code></li></ol></div>
 <pre class="code">protokol://[jméno[:heslo]@]
   server[:port][cesta]</pre>
-<p>Vznikla, aby jeden počítač s jednou IP mohl nabízet víc služeb. Bez ní by nefungoval web.</p>
+<p>Co je v hranatých závorkách, je nepovinné.</p>
+<div data-w="url"></div>
+<p>Uzel má tedy kromě MAC tři typy adres: <b>IP, DNS a URL</b>.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>DNS</b> překládá jméno na IP adresu.</li>
+<li><b>Nejvyšší doména</b> je úplně vpravo.</li>
+<li><b>Přes jméno</b> je to vždycky pomalejší.</li>
+<li><b>URL</b> umí navíc protokol, jméno a heslo, port a cestu.</li></ul></div>
 </div>
 
 <div class="lc" id="L-prv"><h2>Aktivní a pasivní prvky</h2>
-<div data-w="prvky"></div>
-<div class="cmp"><div><strong>Pasivní</strong><p>Paket jen přenášejí: kabely, zásuvky, konektory, patch panely, rozvaděče.</p></div>
-<div><strong>Aktivní</strong><p>Mění jeho chování: hub, switch, router, repeater, media konvertor, firewall.</p></div></div>
-<table class="lt"><tr><th>Prvek</th><th>OSI</th><th>Co dělá</th></tr>
-<tr><td>Hub</td><td>1</td><td>obnoví signál a pošle ho všemi porty, zpoždění jen 1 bit</td></tr>
+<p class="uvod">Síť se skládá ze dvou druhů věcí. <b>Pasivní</b> prvky data jen přenesou, jako silnice. <b>Aktivní</b> s nimi něco udělají, jako křižovatka, která rozhoduje, kam kdo pojede.</p>
+<h3>Co je pasivní a co aktivní</h3>
+<div class="cmp"><div><strong>Pasivní</strong><p>Kabely, zásuvky, konektory, patch panely, rozvaděče.</p></div>
+<div><strong>Aktivní</strong><p>Hub, switch, router, repeater, media konvertor, firewall.</p></div></div>
+<p>K pasivním patří i ochranné prvky (rozvaděče, záložní zdroje, ventilace) a pomocné (spojky, zásuvky, lišty).</p>
+<h3>Hub, switch a router</h3>
+<p><b>Hub</b> pošle všechno všem. <b>Switch</b> ví, kde kdo je, a pošle data jen adresátovi. <b>Router</b> propojí dvě různé sítě.</p>
+<table class="lt" data-hra="0"><tr><th>Prvek</th><th>Vrstva</th><th>Co dělá</th></tr>
+<tr><td>Hub</td><td>1</td><td>obnoví signál a pošle ho všemi porty</td></tr>
 <tr><td>Repeater</td><td>1</td><td>opraví a zesílí signál, prodlouží dosah</td></tr>
-<tr><td>Switch</td><td>2</td><td>pošle data jen na port adresáta podle MAC</td></tr>
-<tr><td>Router</td><td>3</td><td>spojuje aspoň dvě sítě a přenáší data podle IP</td></tr>
-<tr><td>Modem</td><td>–</td><td>media konvertor, převede médium a většinou i analog na digitál (DSL)</td></tr>
-<tr><td>Wi-Fi</td><td>–</td><td>převede signál z UTP na rádio (2,4 / 5 / 10 / 60 GHz)</td></tr>
-<tr><td>LiFi</td><td>–</td><td>převede signál na světlo</td></tr>
-<tr><td>PowerLine</td><td>–</td><td>přenáší data po rozvodech 230 V</td></tr></table>
-<p class="hl">Hub, switch, repeater i Wi-Fi pracují uvnitř LAN. Sítě propojuje jen router.</p>
-<p>Limit hubů: síť 10 Mb/s má nejvýš 5 segmentů (4 huby), síť 100 Mb/s 3 segmenty (2 huby).</p>
-<p>Managovatelný switch umí QoS, shaping a VLAN. „Jednoruký“ router směruje mezi VLAN na jediném portu. V mobilních ad-hoc sítích routuje každý počítač sám.</p>
+<tr><td>Switch</td><td>2</td><td>posílá podle MAC jen na správný port</td></tr>
+<tr><td>Router</td><td>3</td><td>spojuje aspoň dvě sítě, posílá podle IP</td></tr></table>
+<p class="uk">Vyber prvek, pošli zprávu a sleduj, ke komu dojde:</p>
+<div data-w="prvky"></div>
+<p>Switch je proto bezpečnější, cizí data k tobě vůbec nepřijdou. Hub má zase nejmenší zpoždění, jen 1 bit.</p>
+<p class="poz">Hub, switch, repeater i Wi-Fi pracují uvnitř jedné sítě. Dvě sítě propojí jen router.</p>
+<h3>Převodníky z jednoho média na jiné</h3>
+<table class="lt"><tr><th>Zařízení</th><th>Co převádí</th></tr>
+<tr><td>Modem</td><td>telefonní linku na UTP, většinou i analog na digitál</td></tr>
+<tr><td>Wi-Fi</td><td>UTP na rádio (2,4 / 5 / 10 / 60 GHz)</td></tr>
+<tr><td>LiFi</td><td>UTP na světlo</td></tr>
+<tr><td>PowerLine</td><td>UTP na rozvody 230 V</td></tr></table>
+<h3>Co se ještě může hodit</h3>
+<p>Hubů nejde zapojit za sebe kolik chceš. Síť 10 Mb/s má nejvýš 5 segmentů (4 huby), síť 100 Mb/s jen 3 segmenty (2 huby).</p>
+<p><b>Managovatelný switch</b> umí QoS, shaping a VLAN. <b>„Jednoruký“ router</b> směruje mezi VLAN na jediném portu. V mobilních ad-hoc sítích si routuje každý počítač sám.</p>
+<p>Nejčastější zdroj poruch jsou kabely a konektory. Pozdější opravy rozvodů jsou drahé, proto se vyplatí kvalitní projekt.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Pasivní</b> jen přenáší, <b>aktivní</b> mění chování paketu.</li>
+<li><b>Hub</b> všem, <b>switch</b> podle MAC, <b>router</b> podle IP.</li>
+<li><b>Vrstvy OSI:</b> hub 1, switch 2, router 3.</li>
+<li><b>Modem</b> je media konvertor.</li></ul></div>
 </div>
 
 <div class="lc" id="L-nat"><h2>Služby: switch, router, NAT, PAT, firewall</h2>
-<h3>NAT</h3>
+<p class="uvod">Doma máš deset zařízení, ale od poskytovatele <b>jedinou veřejnou adresu</b>. Že to stačí, zařídí v routeru NAT. Kromě něj tu najdeš, co dalšího umí switch, router a firewall.</p>
+<h3>Jak funguje NAT</h3>
+<p>Router u odchozího paketu vymění privátní adresu za svou veřejnou a do tabulky si poznamená, komu patří. Pozná to podle <b>náhodného portu</b>.</p>
+<div class="pr"><strong>Cesta dotazu ven a zpátky</strong>
+<ol><li><span>Počítač se ptá webu</span><code>od 192.168.0.10</code></li>
+<li><span>Router dosadí svou adresu a náhodný port</span><code>od 203.0.113.5 : 50123</code></li>
+<li><span>Web odpoví na tenhle port</span><code>pro 203.0.113.5 : 50123</code></li>
+<li class="v"><span>Router najde port v tabulce a předá dál</span><code>pro 192.168.0.10</code></li></ol></div>
 <div data-w="nat"></div>
-<p class="hl">Komunikaci musí zahájit vnitřní síť. Zvenku se přes NAT na počítač uvnitř nedostaneš.</p>
+<p class="poz">Začít musí vždycky vnitřní síť. Zvenku se přes NAT na počítač uvnitř nedostaneš.</p>
 <div class="cmp"><div class="yes"><strong>Výhody</strong><p>Šetří IPv4 adresy a skrývá vnitřní síť. Zásadní zabezpečení to ale není.</p></div>
-<div class="no"><strong>Nevýhody</strong><p>Zařízení nemají skutečné spojení ven, těžko se blokují zvenku a některé programy zlobí.</p></div></div>
-<table class="lt"><tr><th>Typ</th><th>Co dělá</th></tr>
+<div class="no"><strong>Nevýhody</strong><p>Zařízení nemají skutečné spojení ven, zvenku se těžko blokují a některé programy zlobí.</p></div></div>
+<table class="lt"><tr><th>Typ NAT</th><th>Co dělá</th></tr>
 <tr><td>Source</td><td>mění zdrojovou IP</td></tr>
 <tr><td>Destination</td><td>mění cílovou IP, hotspoty</td></tr>
-<tr><td>Maškaráda 1:N</td><td>nejčastější, domácnosti a firmy</td></tr>
-<tr><td>1:1</td><td>vyhrazená veřejná adresa</td></tr>
-<tr><td>CGNAT (NAT444)</td><td>překlad i uvnitř sítě poskytovatele, 100.64.0.0/10</td></tr></table>
-<h3>PAT</h3>
-<p>Správce předem nastaví, na který počítač který port povede, třeba 8080 → 192.168.0.101:8080. Cílový server potřebuje statickou IP.</p>
-<p>PAT je podmnožina NAT a pracuje na 3. a 4. vrstvě, NAT jen na 3.</p>
-<h3>Co umí switch a router</h3>
-<table class="lt"><tr><th>Služba</th><th>Kde</th><th>K čemu je</th></tr>
-<tr><td>Backward Learning</td><td>switch</td><td>pamatuje si, na kterém portu je která MAC; neznámý cíl pošle všem</td></tr>
-<tr><td>Spanning Tree</td><td>switch</td><td>ruší smyčky a brání broadcast storm, je ale pomalý</td></tr>
-<tr><td>Routing</td><td>router</td><td>určuje cestu podle routovací tabulky</td></tr>
-<tr><td>Shaping (QoS)</td><td>router</td><td>omezuje rychlost klientů</td></tr>
-<tr><td>VPN</td><td>router</td><td>šifrovaný kanál přes nezabezpečené médium</td></tr></table>
-<p>Switch může mít i vzdálený management, VLAN a SNMP. Router obvykle i DNS a DHCP.</p>
-<h3>Firewall</h3>
-<p>Řídí provoz mezi sítěmi s různou důvěryhodností. Doma stačí softwarový, ve firmě se zvažuje hardwarový.</p>
-<table class="lt"><tr><th>Typ</th><th>Co kontroluje</th><th>Plus a mínus</th></tr>
+<tr><td>Maškaráda 1:N</td><td>všichni přes jednu adresu, domácnosti a firmy</td></tr>
+<tr><td>1:1</td><td>jeden počítač má vyhrazenou veřejnou adresu</td></tr>
+<tr><td>CGNAT (NAT444)</td><td>překládá i poskytovatel, 100.64.0.0/10</td></tr></table>
+<h3>PAT: pustit někoho dovnitř</h3>
+<p>Když má být server uvnitř vidět zvenku, správce <b>předem nastaví</b>, na který počítač který port vede. Třeba 8080 → 192.168.0.101:8080. Server proto potřebuje stálou adresu.</p>
+<p>U NAT vybírá port náhodně router, u PAT ho nastaví správce. NAT pracuje na 3. vrstvě, PAT na 3. a 4. a je to podmnožina NAT.</p>
+<h3>Co umí switch</h3>
+<p><b>Backward Learning:</b> pamatuje si, na kterém portu je která MAC. Když cíl nezná, pošle data všem jako hub.</p>
+<p><b>Spanning Tree (STP):</b> když jsou switche propojené do kruhu, zprávy by v něm obíhaly pořád dokola (broadcast storm). STP některé spoje vypne. Nevýhoda je, že je pomalý.</p>
+<p><b>VLAN:</b> virtuální síť vytvořená na switchi nad tou fyzickou. Switch může mít i vzdálenou správu a SNMP.</p>
+<h3>Co umí router</h3>
+<table class="lt"><tr><th>Služba</th><th>K čemu je</th></tr>
+<tr><td>Routing</td><td>vybere cestu podle routovací tabulky</td></tr>
+<tr><td>Shaping (QoS)</td><td>omezí rychlost klientů</td></tr>
+<tr><td>VPN</td><td>šifrovaný kanál přes nezabezpečené médium</td></tr>
+<tr><td>DNS a DHCP</td><td>router je obvykle zvládne také</td></tr></table>
+<h3>Firewall je vrátný</h3>
+<p>Stojí mezi sítěmi s různou důvěryhodností a podle pravidel rozhoduje, koho pustí. Těm pravidlům se říká <b>bezpečnostní politika</b> a patří k ní i NAT, VPN, IDS, autentizace a správa šířky pásma. Doma stačí softwarový, ve firmě se zvažuje hardwarový.</p>
+<table class="lt" data-hra="0"><tr><th>Typ</th><th>Co kontroluje</th><th>Plus a minus</th></tr>
 <tr><td>Filtrování paketů</td><td>IP, porty, protokoly</td><td>rychlý, obsah nevidí</td></tr>
 <tr><td>Stavový</td><td>stav aktivních spojení</td><td>bere kontext, náročnější</td></tr>
-<tr><td>Proxy</td><td>obsah na aplikační úrovni</td><td>hlubší analýza, zpomaluje</td></tr>
-<tr><td>NGFW</td><td>firewall + IDS/IPS + aplikace</td><td>komplexní, drahý a složitý</td></tr>
+<tr><td>Proxy</td><td>obsah na aplikační úrovni</td><td>hlubší kontrola, zpomaluje</td></tr>
 <tr><td>Obvodový</td><td>TCP handshake a relace</td><td>rychlý, obsah nevidí</td></tr>
-<tr><td>Neuronový (AI)</td><td>anomálie, i zero-day útoky</td><td>proaktivní, drahý, falešné poplachy</td></tr>
-<tr><td>Cloud (FWaaS)</td><td>služba v cloudu</td><td>levný start, závislost na připojení a poplatky</td></tr></table>
-<p>Bezpečnostní politika = pravidla komunikace a k tomu NAT, VPN, IDS, autentizace a správa šířky pásma.</p>
+<tr><td>NGFW</td><td>firewall, IDS/IPS i aplikace</td><td>komplexní, drahý a složitý</td></tr>
+<tr><td>Neuronový (AI)</td><td>neobvyklé chování, i zero-day útoky</td><td>učí se, drahý, falešné poplachy</td></tr>
+<tr><td>Cloud (FWaaS)</td><td>služba v cloudu</td><td>levný start, závisí na připojení, poplatky</td></tr></table>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>NAT:</b> víc privátních adres za jednou veřejnou, port je náhodný.</li>
+<li><b>PAT:</b> port nastaví správce, server je vidět zvenku.</li>
+<li><b>Backward Learning</b> je switch, <b>routing</b> router.</li>
+<li><b>STP</b> ruší smyčky.</li>
+<li><b>Filtr</b> vidí jen adresy a porty, <b>proxy</b> a <b>NGFW</b> i obsah.</li></ul></div>
 </div>
 
 <div class="lc" id="L-kab"><h2>Kabeláž</h2>
-<p class="hl">Kabely a konektory jsou nejčastější zdroj poruch.</p>
-<h3>Kategorie kroucené dvoulinky</h3>
-<div data-w="kabely"></div>
-<table class="lt pdf"><tr><th>Cat</th><th>Rychlost</th><th>MHz</th><th>Délka</th></tr>
+<p class="uvod">Kabely a konektory jsou nejčastější zdroj poruch v síti. Nejdůležitější je vědět, <b>která kategorie dvoulinky co zvládne</b> a které dvě se nedoporučují.</p>
+<h3>Co signál v kabelu kazí</h3>
+<p><b>Útlum:</b> signál cestou slábne. Roste s délkou, s frekvencí a s menším průměrem kabelu.</p>
+<p><b>Přeslech (crosstalk):</b> signál v jednom vodiči ruší signál ve vedlejším.</p>
+<h3>Kroucená dvoulinka</h3>
+<p>Jsou to čtyři páry zkroucených drátů. <b>Zkroucení potlačuje rušení</b> a prodlužuje dosah, každý pár má jinou délku zkrutu. Vedení je symetrické, signál je rozdíl napětí mezi dvěma žilami.</p>
+<p>Ohebné <b>lanko</b> patří na kabely k počítači, <b>drát</b> na pevné rozvody v lištách.</p>
+<h3>Kategorie</h3>
+<p>Běžně se doporučuje <b>Cat.5e</b>, na náročné použití <b>Cat.6a</b>, případně Cat.8.</p>
+<table class="lt" data-hra="0"><tr><th>Cat.</th><th>Rychlost</th><th>MHz</th><th>Délka</th></tr>
 <tr><td>5</td><td>100 Mb/s</td><td>100</td><td>100 m</td></tr><tr class="g"><td>5e</td><td>1 Gb/s</td><td>100</td><td>100 m</td></tr>
 <tr class="r"><td>6</td><td>1 Gb/s</td><td>250</td><td>100 m</td></tr><tr class="g"><td>6a</td><td>10 Gb/s</td><td>500–625</td><td>100 m</td></tr>
 <tr class="r"><td>7</td><td>10 Gb/s</td><td>600</td><td>100 m</td></tr><tr><td>7a</td><td>15 Gb/s</td><td>1000</td><td>100 m</td></tr>
 <tr><td>8</td><td>25 Gb/s</td><td>2000</td><td>30 m</td></tr><tr><td>8a</td><td>40 Gb/s</td><td>2000</td><td>30 m</td></tr></table>
-<p>Cat.6 a Cat.7 jsou slepá kolej: chybí jim limit pro <b>Alien Crosstalk</b>, přeslech mezi sousedními kabely ve svazku. Proto v roce 2006 vznikla Cat.6A a výkon se hodnotí přenosovou rychlostí.</p>
-<h3>Co signál kazí</h3>
-<div class="cmp"><div><strong>Útlum</strong><p>Signál slábne. Roste s frekvencí, s délkou a s menším průměrem kabelu.</p></div><div><strong>Přeslech (crosstalk)</strong><p>Signál jednoho vodiče ruší signál v jiném.</p></div></div>
-<h3>Dvoulinka zblízka</h3>
-<p>Čtyři páry. Zkroucení potlačuje rušení a zvyšuje dosah, každý pár má jinou délku zkrutu. Vedení je symetrické: signál je rozdíl potenciálů mezi žílami.</p>
-<div class="cmp"><div><strong>Lanko</strong><p>Ohebné, na kabely k počítači.</p></div><div><strong>Drát</strong><p>Na pevné rozvody v lištách.</p></div></div>
-<p>Značení X/YTP: před lomítkem stínění kabelu, za ním stínění párů. <b>U</b> = nestíněný, <b>F</b> = fólie, <b>S</b> = opletení. Staré STP je U/FTP, staré FTP je F/UTP.</p>
+<p class="poz">Cat.6 a Cat.7 jsou slepá kolej. Chybí jim limit pro <b>Alien Crosstalk</b>, přeslech mezi sousedními kabely ve svazku. Kvůli němu v roce 2006 vznikla Cat.6a.</p>
+<p>Od té doby se výkon kabelů hodnotí přenosovou rychlostí, ne šířkou pásma. Cat.7 má navíc nestandardní konektory GG45 a TERA. Stará Cat.3 zvládla do 16 Mb/s, data a hlas.</p>
+<div data-w="kabely"></div>
+<h3>Jak číst značení stínění</h3>
+<p>Před lomítkem je stínění celého kabelu, za lomítkem stínění párů. <b>U</b> je nestíněný, <b>F</b> fólie, <b>S</b> opletení.</p>
+<div class="pr"><strong>Co znamená S/FTP?</strong>
+<ol><li><span>Před lomítkem je S</span><code>celý kabel v opletení</code></li>
+<li class="v"><span>Za lomítkem je F</span><code>páry ve fólii</code></li></ol></div>
+<p>Dřívější STP je dnes U/FTP, dřívější FTP je F/UTP.</p>
 <h3>Konektory a zapojení</h3>
 <table class="lt"><tr><th>Konektor</th><th>Kontaktů</th><th>Na co</th></tr>
 <tr><td>RJ45</td><td>8</td><td>síť</td></tr>
 <tr><td>RJ11</td><td>6, 2 nevyužité</td><td>telefon</td></tr>
-<tr><td>RJ10</td><td>4</td><td>sluchátko</td></tr></table>
-<div class="cmp"><div><strong>Přímý kabel</strong><p>Oba konce stejně. PC a switch.</p></div><div><strong>Křížený kabel</strong><p>T568A na T568B. PC a PC, switch a switch.</p></div></div>
+<tr><td>RJ10</td><td>4</td><td>sluchátko telefonu</td></tr></table>
+<p><b>Přímý kabel</b> má oba konce stejné a vede z počítače do switche. <b>Křížený</b> má na jednom konci T568A a na druhém T568B. Spojí dva počítače nebo dva switche.</p>
 <p>T568B: <span class="pin x o">b-oranž</span> <span class="pin o">oranž</span> <span class="pin x g">b-zel</span> <span class="pin b">modrá</span> <span class="pin x b">b-modrá</span> <span class="pin g">zelená</span> <span class="pin x h">b-hnědá</span> <span class="pin h">hnědá</span>. T568A má prohozený zelený a oranžový pár.</p>
 <h3>Koaxiální kabel</h3>
-<p>Sběrnice 10 Mb/s, 50 Ω. Vodič, izolace, stínění opletením a vnější pouzdro.</p>
-<table class="lt"><tr><th></th><th>Tenký</th><th>Tlustý</th></tr>
+<p>Starší kabel do sběrnice, 10 Mb/s a 50 Ω. Uprostřed je vodič, kolem něj izolace, stínicí opletení a vnější obal.</p>
+<table class="lt" data-hra="0"><tr><th></th><th>Tenký</th><th>Tlustý</th></tr>
 <tr><td>Standard</td><td>10BASE-2 (RG-58)</td><td>10BASE-5 („Yellow“)</td></tr>
 <tr><td>Segment</td><td>185 m</td><td>500 m</td></tr>
 <tr><td>Celá síť</td><td>910 m</td><td>2 500 m</td></tr>
-<tr><td>Konektor</td><td>BNC + T, I, terminátory</td><td>AUI</td></tr></table>
-<p>Tenký se na každé odbočce přeruší T-konektorem, a to dělá těžko zjistitelné poruchy.</p>
-<h3>Pasivní prvky</h3>
-<p>Ochranné jsou rozvaděče, záložní zdroje a ventilace. Pomocné jsou spojky, zásuvky, lišty a patch panely.</p>
+<tr><td>Konektor</td><td>BNC</td><td>AUI</td></tr></table>
+<p>K tenkému patří T-konektory na odbočkách, spojky (I-konektory) a na obou koncích <b>terminátory</b>. Na každé odbočce se kabel přeruší, a proto vznikají poruchy, které se těžko hledají.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Doporučené:</b> Cat.5e (1 Gb/s) a Cat.6a (10 Gb/s).</li>
+<li><b>Nedoporučené:</b> Cat.6 a Cat.7.</li>
+<li><b>Délka</b> 100 m, jen Cat.8 a 8a mají 30 m.</li>
+<li><b>X/YTP:</b> před lomítkem kabel, za ním páry.</li>
+<li><b>Křížený kabel</b> spojí dvě stejná zařízení.</li></ul></div>
 </div>
 
 <div class="lc" id="L-opt"><h2>Optika</h2>
-<div data-w="vlakno"></div>
-<p class="hl">Světlo drží ve vlákně úplný odraz na rozhraní dvou prostředí (Snellův zákon).</p>
-<table class="lt"><tr><th></th><th>Jednovidové (SMF)</th><th>Mnohovidové (MMF)</th></tr>
-<tr><td>Rozměr</td><td>8,5–9/125 μm</td><td>50 nebo 62,5/125 μm</td></tr>
+<p class="uvod">Vláknem místo elektřiny běží <b>světlo</b>. Ven neuteče, protože se na stěně celé odrazí zpátky. Říká se tomu úplný odraz a plyne ze Snellova zákona. Díky tomu optika dosáhne na desítky kilometrů a nic ji neruší.</p>
+<h3>Jednovidové a mnohovidové</h3>
+<p><b>Jednovidové</b> je tak tenké, že světlo má jedinou cestu. Nerozmaže se a dojde daleko. V <b>mnohovidovém</b> jde světlo víc cestami a dorazí postupně, proto stačí jen na krátké vzdálenosti. Je ale levnější.</p>
+<table class="lt" data-hra="0"><tr><th></th><th>Jednovidové (SMF)</th><th>Mnohovidové (MMF)</th></tr>
+<tr><td>Rozměr</td><td>8,5 až 9/125 μm</td><td>50 nebo 62,5/125 μm</td></tr>
 <tr><td>Zdroj</td><td>laser</td><td>LED, VCSEL 850 nm</td></tr>
-<tr><td>Použití</td><td>dlouhé trasy, WDM</td><td>krátké linky: datacentrum, kampus; levnější</td></tr></table>
-<h3>Útlum a přenosová okna</h3>
-<p>Klíčový parametr je útlum: křemík asi <b>0,2 dB/km</b>, plast 50 až 100 dB/km. Nad 1 700 nm se vlákna nepoužívají.</p>
-<table class="lt"><tr><th>Okno</th><th>nm</th><th>Okno</th><th>nm</th></tr>
+<tr><td>Kde</td><td>dlouhé trasy, WDM</td><td>datacentrum, kampus</td></tr></table>
+<p class="uk">Přepni vlákno a změň úhel, pod kterým světlo dopadá:</p>
+<div data-w="vlakno"></div>
+<h3>Útlum</h3>
+<p>Je to nejdůležitější parametr, říká, kolik světla se cestou ztratí. Křemík má asi <b>0,2 dB/km</b>, plast 50 až 100 dB/km. Zhoršuje ho i rozptyl v materiálu a ohyb vlákna.</p>
+<p>Vlnovým délkám, které vláknem projdou dobře, se říká <b>okna</b>. Nad 1 700 nm se vlákna nepoužívají.</p>
+<table class="lt" data-hra="0"><tr><th>Okno</th><th>nm</th><th>Okno</th><th>nm</th></tr>
 <tr><td>O</td><td>1260–1310</td><td><b>C</b></td><td>1530–1562</td></tr>
 <tr><td>E</td><td>1360–1460</td><td><b>L</b></td><td>1560–1625</td></tr>
 <tr><td>S</td><td>1460–1530</td><td><b>U</b></td><td>nad 1625</td></tr></table>
-<p><b>Vlnový multiplex</b> (WDM, DWDM) posílá jedním vláknem víc vlnových délek. Prakticky asi 11 Tb/s na 80 km, při 2,5 Gb/s asi 900 km se zesilovači EDFA.</p>
+<h3>Víc barev v jednom vlákně</h3>
+<p>Vlnový multiplex (<b>WDM, DWDM</b>) pošle jedním vláknem víc vlnových délek najednou, každou s vlastními daty. Prakticky asi 11 Tb/s na 80 km. Na dlouhých trasách signál obnovují zesilovače <b>EDFA</b>, při 2,5 Gb/s tak dojde asi 900 km.</p>
 <h3>V praxi</h3>
-<p>Na jednom konci je vysílač se zdrojem světla, na druhém detektor s přijímačem. V routeru na to jsou sloty <b>SFP</b>.</p>
-<p>Kabel stojí 50 až 300 Kč/m, proti pokládce a aktivním prvkům málo. Proto se vždy pokládá víc vláken, než je potřeba.</p>
+<p>Na jednom konci je vysílač se zdrojem světla, na druhém detektor s přijímačem. V routeru se zapojují do slotů <b>SFP</b>.</p>
+<p>Metr kabelu stojí 50 až 300 Kč, to je proti kopání a aktivním prvkům málo. Proto se vždycky pokládá <b>víc vláken, než je potřeba</b>.</p>
 <div class="cmp"><div class="yes"><strong>Výhody</strong><p>Velká šířka pásma, nízký útlum, odolnost proti rušení, elektrická izolace, bezpečnost, malé rozměry.</p></div>
 <div class="no"><strong>Nevýhoda</strong><p>Drahé konvertory a aktivní prvky.</p></div></div>
-<p>Význam optiky roste v páteřních sítích MAN a WAN, v LAN klesá kvůli bezdrátu.</p>
+<p>Význam optiky roste v páteřních sítích MAN a WAN. V LAN klesá kvůli bezdrátu.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>SMF:</b> tenké, laser, daleko. <b>MMF:</b> silnější, LED, blízko.</li>
+<li><b>Útlum</b> křemíku 0,2 dB/km.</li>
+<li><b>WDM:</b> víc barev jedním vláknem.</li>
+<li><b>SFP</b> je slot pro optiku v routeru.</li></ul></div>
 </div>
 
 <div class="lc" id="L-wif"><h2>Bezdrát</h2>
-<h3>Pásma</h3>
+<p class="uvod">Bezdrátovou síť postavíš rychle a dosáhne daleko. Proti kabelu je ale <b>méně spolehlivá a méně bezpečná</b>. Tady zjistíš, co se mění s frekvencí a co umí jednotlivé generace Wi-Fi.</p>
+<h3>Rádio a mikrovlny</h3>
+<table class="lt" data-hra="0"><tr><th></th><th>Rádio</th><th>Mikrovlny</th></tr>
+<tr><td>Frekvence</td><td>30 Hz až 1 GHz</td><td>1 až 100 GHz</td></tr>
+<tr><td>Šíří se</td><td>na všechny strany, i skrz budovy</td><td>přímo, antény na sebe musí vidět</td></tr>
+<tr><td>Kde</td><td>AM/FM, vysílačky, IoT</td><td>Wi-Fi, 5G, GSM, satelity</td></tr></table>
+<p>Rádio má za to malou šířku pásma.</p>
+<h3>Tři pásma Wi-Fi</h3>
+<p>Čím vyšší frekvence, tím kratší vlna. Vlnu <b>2,4 GHz</b> (12,5 cm) pohltí z 95 % voda a organické látky, vadí jí proto stromy a dřevo. Vlnu <b>5 GHz</b> (asi 6 cm) pohlcuje voda daleko méně. <b>6 GHz</b> je nové pásmo, ve kterém se kanály nepřekrývají.</p>
+<p class="poz">Pásmo 6 GHz není totéž co Wi-Fi 6.</p>
 <div data-w="pasma"></div>
-<div class="cmp"><div><strong>Rádio, 30 Hz až 1 GHz</strong><p>Šíří se všesměrově: AM/FM, vysílačky, IoT.</p></div><div><strong>Mikrovlny, 1 až 100 GHz</strong><p>Šíří se přímočaře, potřebují přímou viditelnost: Wi-Fi, 5G, GSM, satelity.</p></div></div>
-<div class="cmp"><div><strong>Nelicencované (Wi-Fi)</strong><p>Bez povolení ČTU a zdarma, ale kanál nikdo nezaručí. Rušení omezí směrové antény, pozor na Fresnelovu zónu.</p></div>
-<div><strong>Licencované</strong><p>Přiděluje ČTU, frekvence je chráněná. Až 622 Mb/s, asi 50 km, kapacitu nesnižuje počet klientů.</p></div></div>
-<p class="hl">Bezdrát postavíš rychle a na velkou vzdálenost, je ale méně spolehlivý a méně bezpečný.</p>
+<h3>S licencí a bez ní</h3>
+<div class="cmp"><div><strong>Bez licence (Wi-Fi)</strong><p>Zdarma a bez povolení ČTU, ale kanál ti nikdo nezaručí. Rušení omezí směrové antény, pozor na Fresnelovu zónu.</p></div>
+<div><strong>S licencí</strong><p>Přiděluje ČTU, frekvence je chráněná. Až 622 Mb/s, asi 50 km, kapacitu nesnižuje počet klientů.</p></div></div>
+<p>Wi-Fi zpomaluje velký počet stanic a hodně malých paketů.</p>
 <h3>Generace Wi-Fi</h3>
-<div data-w="wifi"></div>
-<table class="lt pdf"><tr><th></th><th>WiFi 5</th><th>WiFi 6 / 6E</th><th>WiFi 7</th></tr>
-<tr><td>Std.</td><td>802.11ac</td><td>802.11ax</td><td>802.11be</td></tr>
-<tr><td>Pásma</td><td>5</td><td>2,4+5 (/+6)</td><td>2,4+5+6</td></tr>
-<tr><td>Max</td><td>6 933 Mb/s</td><td>9 608 Mb/s</td><td>46 120 Mb/s</td></tr>
-<tr><td>Kanál</td><td>160</td><td>160</td><td>320 MHz</td></tr>
+<table class="lt" data-hra="0"><tr><th></th><th>Wi-Fi 5</th><th>Wi-Fi 6 a 6E</th><th>Wi-Fi 7</th></tr>
+<tr><td>Standard</td><td>802.11ac</td><td>802.11ax</td><td>802.11be</td></tr>
+<tr><td>Pásma</td><td>5</td><td>2,4 a 5, 6E i 6</td><td>2,4, 5 a 6</td></tr>
+<tr><td>Nejvýš Mb/s</td><td>6 933</td><td>9 608</td><td>46 120</td></tr>
+<tr><td>Kanál MHz</td><td>160</td><td>160</td><td>320</td></tr>
 <tr><td>QAM</td><td>256</td><td>1024</td><td>4096</td></tr>
-<tr><td>Zabezp.</td><td>WPA2</td><td>WPA3</td><td>WPA4</td></tr>
-<tr><td>Rok</td><td>2014</td><td>2019 / 2020</td><td>2024</td></tr></table>
-<p>Novinky: Wi-Fi 6 má TWT, BSS coloring a beamforming, Wi-Fi 7 má MLO, Multi-RU a puncturing. Skutečná rychlost je nejvýš poloviční proti nominální.</p>
-<p><b>MESH</b>: víc prvků se tváří jako jeden router s jedním názvem a heslem. Klient se připojí k nejlepšímu signálu.</p>
-<p class="hl">Základní zásada bezpečné Wi-Fi: změnit výchozí nastavení zařízení.</p>
+<tr><td>Ochrana</td><td>WPA2</td><td>WPA3</td><td>WPA4</td></tr>
+<tr><td>Rok</td><td>2014</td><td>2019, 2020</td><td>2024</td></tr></table>
+<p><b>Wi-Fi 6E</b> je Wi-Fi 6 s pásmem 6 GHz navíc. Wi-Fi 6 přinesla TWT, BSS coloring a beamforming. Wi-Fi 7 má MLO, Multi-RU a puncturing. Skutečná rychlost bývá nejvýš poloviční proti té na krabici.</p>
+<div data-w="wifi"></div>
+<h3>Mesh a bezpečnost</h3>
+<p><b>Mesh</b> je víc propojených prvků, které se tváří jako jeden router s jedním názvem a heslem. Telefon se sám připojí k tomu s nejlepším signálem.</p>
+<p>Základní pravidlo bezpečné Wi-Fi: <b>změň výchozí nastavení</b> zařízení.</p>
 <h3>Světlo místo rádia</h3>
-<table class="lt"><tr><th>Technologie</th><th>Co je zvláštní</th></tr>
-<tr><td>FSO</td><td>laser nebo LED bod–bod do 5 km, až 1 250 Mb/s, bez licence; těžko se odposlouchává</td></tr>
-<tr><td>VLC</td><td>viditelné světlo LED, většinou jen jedním směrem</td></tr>
-<tr><td>LiFi</td><td>LED bliká rychleji, než oko postřehne; bez rušení, malá spotřeba</td></tr></table>
-<p>Nepřítel FSO je <b>hustá mlha</b>, déšť ani sníh nevadí. S rádiovou zálohou má dostupnost 99,999 %. Předchůdcem byl photophone (Bell, 1880), český projekt je RONJA.</p>
+<table class="lt"><tr><th>Technologie</th><th>Co je na ní zvláštní</th></tr>
+<tr><td>FSO</td><td>laser nebo LED z bodu do bodu, do 5 km, až 1 250 Mb/s, bez licence, těžko se odposlouchává</td></tr>
+<tr><td>VLC</td><td>viditelné světlo z LED, většinou jen jedním směrem</td></tr>
+<tr><td>LiFi</td><td>LED bliká rychleji, než oko postřehne, bez rušení a s malou spotřebou</td></tr></table>
+<p>Největší nepřítel FSO je <b>hustá mlha</b>. Déšť ani sníh nevadí. S rádiovou zálohou má dostupnost 99,999 %. Předchůdcem byl photophone (Bell, 1880), český projekt je RONJA.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Mikrovlny</b> potřebují přímou viditelnost.</li>
+<li><b>2,4 GHz</b> vadí stromy a voda.</li>
+<li><b>Wi-Fi 5, 6, 7:</b> 802.11ac, ax, be.</li>
+<li><b>Wi-Fi 7:</b> kanál 320 MHz, 4096 QAM, MLO.</li>
+<li><b>FSO</b> nemá rádo mlhu.</li></ul></div>
 </div>
 
 <div class="lc" id="L-blu"><h2>Bluetooth, IrDA, PowerLine</h2>
+<p class="uvod">Tři způsoby, jak se spojit bez síťového kabelu: <b>Bluetooth</b> na krátkou vzdálenost, starší <b>infračervené světlo</b> a <b>PowerLine</b>, který pošle data po elektrických rozvodech.</p>
 <h3>Bluetooth</h3>
+<p>Používá stejné pásmo jako Wi-Fi, <b>2,4 GHz</b>. Aby se nerušily, Bluetooth pořád <b>přeskakuje mezi frekvencemi</b>. Má jich 79, po 1 MHz, a skočí 1600krát za sekundu. Té metodě se říká FHSS.</p>
+<p class="uk">Sleduj, jak se vyhýbá rušení:</p>
 <div data-w="skoky"></div>
-<p class="hl">Pásmo 2,4 GHz jako Wi-Fi. Proti rušení skáče mezi 79 frekvencemi po 1 MHz, 1600krát za sekundu (FHSS).</p>
-<p>Dosah třídy 1 je až 100 m na volném prostranství, běžně 10 až 30 m. V IoT se používá úsporný Bluetooth Smart.</p>
-<div class="cmp"><div class="yes"><strong>Bluetooth</strong><p>Nízká spotřeba, levný, jednoduché párování, krátký dosah. Hodinky, sluchátka, náramky.</p></div>
+<p>Dosah třídy 1 je až 100 m na volném prostranství, běžné sluchátko zvládne 10 až 30 m. V chytrých věcech se používá úsporný Bluetooth Smart.</p>
+<div class="cmp"><div><strong>Bluetooth</strong><p>Malá spotřeba, levný, snadno se spáruje, krátký dosah. Hodinky, sluchátka, náramky.</p></div>
 <div><strong>Wi-Fi</strong><p>Vyšší rychlost a větší dosah. Připojení k Internetu a síťové aplikace.</p></div></div>
 <h3>Infračervený přenos (IrDA)</h3>
-<p>Zařízení na sebe musí vidět a být blízko, desítky centimetrů. Vlnové délky 760 nm až 1 mm.</p>
-<table class="lt"><tr><th>Standard</th><th>Rychlost</th><th>Poznámka</th></tr>
+<p>Funguje jako ovladač od televize: zařízení na sebe <b>musí vidět</b> a být blízko, nejvýš desítky centimetrů. Vlnové délky jsou 760 nm až 1 mm.</p>
+<table class="lt"><tr><th>Standard</th><th>Rychlost</th><th>K čemu</th></tr>
 <tr><td>IrDA 1.0</td><td>do 15 kb/s</td><td>původní verze</td></tr>
 <tr><td>IrDA 1.1</td><td>do 4 Mb/s</td><td>mobily, notebooky, tiskárny</td></tr>
 <tr><td>VFIR</td><td>do 6 Mb/s</td><td>Very Fast Infrared</td></tr>
-<tr><td>IrDA Control</td><td>75 kb/s</td><td>asi 5 m: myši, klávesnice, ovladače TV</td></tr></table>
-<p>Nahradil ho Bluetooth: je rychlejší, nemusí se mířit a dosáhne dál. Musí se ale párovat a je méně bezpečný.</p>
+<tr><td>IrDA Control</td><td>75 kb/s</td><td>myši, klávesnice a ovladače, asi 5 m</td></tr></table>
+<p>V mobilech a noteboocích ho nahradil Bluetooth. Je rychlejší, nemusí se mířit a dosáhne dál. Musí se ale párovat a je méně bezpečný.</p>
 <h3>PowerLine</h3>
-<p class="hl">Data jdou po rozvodech 230 V. Zásuvky musí být propojené, tedy na stejné fázi, a v jedné budově.</p>
-<p>Hodí se tam, kde je slabá Wi-Fi a nechceš tahat kabel. Adaptéry kupuj ze stejné rodiny, AV2 a G.hn se kombinovat nemají.</p>
+<p>Adaptér zapojíš do zásuvky a data běží po <b>rozvodech 230 V</b>. Hodí se tam, kde je slabá Wi-Fi a nechceš tahat nový kabel.</p>
+<p class="poz">Zásuvky musí být na <b>stejné fázi</b> a v jedné budově. Adaptéry kupuj ze stejné rodiny, AV2 a G.hn se kombinovat nemají.</p>
 <table class="lt"><tr><th>Specifikace</th><th>Rychlost</th></tr>
 <tr><td>HomePlug 1.0 (2001)</td><td>až 14 Mb/s</td></tr>
 <tr><td>HomePlug AV (2005)</td><td>až 200 Mb/s</td></tr>
-<tr class="g"><td>HomePlug AV2 (2012)</td><td>v řádu Gb/s</td></tr>
-<tr class="g"><td>G.hn</td><td>až 2000 Mb/s, i po telefonních linkách a koaxu</td></tr>
-<tr><td>HomePlug Green PHY</td><td>pomalá, o 78 % nižší spotřeba: měřáky, spotřebiče, nabíjení aut</td></tr></table>
+<tr><td>HomePlug AV2 (2012)</td><td>v řádu Gb/s</td></tr>
+<tr><td>G.hn</td><td>až 2000 Mb/s, i po telefonní lince a koaxu</td></tr>
+<tr><td>HomePlug Green PHY</td><td>pomalá, o 78 % nižší spotřeba</td></tr></table>
+<p>Do bytu dnes dávají smysl <b>AV2 a G.hn</b>. Green PHY je pro měřáky, spotřebiče a nabíjení aut. V energetice se používají IEEE 1901.2, G3-PLC a PRIME.</p>
 <div class="cmp"><div class="yes"><strong>Výhody</strong><p>Rychle hotovo bez nových kabelů, adaptér přeneseš jinam.</p></div>
-<div class="no"><strong>Nevýhody</strong><p>Nižší rychlost a vyšší latence než metalická síť, jen uvnitř budovy.</p></div></div>
-<p>V energetice (smart metering) se používají IEEE 1901.2, G3-PLC a PRIME.</p>
+<div class="no"><strong>Nevýhody</strong><p>Nižší rychlost a vyšší latence než síťový kabel, jen uvnitř budovy.</p></div></div>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Bluetooth:</b> 2,4 GHz, 1600 skoků za sekundu mezi 79 frekvencemi.</li>
+<li><b>IrDA:</b> musí na sebe vidět, 1.1 má 4 Mb/s.</li>
+<li><b>PowerLine:</b> po 230 V, stejná fáze.</li>
+<li><b>Doma</b> HomePlug AV2, nebo G.hn.</li></ul></div>
 </div>
 
 <div class="lc" id="L-stk"><h2>Strukturovaná kabeláž</h2>
-<p>Univerzální a standardizovaný rozvod LAN: kabely se čtyřmi páry a optika, pro digitální i analogové signály.</p>
+<p class="uvod">Když se staví nebo přestavuje budova, natáhne se síť <b>jednou a pořádně</b>, podle norem a i tam, kde ji zatím nikdo nepotřebuje. Má vydržet aspoň 8 let.</p>
+<h3>Kudy kabely vedou</h3>
+<p>Z rozvodny areálu do budovy, odtud do patra a z patra k zásuvce. Používají se kroucené dvoulinky se čtyřmi páry a optika, pro digitální i analogové signály.</p>
 <div data-w="rozvod"></div>
-<p class="hl">Přípojky se dávají i tam, kde zatím nejsou potřeba. Rozvod má vydržet aspoň 8 let.</p>
-<table class="lt"><tr><th>Délka</th><th>Nejvýš</th></tr>
+<p>K rozvodu patří vodorovné a podle potřeby svislé kabely, zásuvky, patch panely a patch kabely, rozvaděče a chráničky. K tomu <b>dokumentace a certifikované měření</b>.</p>
+<h3>Jak dlouhé smí být</h3>
+<table class="lt"><tr><th>Co</th><th>Nejvýš</th></tr>
 <tr><td>Celý kanál</td><td>100 m</td></tr>
-<tr><td>Pevný horizontální kabel</td><td>90 m</td></tr>
+<tr><td>Pevný vodorovný kabel</td><td>90 m</td></tr>
 <tr><td>Propojovací (patch) kabel</td><td>5 m</td></tr>
-<tr><td>Kabely u zásuvky pro víc uživatelů</td><td>20 m</td></tr></table>
-<h3>Z čeho se skládá</h3>
-<p>Horizontální a podle potřeby vertikální rozvody, telekomunikační zásuvky, patch panely a patch kabely, rozvaděče a chráničky. K tomu vždy dokumentace a certifikované měření.</p>
+<tr><td>Kabely u zásuvky pro víc lidí</td><td>20 m</td></tr></table>
+<h3>Daleko od rušení</h3>
+<p>Datové kabely nepatří k silovým vodičům, motorům ani zářivkám. Od zářivek a stabilizátorů musí být v otevřeném žlabu aspoň <b>130 mm</b>. Se silovým kabelem se kříží v pravém úhlu, <b>90°</b>.</p>
+<table class="lt" data-hra="0"><tr><th>Napájecí a datový kabel</th><th>Bez děliče</th><th>Hliník</th><th>Ocel</th></tr>
+<tr class="r"><td>oba nestíněné</td><td>200 mm</td><td>100 mm</td><td>50 mm</td></tr>
+<tr><td>stíněný jen datový</td><td>50 mm</td><td>20 mm</td><td>5 mm</td></tr>
+<tr><td>stíněný jen napájecí</td><td>30 mm</td><td>10 mm</td><td>2 mm</td></tr>
+<tr class="g"><td>oba stíněné</td><td>0</td><td>0</td><td>0</td></tr></table>
+<p>Čím víc stínění, tím menší odstup. Stíněný datový kabel kratší než 35 m se oddělovat nemusí. U delšího se odděluje celý kromě posledních 15 m u zásuvky.</p>
 <h3>Normy</h3>
 <table class="lt"><tr><th>Norma</th><th>Co řeší</th></tr>
-<tr><td>ISO/IEC 11801:2017</td><td>mezinárodní požadavky na strukturovanou kabeláž</td></tr>
-<tr><td>ČSN EN 50173</td><td>funkční prvky CD, BD, FD, CP, TO</td></tr>
-<tr><td>ČSN EN 50174</td><td>instalaci, hlavně odstupy od rušení</td></tr></table>
-<h3>Odstupy od rušení</h3>
-<p>Datové kabely patří dál od silových vodičů, motorů a zářivek. V otevřeném žlabu aspoň <b>130 mm</b> od zářivek a stabilizátorů. Se silovým kabelem se kříží pod úhlem <b>90°</b>.</p>
-<table class="lt"><tr><th>Napájecí + datový kabel</th><th>Bez děliče</th><th>Hliník</th><th>Ocel</th></tr>
-<tr class="r"><td>nestíněný + nestíněný</td><td>200 mm</td><td>100 mm</td><td>50 mm</td></tr>
-<tr><td>nestíněný + stíněný</td><td>50 mm</td><td>20 mm</td><td>5 mm</td></tr>
-<tr><td>stíněný + nestíněný</td><td>30 mm</td><td>10 mm</td><td>2 mm</td></tr>
-<tr class="g"><td>stíněný + stíněný</td><td>0</td><td>0</td><td>0</td></tr></table>
-<p>Stíněný datový kabel kratší než 35 m se oddělovat nemusí. U delšího se odděluje celá délka kromě posledních 15 m u zásuvky.</p>
-<div class="cmp"><div class="yes"><strong>Strukturovaná</strong><p>Řádově dražší, zato řádově nižší poruchovost a snadná modernizace.</p></div>
+<tr><td>ISO/IEC 11801:2017</td><td>mezinárodní požadavky na kabeláž</td></tr>
+<tr><td>ČSN EN 50173</td><td>z čeho se skládá: CD, BD, FD, CP, TO</td></tr>
+<tr><td>ČSN EN 50174</td><td>jak ji instalovat, hlavně odstupy od rušení</td></tr></table>
+<h3>Vyplatí se?</h3>
+<div class="cmp"><div class="yes"><strong>Strukturovaná</strong><p>Řádově dražší, zato řádově méně poruch a snadná modernizace.</p></div>
 <div class="no"><strong>Klasická</strong><p>Levnější, víc poruch, horší modernizace. Někdy ale stačí.</p></div></div>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Kanál</b> 100 m, z toho pevně 90 m, patch kabel 5 m.</li>
+<li><b>Pořadí:</b> areál, budova, patro, konsolidační bod, zásuvka.</li>
+<li><b>Křížení</b> se silovým kabelem v 90°.</li>
+<li><b>50173</b> prvky, <b>50174</b> instalace.</li>
+<li><b>Životnost</b> aspoň 8 let.</li></ul></div>
 </div>
 
 <div class="lc" id="L-iot"><h2>Internet věcí (IoT)</h2>
-<p>Fyzické nebo virtuální objekty se senzory a softwarem, které si vyměňují data. Jednotná definice není, nemusí jít ani o Internet.</p>
-<p class="hl">Cílem je řízení bez zásahu člověka: méně chyb, rychlejší reakce, lepší řízení. Spojuje se s Industry 4.0.</p>
-<h3>Cesta dat</h3>
+<p class="uvod">Žárovka, teploměr nebo auto mají čidlo a umí si vyměňovat data. Cílem je, aby se věci <b>řídily bez zásahu člověka</b>: méně chyb, rychlejší reakce, lepší řízení.</p>
+<p>Jednotná definice není a nemusí jít ani o Internet. Pojem se spojuje s Industry 4.0.</p>
+<h3>Cesta dat od čidla do cloudu</h3>
+<p>Věci posílají data bráně, ta je posbírá a pošle do cloudu. Tam se teprve spojí s daty z jiných míst.</p>
 <div data-w="iot"></div>
 <table class="lt"><tr><th>Část</th><th>Co dělá</th></tr>
-<tr><td>Věci</td><td>jednoduchá zařízení, vyrábějí „malá data“: teplotu, vlhkost, polohu</td></tr>
-<tr><td>Lokální brána</td><td>základní logika, data shromáždí a pošle dál</td></tr>
+<tr><td>Věci</td><td>vyrábějí „malá data“: teplotu, vlhkost, polohu</td></tr>
+<tr><td>Lokální brána</td><td>má základní logiku, data shromáždí a pošle dál</td></tr>
 <tr><td>Cloud</td><td>spojí data z mnoha sítí, vznikají „velká data“</td></tr></table>
-<h3>Technologie</h3>
-<table class="lt"><tr><th>Název</th><th>Čím se liší</th></tr>
-<tr><td>LPWAN</td><td>málo energie, velký dosah: LoRaWAN, Sigfox</td></tr>
-<tr><td>Sigfox</td><td>zařízení s málem dat: elektroměry, čidla</td></tr>
-<tr><td>NarrowBand IoT</td><td>úzkopásmová, v sítích GSM a LTE</td></tr>
-<tr><td>MQTT</td><td>jednoduchý protokol nad TCP/IP</td></tr>
-<tr><td>ZigBee</td><td>IEEE 802.15.4, PAN do 75 m, průmysl a senzory</td></tr>
+<h3>Daleko a s malou baterií</h3>
+<p>Čidlo na poli pošle pár bajtů denně a má vydržet roky. Na to jsou sítě <b>LPWAN</b>: málo energie, velký dosah, málo dat.</p>
+<table class="lt"><tr><th>Technologie</th><th>Čím je zvláštní</th></tr>
+<tr><td>LoRaWAN</td><td>patří mezi LPWAN</td></tr>
+<tr><td>Sigfox</td><td>LPWAN pro zařízení s málem dat: elektroměry, čidla</td></tr>
+<tr><td>NarrowBand IoT</td><td>úzkopásmová, v sítích GSM a LTE</td></tr></table>
+<h3>Blízko a doma</h3>
+<table class="lt"><tr><th>Technologie</th><th>Čím je zvláštní</th></tr>
+<tr><td>ZigBee</td><td>IEEE 802.15.4, do 75 m, průmysl a senzory</td></tr>
 <tr><td>Z-Wave</td><td>domácí automatizace</td></tr>
-<tr><td>MiWi</td><td>protokol firmy Microchip, 20–50 m</td></tr>
-<tr><td>Bluetooth Smart</td><td>nízká spotřeba: zdraví, fitness, zábava</td></tr></table>
-<p>Použití: chytrá domácnost, zdravotnictví, průmysl (prediktivní údržba), doprava, chytré město, energetika, logistika.</p>
-<p class="hl">Hlavní výzva je bezpečnost a ochrana soukromí.</p>
+<tr><td>MiWi</td><td>firma Microchip, 20 až 50 m</td></tr>
+<tr><td>Bluetooth Smart</td><td>malá spotřeba: zdraví, fitness, zábava</td></tr></table>
+<p><b>MQTT</b> není rádio, ale jednoduchý protokol nad TCP/IP, kterým si věci data předávají.</p>
+<h3>Kde se používá a co hrozí</h3>
+<p>Chytrá domácnost, zdravotnictví, průmysl (údržba dřív, než se stroj rozbije), doprava, město, energetika a logistika. Největší výzva je <b>bezpečnost a soukromí</b>.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Struktura:</b> věci, lokální brána, cloud.</li>
+<li><b>Malá data</b> vznikají ve věcech, <b>velká</b> v cloudu.</li>
+<li><b>LPWAN:</b> LoRaWAN a Sigfox, málo energie a velký dosah.</li>
+<li><b>ZigBee</b> je IEEE 802.15.4, <b>Z-Wave</b> domácnost.</li>
+<li><b>MQTT</b> je protokol nad TCP/IP.</li></ul></div>
 </div>
 
 <div class="lc" id="L-top"><h2>Typy sítí, topologie, architektura</h2>
-<h3>Topologie</h3>
+<p class="uvod">Sítě se dělí třemi způsoby: podle toho, <b>jak jsou zapojené</b>, <b>jak jsou velké</b> a <b>kdo je řídí</b>.</p>
+<h3>Jak jsou zapojené</h3>
+<p>Nejdůležitější otázka je, co se stane, když se něco přeruší. Klepni na spoj a uvidíš:</p>
 <div data-w="topologie"></div>
-<table class="lt"><tr><th>Topologie</th><th>Výhoda</th><th>Nevýhoda</th></tr>
-<tr><td>Sběrnice<small>koax, T-konektory, terminátory</small></td><td>málo kabelu, snadná realizace</td><td>přerušení vyřadí celou větev</td></tr>
-<tr class="g"><td>Hvězda<small>dvoulinka, hub nebo switch</small></td><td>porucha odpojí jen jednu stanici, snadno se hledá</td><td>víc kabelů, nutné aktivní prvky</td></tr>
+<table class="lt" data-hra="0"><tr><th>Topologie</th><th>Výhoda</th><th>Nevýhoda</th></tr>
+<tr><td>Sběrnice<small>koax, T-konektory, terminátory</small></td><td>málo kabelu, snadná</td><td>přerušení vyřadí celou větev</td></tr>
+<tr><td>Hvězda<small>dvoulinka, hub nebo switch</small></td><td>porucha odpojí jednu stanici a snadno se najde</td><td>víc kabelů, nutné aktivní prvky</td></tr>
 <tr><td>Strom<small>propojené hvězdy</small></td><td>jako hvězda, dobře se rozšiřuje</td><td>výpadek rozbočovače odpojí větev</td></tr>
-<tr><td>Kruh<small>Token Ring</small></td><td>jednoduché předávání, kontrola po oběhu</td><td>porucha vyřadí celou síť, stanice přemosťuje MAU</td></tr></table>
-<p>U sběrnice a hvězdy s hubem se zpráva šíří celou sítí. Vzniká <b>kolizní síť</b> a klesá propustnost. Pomáhá switch nebo router.</p>
-<p><b>FDDI</b>: 100 Mb/s, dvojitý protisměrný kruh po optice, nejvýš 100 km a 500 počítačů, opakovač asi každé 2 km. Když vypadne primární kruh, data jdou sekundárním opačným směrem.</p>
-<div class="cmp"><div><strong>Fyzická topologie</strong><p>Jak jsou zařízení skutečně propojená, kudy vedou kabely.</p></div>
-<div><strong>Logická topologie</strong><p>Jak tečou rámce a pakety. Vytváří ji VLAN, STP, routing nebo VPN.</p></div></div>
-<h3>Podle velikosti</h3>
+<tr><td>Kruh<small>Token Ring</small></td><td>zpráva oběhne kruh a dá se zkontrolovat</td><td>porucha vyřadí celou síť, pomáhá jednotka MAU</td></tr></table>
+<p>U sběrnice a u hvězdy s hubem se zpráva šíří celou sítí. Zprávy se srážejí, vzniká <b>kolizní síť</b> a klesá propustnost. Pomůže switch nebo router.</p>
+<h3>Fyzická a logická topologie</h3>
+<p><b>Fyzická</b> je, kudy opravdu vedou kabely. <b>Logická</b> je, kudy tečou data. Vytváří ji VLAN, STP, routing nebo VPN a nad jedněmi kabely jich může být víc.</p>
+<h3>FDDI</h3>
+<p>100 Mb/s po optice ve <b>dvojitém kruhu</b>. Když vypadne hlavní, data jdou druhým kruhem opačným směrem. Nejvýš 100 km a 500 počítačů, opakovač asi každé 2 km.</p>
+<h3>Jak jsou velké</h3>
 <table class="lt"><tr><th>Síť</th><th>Dosah</th><th>Technologie</th></tr>
-<tr><td>PAN</td><td>cm až několik metrů</td><td>USB, Bluetooth, IrDA, FireWire</td></tr>
+<tr><td>PAN</td><td>centimetry až metry</td><td>USB, Bluetooth, IrDA, FireWire</td></tr>
 <tr><td>LAN</td><td>stovky metrů</td><td>Ethernet, Wi-Fi</td></tr>
 <tr><td>MAN</td><td>město, asi do 75 km</td><td>ATM, FDDI, SMDS, WiMAX</td></tr>
 <tr><td>WAN</td><td>bez omezení</td><td>ATM, X.25, MobileFi</td></tr></table>
-<p>Novější dělení přidává GAN (globální) a CAN (kampus). VLAN a VPN s velikostí sítě nesouvisí.</p>
-<p>LAN je lokální, homogenní a bezpečná. Přináší sdílení dat a prostředků, spolehlivost a ochranu dat.</p>
-<h3>Architektura</h3>
-<div class="cmp"><div><strong>Peer-to-peer</strong><p>Bez serveru, každá stanice je „tak trochu“ server. Odolnější, ale hůř se spravuje a zabezpečuje.</p></div>
-<div><strong>Klient-server</strong><p>Centrální správa a bezpečnost až na úroveň uživatele. Snese víc, ale server je jediný bod selhání.</p></div></div>
-<p class="hl">Zhruba od 15 stanic už má smysl jen serverová síť.</p>
+<p>Novější dělení přidává GAN (celý svět) a CAN (kampus). LAN je místní, stejnorodá a bezpečná, sdílí se v ní data a prostředky.</p>
+<p class="poz">VLAN a VPN mají v názvu „síť“, ale s její velikostí nesouvisí.</p>
+<h3>Kdo je řídí</h3>
+<div class="cmp"><div><strong>Peer-to-peer</strong><p>Bez serveru, každý počítač je „tak trochu“ server. Nemá jediné slabé místo, ale hůř se spravuje a zabezpečuje.</p></div>
+<div><strong>Klient-server</strong><p>Všechno spravuje server, i práva každého uživatele. Snese víc, ale když spadne server, stojí všechno.</p></div></div>
+<p>Zhruba od 15 stanic už má smysl jen síť se serverem.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Sběrnice:</b> přerušení vyřadí větev. <b>Hvězda:</b> jen jednu stanici.</li>
+<li><b>Fyzická</b> jsou kabely, <b>logická</b> tok dat.</li>
+<li><b>PAN, LAN, MAN, WAN</b> od nejmenší.</li>
+<li><b>FDDI:</b> dvojitý kruh, 100 Mb/s, 100 km.</li>
+<li><b>Od 15 stanic</b> server.</li></ul></div>
 </div>
 
 <div class="lc" id="L-wan"><h2>Připojení k Internetu (WAN)</h2>
+<p class="uvod">Jak dostat Internet do domu nebo firmy? Záleží na tom, <b>co je v místě k dispozici</b>, jak je to rychlé, spolehlivé a kolik to stojí.</p>
+<h3>Po telefonní lince</h3>
+<table class="lt" data-hra="0"><tr><th>Připojení</th><th>Rychlost</th><th>Co si pamatovat</th></tr>
+<tr><td>Vytáčené</td><td>do 56 kb/s</td><td>není trvalé, jen nouzově</td></tr>
+<tr><td>ISDN</td><td>64 (128) kb/s</td><td>digitální, až 8 zařízení, současně 2</td></tr>
+<tr><td>ADSL</td><td>desítky Mb/s</td><td>asymetrické, k uživateli rychleji</td></tr>
+<tr><td>VDSL2</td><td>100 Mb/s oběma směry</td><td>jen do 300 m, pásmo až 30 MHz</td></tr></table>
+<p>ADSL i VDSL běží po <b>stávajících</b> telefonních kabelech, nic nového se nekope.</p>
+<p class="poz">U DSL rozhoduje vzdálenost od ústředny. „Až 20 Mb/s“ dá v 500 m asi 18 Mb/s, ale přes 3 km už jen kolem 5 Mb/s.</p>
+<p><b>DSL bonding</b> spojí víc linek do jedné. Přesný dvojnásobek to nedá, režie je až 5 %.</p>
+<h3>Ostatní cesty</h3>
+<table class="lt" data-hra="0"><tr><th>Připojení</th><th>Rychlost</th><th>Co si pamatovat</th></tr>
+<tr><td>Kabelová televize</td><td>až 2 Gb/s</td><td>kabelový modem, levné, není všude</td></tr>
+<tr><td>Optické vlákno</td><td>stovky Mb/s a víc</td><td>firmy s velkými nároky</td></tr>
+<tr><td>Satelit</td><td>stovky Mb/s</td><td>KA-SAT, Starlink, pokryje kontinent, vyšší odezva a cena</td></tr>
+<tr><td>Pevný okruh</td><td>podle smlouvy</td><td>jedno z nejspolehlivějších, 10 až 50 tisíc Kč měsíčně</td></tr></table>
+<p>Jde to i vzduchem od poskytovatele nebo přes PowerLine, kvalita ale bývá problém.</p>
+<h3>Mobilní sítě</h3>
+<table class="lt"><tr><th>Síť</th><th>Rychlost</th></tr>
+<tr><td>2G</td><td>236 kb/s</td></tr>
+<tr><td>3G</td><td>42 Mb/s, v Česku vypnutá</td></tr>
+<tr><td>LTE</td><td>až 225 Mb/s</td></tr>
+<tr><td>5G</td><td>prakticky 600 Mb/s</td></tr>
+<tr><td>6G</td><td>zatím se testuje</td></tr></table>
+<p class="uk">Porovnej rychlosti:</p>
 <div data-w="rychlosti"></div>
-<table class="lt pdf"><tr><th>Připojení</th><th>Rychlost</th><th>Co si pamatovat</th></tr>
-<tr class="r"><td>Telefonní linka (vytáčené)</td><td>max. 56 kb/s</td><td>není trvalé, jen nouzově pro jeden PC</td></tr>
-<tr><td>ISDN</td><td>64 (128) kb/s</td><td>digitální linka, až 8 zařízení, současně 2</td></tr>
-<tr><td>ADSL</td><td>jednotky až desítky Mb/s</td><td>asymetrické: k uživateli rychleji; s dálkou od ústředny rychlost klesá</td></tr>
-<tr><td>VDSL2</td><td>až 100 Mb/s oběma směry</td><td>jen do 300 m vedení, pásmo až 30 MHz, stávající telefonní kabely</td></tr>
-<tr><td>Kabelová televize</td><td>až 2 Gb/s</td><td>kabelový modem; rychlé a levné, ale ne všude dostupné</td></tr>
-<tr><td>Mobilní síť</td><td>LTE až 225 Mb/s, 5G prakticky 600 Mb/s</td><td>2G 236 kb/s, 3G v ČR vypnuto, 6G se testuje</td></tr>
-<tr><td>Optické vlákno</td><td>stovky Mb/s a víc</td><td>firmy s velmi vysokými nároky</td></tr>
-<tr><td>Satelit (KA-SAT, Starlink)</td><td>stovky Mb/s</td><td>jeden vysílač pokryje celý kontinent; vyšší odezva a cena</td></tr></table>
-<p class="hl">Firma závislá na připojení má mít vždy aspoň dva různé způsoby připojení.</p>
-<p>Vybírá se podle kvality (rychlost, spolehlivost, bezpečnost), objemu dat, ceny a toho, co je v místě k dispozici. A mělo by jít rozšířit.</p>
-<h3>DSL a vzdálenost</h3>
-<p>Rozhoduje délka vedení od ústředny. „Až 20 Mb/s“ dá v 500 m asi 18 Mb/s, přes 3 km už jen kolem 5 Mb/s.</p>
-<p>VDSL2 jede po stávajících telefonních kabelech v pásmu až 30 MHz. <b>DSL bonding</b> sloučí víc linek, dvojnásobek to ale nedá, režie je až 5 %.</p>
-<h3>Ostatní</h3>
-<table class="lt"><tr><td>Pevný datový okruh</td><td>podle smlouvy, jedno z nejspolehlivějších, 10 až 50 tisíc Kč měsíčně</td></tr>
-<tr><td>Mobilní sítě</td><td>2G 236 kb/s, 3G v Česku vypnuté, 6G se testuje</td></tr>
-<tr><td>Satelit</td><td>KA-SAT, Starlink</td></tr>
-<tr><td>Místní smyčka vzduchem, PowerLine</td><td>jde to, kvalita ale bývá problém</td></tr></table>
+<h3>Jak vybrat</h3>
+<p>Podle kvality, objemu dat, ceny a toho, co je v místě. Řešení by mělo jít později rozšířit.</p>
+<p>Firma, která bez Internetu nemůže fungovat, má mít vždycky <b>aspoň dva různé způsoby připojení</b>.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Vytáčené</b> 56 kb/s, <b>ISDN</b> 64 nebo 128 kb/s.</li>
+<li><b>ADSL:</b> k tobě rychleji, s dálkou zpomaluje.</li>
+<li><b>VDSL2:</b> 100 Mb/s, ale jen do 300 m.</li>
+<li><b>LTE</b> 225 Mb/s, <b>5G</b> prakticky 600 Mb/s.</li>
+<li><b>Firma</b> má mít dvě různá připojení.</li></ul></div>
 </div>
 
 <div class="lc" id="L-int"><h2>Internet, ping, traceroute</h2>
-<h3>Kde je porucha?</h3>
+<p class="uvod">Internet není jedna síť. Je to <b>síť sítí</b>: spousta různých sítí po celém světě, které spojuje protokol TCP/IP.</p>
+<h3>Proč to funguje dohromady</h3>
+<p>Díky TCP/IP nezáleží na hardwaru, programech ani na tom, jestli je to kabel, nebo vzduch. Jediná podmínka je <b>jedinečná IP adresa</b> každého počítače. Domácí nebo městská síť se připojí přes bránu (gateway).</p>
+<p>Web, e-mail a další služby jsou aplikační protokoly nad TCP/IP. To není jeden protokol, ale <b>celá rodina</b>.</p>
+<p>Uživatelů přibývalo tak rychle, že začaly docházet IP adresy. Říkalo se tomu krize Internetu.</p>
+<h3>Ping: odpovídá?</h3>
+<p>Pošle krátkou zprávu <b>na jeden uzel</b> a změří, jestli a za jak dlouho odpoví.</p>
+<h3>Traceroute: kde to vázne?</h3>
+<p>Otestuje postupně <b>všechny uzly na trase</b> až k cíli. Poznáš z něj, jestli je chyba u tebe, v místní síti, u poskytovatele, nebo až dál.</p>
+<div class="pr"><strong>Server neodpovídá. Jak najdeš poruchu?</strong>
+<ol><li><span>Ping na server</span><code>neodpovídá</code></li>
+<li><span>Traceroute ukáže uzly po cestě</span><code>brána ok, poskytovatel ok, dál nic</code></li>
+<li class="v"><span>Porucha je za posledním, který odpověděl</span><code>za poskytovatelem</code></li></ol></div>
+<p class="uk">Najdi poruchu na trase:</p>
 <div data-w="trasa"></div>
-<div class="cmp"><div><strong>Ping</strong><p>Pošle krátký rámec na jeden uzel a zjistí, jestli a za jak dlouho odpoví.</p></div>
-<div><strong>Traceroute</strong><p>Otestuje všechny uzly na trase až k cíli.</p></div></div>
-<p>Traceroute prozrazuje strukturu sítě a útočníci s ním hledali slabá místa. Správci ho proto blokují a trasování často skončí na hranici lokální sítě.</p>
-<h3>Internet není síť</h3>
-<p class="hl">Internet je „síť sítí“: různé sítě světa propojené protokolem TCP/IP.</p>
-<p>Díky TCP/IP nezáleží na hardwaru, softwaru ani médiu. Jediná podmínka je <b>jedinečná IP adresa</b> každého počítače. Sítě LAN a MAN se připojují přes bránu (gateway).</p>
-<p>Služby Internetu jsou aplikační protokoly nad TCP/IP, což je celá rodina protokolů (protocol suite). Růst počtu uživatelů vedl ke „krizi Internetu“: docházejí IP adresy.</p>
+<p class="poz">Traceroute prozradí, jak je síť postavená, a útočníci v ní hledají slabá místa. Správci ho proto blokují a trasování často skončí na hranici místní sítě.</p>
+<h3>Čím se adresuje na které vrstvě</h3>
 <table class="lt"><tr><th>Vrstva</th><th>Čím adresuje</th></tr>
 <tr><td>Aplikační</td><td>aplikace a její protokol</td></tr>
 <tr><td>Transportní (TCP/UDP)</td><td>port</td></tr>
 <tr><td>Síťová (IP)</td><td>IP adresa, cesta</td></tr>
 <tr><td>Fyzická (síťová karta)</td><td>MAC adresa</td></tr></table>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Internet</b> je síť sítí na TCP/IP.</li>
+<li><b>Jediná podmínka:</b> jedinečná IP adresa.</li>
+<li><b>Ping</b> zkouší jeden uzel, <b>traceroute</b> celou trasu.</li>
+<li><b>Traceroute</b> správci často blokují.</li></ul></div>
 </div>
 
 <div class="lc" id="L-rem"><h2>Telnet, SSH, FTP</h2>
+<p class="uvod">Jak ovládat počítač, u kterého nesedíš, a jak na něj dostat soubory. Hlavní rozdíl je, jestli po cestě <b>někdo uvidí tvoje heslo</b>.</p>
+<h3>Telnet a SSH</h3>
+<p>Obojí je <b>textový terminál</b>. Píšeš příkazy a server je dělá, jako bys seděl u jeho klávesnice. Vzdálená plocha s myší to není.</p>
+<table class="lt" data-hra="0"><tr><th></th><th>Telnet</th><th>SSH</th></tr>
+<tr><td>Port</td><td>TCP 23</td><td>TCP 22</td></tr>
+<tr><td>Heslo po síti</td><td>čitelně</td><td>šifrovaně</td></tr>
+<tr><td>Ověření</td><td>jen uživatel</td><td>obě strany</td></tr></table>
+<p class="uk">Přepni a podívej se, co uvidí někdo, kdo síť odposlouchává:</p>
 <div data-w="odposlech"></div>
-<div class="cmp"><div class="no"><strong>Telnet, TCP 23</strong><p>Textový vzdálený terminál, server ovládáš jako z jeho konzole. Vzdálená plocha to není.</p></div>
-<div class="yes"><strong>SSH, TCP 22</strong><p>Autentizace obou stran, šifrování a integrita dat. Server je sshd, klient třeba PuTTY.</p></div></div>
-<p>SSH nahradil Telnet, RLogin a RSH. Navíc umí tunelování, přesměrování portů a X11 a přenos souborů <b>SFTP</b> a <b>SCP</b>.</p>
-<h3>FTP</h3>
-<p class="hl">Port 21 řídí a posílá příkazy, port 20 přenáší data.</p>
-<p>Umí jen přenos souborů, programy na serveru nespustí. Hesla i soubory jdou jako běžný text a na mnoho malých souborů se nehodí.</p>
-<div class="cmp"><div class="no"><strong>Aktivní režim</strong><p>Datové spojení navazuje server. Problém, když je klient za NAT.</p></div>
-<div class="yes"><strong>Pasivní režim</strong><p>Navazuje ho klient na adresu a port od serveru. Bezpečnější a za NAT funguje.</p></div></div>
-<p>Při dlouhém přenosu je řídicí port nečinný a firewall může spojení přerušit. Hlásí se chyba, i když data dorazila.</p>
-<p class="hl">SFTP jde přes SSH. Neplést s FTP přes TLS (FTPS, AUTH SSL), to je šifrované klasické FTP.</p>
+<p>SSH zajistí tři věci: <b>ověří obě strany, šifruje a hlídá, že data nikdo nezměnil</b>. Server se jmenuje sshd, klient pro Windows je třeba PuTTY.</p>
+<p>SSH nahradil Telnet, RLogin a RSH. Navíc umí tunelování, přesměrování portů a X11 a přenos souborů přes <b>SFTP</b> a <b>SCP</b>.</p>
+<h3>FTP: přenos souborů</h3>
+<p>Používá dva porty. <b>21 řídí</b> a posílá příkazy, <b>20 přenáší data</b>. Umí jen soubory, programy na serveru nespustí.</p>
+<p>Hesla i soubory jdou jako běžný text. Na spoustu malých souborů se nehodí, má dlouhou odezvu.</p>
+<h3>Aktivní a pasivní režim</h3>
+<div class="cmp"><div class="no"><strong>Aktivní</strong><p>Datové spojení navazuje <b>server</b>. Když je klient za NAT, nedovolá se k němu.</p></div>
+<div class="yes"><strong>Pasivní</strong><p>Navazuje ho <b>klient</b> na adresu a port od serveru. Za NAT funguje a je bezpečnější.</p></div></div>
+<p>Při dlouhém přenosu je řídicí port nečinný a firewall může spojení přerušit. Ohlásí se chyba, i když data v pořádku dorazila.</p>
+<p class="poz">SFTP jde přes SSH. Neplést s FTPS, to je obyčejné FTP zašifrované přes TLS.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Telnet</b> 23, nešifruje. <b>SSH</b> 22, šifruje.</li>
+<li><b>FTP:</b> 21 příkazy, 20 data, všechno čitelně.</li>
+<li><b>Za NAT</b> pasivní režim.</li>
+<li><b>Bezpečné soubory:</b> SFTP nebo SCP.</li></ul></div>
 </div>
 
 <div class="lc" id="L-mai"><h2>E-mail: SMTP, POP3, IMAP</h2>
+<p class="uvod">E-mail má dvě poloviny. Jeden protokol zprávu <b>odešle</b>, jiný ji <b>přečte</b>. Proto se v poštovním programu nastavují dva servery.</p>
+<h3>Cesta zprávy</h3>
+<p><b>SMTP</b> odesílá, z tvého programu na server i mezi servery. <b>POP3</b> a <b>IMAP</b> čtou ze serveru příjemce.</p>
 <div data-w="posta"></div>
-<p class="hl">SMTP odesílá, z klienta i mezi servery. POP3 a IMAP čtou ze serveru.</p>
-<table class="lt"><tr><th></th><th>POP3</th><th>IMAP</th></tr>
-<tr><td>Zprávy</td><td>stáhnou se, i spam, a ze serveru se obvykle smažou</td><td>zůstávají na serveru, stahuje se jen potřebné</td></tr>
-<tr><td>Klienti</td><td>jen jeden</td><td>víc najednou, stav se synchronizuje</td></tr>
-<tr><td>Mínus</td><td>pošta jen v jednom počítači</td><td>složitější, zatěžuje server, chce trvalé připojení</td></tr></table>
+<p>Kam zprávu doručit, zjistí server z domény za zavináčem. V DNS si najde její <b>MX záznam</b>, ve kterém je poštovní server té domény.</p>
+<h3>POP3, nebo IMAP</h3>
+<p>POP3 poštu stáhne k tobě, jako když si vybereš schránku. IMAP ji nechá na serveru, a proto ji <b>vidíš stejně v mobilu i v počítači</b>.</p>
+<table class="lt" data-hra="0"><tr><th></th><th>POP3</th><th>IMAP</th></tr>
+<tr><td>Zprávy</td><td>stáhnou se všechny, ze serveru se obvykle smažou</td><td>zůstanou na serveru, stáhne se jen potřebné</td></tr>
+<tr><td>Zařízení</td><td>jen jedno</td><td>víc najednou, stav se synchronizuje</td></tr>
+<tr><td>Minus</td><td>pošta jen v jednom počítači</td><td>složitější, zatěžuje server, chce trvalé připojení</td></tr></table>
+<p>IMAP umí stáhnout jen záhlaví nebo jednu část zprávy (MIME), třeba text bez velké přílohy. I hledá se na serveru.</p>
 <h3>Porty</h3>
-<table class="lt"><tr><th>Protokol</th><th>Bez šifrování</th><th>Šifrovaně</th></tr>
+<table class="lt" data-hra="0"><tr><th>Protokol</th><th>Bez šifrování</th><th>Šifrovaně</th></tr>
 <tr><td>POP3</td><td>110</td><td>995</td></tr>
 <tr><td>IMAP</td><td>143</td><td>993</td></tr>
 <tr><td>SMTP</td><td>25 (587 volitelně)</td><td>465</td></tr></table>
-<h3>Klient</h3>
-<div class="cmp"><div><strong>Tlustý</strong><p>Program: Thunderbird, Outlook, eM Client, The Bat! Nastavuje se SMTP a k tomu POP3 nebo IMAP.</p></div>
-<div><strong>Tenký</strong><p>Webové rozhraní v prohlížeči. Pro citlivá a firemní data se nedoporučuje.</p></div></div>
-<h3>Podrobnosti</h3>
-<p>Server POP3 odpovídá <b>+OK</b> nebo <b>-ERR</b>, příkazy jsou USER, PASS, STAT, LIST, RETR, DELE a QUIT. Heslo u něj chrání <b>APOP</b> pomocí hashe MD5. Celou komunikaci POP3 i IMAP jde šifrovat přes SSL/TLS.</p>
-<p>IMAP stahuje i jen záhlaví nebo jednotlivé MIME části a hledá na serveru.</p>
+<h3>Tlustý a tenký klient</h3>
+<p><b>Tlustý</b> je program: Thunderbird, Outlook, eM Client, The Bat! Nastavuje se v něm SMTP a k tomu POP3 nebo IMAP. <b>Tenký</b> je web v prohlížeči, pro citlivá a firemní data se nedoporučuje.</p>
+<h3>Jak mluví POP3</h3>
+<p>Server odpovídá <code>+OK</code>, nebo <code>-ERR</code>. Příkazy jsou USER a PASS (přihlášení), STAT a LIST (výpis), RETR (stáhni), DELE (smaž) a QUIT (konec). <b>APOP</b> chrání heslo hashem MD5. Celou komunikaci jde šifrovat přes SSL/TLS.</p>
+<p class="poz">Webmail otvírej jen přes https:// a nikdy přes veřejnou Wi-Fi. Nejvíc průniků do systémů vede právě přes poštu.</p>
 <p>Rozumná velikost e-mailu jsou jednotky MB, větší soubory patří do cloudu.</p>
-<p class="hl">Webmail jen přes https:// a nikdy přes veřejnou Wi-Fi. Nejvíc průniků do systémů vede přes poštu.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>SMTP</b> odesílá, <b>POP3 a IMAP</b> čtou.</li>
+<li><b>POP3</b> 110 a 995, <b>IMAP</b> 143 a 993, <b>SMTP</b> 25, 587 a 465.</li>
+<li><b>Víc zařízení</b> znamená IMAP.</li>
+<li><b>MX záznam</b> říká, který server poštu přijímá.</li>
+<li><b>RETR</b> stáhne, <b>DELE</b> smaže.</li></ul></div>
 </div>
 
 <div class="lc" id="L-msb"><h2>E-mail: bezpečnost a etika</h2>
+<p class="uvod">Do políčka „Od“ si může kdokoli napsat cokoli. Proto existují <b>tři kontroly</b>, které ověří, jestli zpráva opravdu přišla odtud, odkud tvrdí.</p>
 <h3>Je odesílatel pravý?</h3>
+<p><b>SPF</b> je seznam hostů: které servery smí za doménu posílat. <b>DKIM</b> je pečeť: pozná, že zprávu nikdo nezměnil. <b>DMARC</b> je pokyn: co dělat, když první dvě kontroly nesedí.</p>
+<table class="lt" data-hra="0"><tr><th>Záznam</th><th>Jak funguje</th><th>Co chrání</th></tr>
+<tr><td>SPF</td><td>seznam povolených serverů</td><td>odesílatele, obsah ne</td></tr>
+<tr><td>DKIM</td><td>podepíše se privátním klíčem, ověří veřejným z DNS</td><td>obsah a původ z domény</td></tr>
+<tr><td>DMARC</td><td>politika a hlášení, kontroluje shodu domény From (alignment)</td><td>proti podvrženému odesílateli</td></tr></table>
+<p class="uk">Zfalšuj odesílatele nebo změň obsah a sleduj, která kontrola to pozná:</p>
 <div data-w="spf"></div>
-<table class="lt"><tr><th>Záznam v DNS</th><th>Co dělá</th><th>Co chrání</th></tr>
-<tr><td>SPF</td><td>seznam serverů, které smí posílat za doménu</td><td>adresu odesílatele, obsah ne</td></tr>
-<tr><td>DKIM</td><td>podpis privátním klíčem, ověří ho veřejný klíč z DNS</td><td>obsah a původ z domény</td></tr>
-<tr><td>DMARC</td><td>politika a reporty, kontroluje shodu domény From (alignment)</td><td>proti spoofingu, potřebuje SPF i DKIM</td></tr></table>
-<p>Všechno jsou TXT záznamy.</p>
-<h3>Hrozby</h3>
-<table class="lt"><tr><td>Phishing</td><td>vydává se za důvěryhodný zdroj a láká hesla nebo čísla karet</td></tr>
+<p class="poz">Všechny tři jsou <b>TXT záznamy v DNS</b>. DMARC potřebuje ke své práci SPF i DKIM.</p>
+<h3>Co ti může přijít</h3>
+<table class="lt"><tr><th>Hrozba</th><th>Co to je</th></tr>
+<tr><td>Phishing</td><td>tváří se důvěryhodně a láká hesla nebo čísla karet</td></tr>
 <tr><td>Spam</td><td>nevyžádaná hromadná zpráva</td></tr>
-<tr><td>Malware</td><td>škodlivý software, poškodí zařízení nebo krade data</td></tr>
-<tr><td>Hoax</td><td>poplašná zpráva, která chce rozeslat dál (řetězový e-mail)</td></tr></table>
-<p>Hoax obtěžuje, zatěžuje servery, bere odesílateli důvěryhodnost, šíří adresy příjemců a někdy radí nebezpečný zásah.</p>
-<h3>Etika</h3>
-<table class="lt"><tr><td>To</td><td>hlavní příjemci</td></tr><tr><td>CC</td><td>kopie pro informaci</td></tr><tr><td>BCC</td><td>skrytá kopie, u hromadných zpráv kvůli soukromí</td></tr></table>
-<p>Piš stručně a s výstižným předmětem, VELKÁ PÍSMENA působí agresivně. Odpověz do 24 až 48 hodin.</p>
-<p>Zprávy nepřeposílej bez souhlasu a citlivé údaje neposílej nešifrovaně. Velké přílohy patří do cloudu, k účtu dvoufaktorové ověření. Adresu zbytečně nezveřejňuj, spammeři je z webu sbírají.</p>
+<tr><td>Malware</td><td>škodlivý program, poškodí zařízení nebo krade data</td></tr>
+<tr><td>Hoax</td><td>poplašná zpráva, která chce rozeslat dál</td></tr></table>
+<p>Hoax vypadá neškodně, ale obtěžuje, zatěžuje servery, šíří adresy příjemců a někdy radí nebezpečnou věc, třeba smazat soubor. Odesílateli navíc bere důvěryhodnost.</p>
+<h3>Komu psát</h3>
+<table class="lt"><tr><th>Pole</th><th>Komu patří</th></tr>
+<tr><td>To</td><td>hlavní příjemci</td></tr>
+<tr><td>CC</td><td>kopie pro informaci</td></tr>
+<tr><td>BCC</td><td>skrytá kopie, příjemci se navzájem nevidí</td></tr></table>
+<h3>Slušnost a opatrnost</h3>
+<p>Piš stručně a s výstižným předmětem. VELKÁ PÍSMENA působí agresivně. Odpověz do 24 až 48 hodin a cizí zprávy nepřeposílej bez souhlasu.</p>
+<p>Citlivé údaje neposílej nešifrovaně, velké přílohy dej do cloudu a k účtu si zapni dvoufaktorové ověření. Adresu nedávej na web, spammeři je tam sbírají.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>SPF</b> hlídá server, <b>DKIM</b> obsah, <b>DMARC</b> říká, co dál.</li>
+<li><b>DKIM:</b> privátní klíč podepíše, veřejný z DNS ověří.</li>
+<li><b>Phishing</b> chce hesla, <b>hoax</b> chce přeposlat.</li>
+<li><b>BCC</b> u hromadných zpráv.</li></ul></div>
 </div>
 
 <div class="lc" id="L-sem"><h2>Praxe ze seminářů</h2>
-<p>Návody s obrázky jsou v Seminářích pod seznamem kapitol. Tady je to, co se vyplatí umět zpaměti.</p>
-<h3>Režimy přístupového bodu (AP)</h3>
+<p class="uvod">Návody s obrázky jsou v Seminářích pod seznamem kapitol. Tady je to, co se vyplatí <b>umět zpaměti</b>.</p>
+<h3>Co umí přístupový bod (AP)</h3>
+<p>Ptej se, <b>kde je kabel a kde vzduch</b>, a režim poznáš.</p>
 <table class="lt"><tr><th>Režim</th><th>Co dělá</th></tr>
-<tr><td>Access Point</td><td>z kabelu udělá Wi-Fi (SSID a heslo)</td></tr>
-<tr><td>Multi-SSID</td><td>víc Wi-Fi sítí s různým zabezpečením a VLAN (firma a hosté)</td></tr>
-<tr><td>Repeater</td><td>Wi-Fi zesílí a vyšle dál, SSID a heslo zůstávají</td></tr>
-<tr><td>Client</td><td>připojí se k Wi-Fi a předá ji kabelem jednomu zařízení bez Wi-Fi karty</td></tr>
-<tr><td>Bridge with AP</td><td>bezdrátový most k celé další LAN a k tomu vlastní Wi-Fi</td></tr></table>
-<p class="hl">K novému AP se dostaneš, když dáš počítači ručně IP ze stejného rozsahu. DHCP na AP vypni, pokud už ho má router.</p>
-<p>Zabezpečení WPA/WPA2-Personal, WEP je zastaralý. Pro firmu navíc filtrování MAC adres, pro hosty samostatné SSID.</p>
-<h3>Mikrotik</h3>
+<tr><td>Access Point</td><td>z kabelu udělá Wi-Fi</td></tr>
+<tr><td>Multi-SSID</td><td>víc Wi-Fi sítí s různou ochranou, třeba firma a hosté</td></tr>
+<tr><td>Repeater</td><td>Wi-Fi zesílí a pošle dál, jméno a heslo zůstanou</td></tr>
+<tr><td>Client</td><td>z Wi-Fi udělá kabel pro jedno zařízení</td></tr>
+<tr><td>Bridge with AP</td><td>bezdrátový most k celé další síti a k tomu vlastní Wi-Fi</td></tr></table>
+<h3>První připojení k novému AP</h3>
+<div class="pr"><strong>AP má 192.168.0.254 a ty jsi v jiné síti</strong>
+<ol><li><span>Dej počítači ručně adresu ze stejného rozsahu</span><code>192.168.0.10</code></li>
+<li><span>Otevři v prohlížeči adresu AP a nastav ho</span><code>192.168.0.254</code></li>
+<li><span>Na AP vypni DHCP, adresy už rozdává router</span><code>DHCP: Disable</code></li>
+<li class="v"><span>Počítač vrať na automatickou adresu</span><code>hotovo</code></li></ol></div>
+<p class="poz">V síti smí běžet <b>jen jeden DHCP server</b>. Dva by si odporovaly a část zařízení by neměla Internet.</p>
+<p>Ochrana je WPA/WPA2-Personal, WEP je zastaralý. Firma k tomu přidá filtrování MAC adres, hosté dostanou vlastní SSID.</p>
+<h3>Kde co najdeš v Mikrotiku</h3>
 <table class="lt"><tr><th>Kde</th><th>Co tam nastavíš</th></tr>
-<tr><td>Quick Set</td><td>připojení (Static, Automatic, PPPoE), Local Network, DHCP, NAT, Wi-Fi</td></tr>
-<tr><td>IP</td><td>Addresses, DHCP Server, Firewall, Routes, Pool</td></tr>
-<tr><td>System</td><td>uživatelé, zálohy, Reset Configuration</td></tr>
-<tr><td>IP → DHCP Server → Networks</td><td>DNS pro klienty</td></tr>
-<tr><td>Leases → Make Static</td><td>stálá adresa pro počítač</td></tr></table>
-<p>Ovládá se přes WinBox nebo WebFig. Na počítači pak <code>ipconfig /renew</code>.</p>
-<p class="hl">Port mapping (PAT): venkovní port routeru vede na IP a port serveru uvnitř. Venku může být jiný port (8888) než na serveru (80).</p>
+<tr><td>Quick Set</td><td>všechno základní: připojení, síť, DHCP, NAT, Wi-Fi</td></tr>
+<tr><td>IP</td><td>adresy, DHCP server, firewall, cesty</td></tr>
+<tr><td>System</td><td>uživatele, zálohy, Reset Configuration</td></tr>
+<tr><td>DHCP Server, Networks</td><td>DNS pro klienty</td></tr>
+<tr><td>Leases, Make Static</td><td>stálou adresu pro počítač</td></tr></table>
+<p>Ovládá se přes WinBox nebo WebFig. Novou adresu si počítač vyžádá příkazem <code>ipconfig /renew</code>.</p>
+<h3>Port mapping</h3>
+<p>Zpřístupní server uvnitř sítě zvenku. Venkovní port může být jiný než ten na serveru.</p>
+<div class="pr"><strong>Web běží na portu 80, zvenku má být na 8888</strong>
+<ol><li><span>Přijde dotaz na veřejnou adresu</span><code>port 8888</code></li>
+<li class="v"><span>Router ho pošle serveru uvnitř</span><code>IP serveru, port 80</code></li></ol></div>
 <h3>Řetěz sítí</h3>
-<p>Každá lavice má svůj router a dostává Internet ze sítě před sebou. Proto potřebuje jiný rozsah adres než ta před ní.</p>
-<p>Nejdřív musí Internet fungovat všem. Pak se zpřístupní kamera přes port mapping na každém routeru v řadě.</p>
+<p>Každá lavice má svůj router a Internet dostává ze sítě před sebou. Proto potřebuje <b>jiný rozsah adres</b> než ta před ní.</p>
+<p>Nejdřív musí Internet fungovat všem. Teprve pak se zpřístupní kamera, přes port mapping na každém routeru v řadě.</p>
+<h3>Moderní routery</h3>
+<p><b>Beamforming</b> směruje signál přímo k zařízení. <b>VLAN</b> (IEEE 802.1Q) oddělí třeba chytré věci od počítačů. Mezi uzly <b>Mesh</b> přejde telefon bez výpadku díky 802.11k/v/r.</p>
+<div class="tahak"><strong>Tahák</strong>
+<ul><li><b>Access Point:</b> kabel na Wi-Fi. <b>Client:</b> Wi-Fi na kabel.</li>
+<li><b>Jeden DHCP server</b> v síti.</li>
+<li><b>Make Static</b> drží počítači stejnou adresu.</li>
+<li><b>Port mapping:</b> venkovní port vede na server uvnitř.</li></ul></div>
 </div>
 `,
 

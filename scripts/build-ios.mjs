@@ -47,14 +47,14 @@ const i = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`, SHARE =
 const page = `<!DOCTYPE html>
 <html lang="cs"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090e1d"><meta name="description" content="Jak dostat Biflovnu na plochu iPhonu.">
+<meta name="theme-color" content="#16181c"><meta name="description" content="Jak dostat Biflovnu na plochu iPhonu.">
 <title>Biflovna pro iPhone</title>
 <link rel="apple-touch-icon" href="../icons/apple-touch-180.png">
 <style>${fs.readFileSync(at("assets", "fonts.css"), "utf8")}
 :root{--tx:#f1f4fe;--tx2:#c3cbe6;--line:rgba(190,205,255,.16);--ac:#91c1fe}
-*{box-sizing:border-box;margin:0}html{color-scheme:dark;background:#090e1d;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;margin:0}html{color-scheme:dark;background:#16181c;-webkit-text-size-adjust:100%}
 body{font:400 16px/1.5 Inter,system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;padding:calc(env(safe-area-inset-top) + 34px) 0 calc(36px + env(safe-area-inset-bottom))}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:#090e1d url(../obrazy/pozadi-noc-tel.webp) center/cover}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#16181c}
 main{max-width:460px;margin:0 auto;padding:0 18px}
 .ikona{display:block;width:84px;height:84px;margin-bottom:18px}
 h1{font-size:27px;font-weight:600;line-height:1.2;letter-spacing:-.02em}.sub{color:var(--tx2);margin:6px 0 22px}

@@ -60,7 +60,7 @@ const cli = path.join(sdk, "cmdline-tools", "latest", "bin", "android.exe");
 if (fs.existsSync(cli))
   execFileSync(cli, ["--no-metrics", `--sdk=${sdk}`, "sdk", "install", "platform-tools", "platforms;android-36", "build-tools;36.0.0"], { stdio: "inherit", env: ENV });
 else
-  execFileSync("cmd", ["/c", `"${sdkm}" --sdk_root="${sdk}" "platform-tools" "platforms/android-36" "build-tools/36.0.0"`], { input: "y\n".repeat(40), stdio: ["pipe", "inherit", "inherit"], env: ENV, windowsVerbatimArguments: true });
+  execFileSync("cmd", ["/c", `""${sdkm}" --sdk_root="${sdk}" "platform-tools" "platforms/android-36" "build-tools/36.0.0""`], { input: "y\n".repeat(40), stdio: ["pipe", "inherit", "inherit"], env: ENV, windowsVerbatimArguments: true });
 
 step("Inno Setup 6");
 if (!fs.existsSync(path.join(T, "inno", "ISCC.exe"))) {
@@ -79,7 +79,7 @@ execFileSync(process.execPath, [path.join(pw, "node_modules", "playwright-core",
 if (process.argv.includes("--telefony")) {
   step("Virtuální telefony");
   for (const p of ["emulator", "system-images/android-34/default/x86_64", "system-images/android-36/google_apis/x86_64"])
-    execFileSync("cmd", ["/c", `"${sdkm}" --sdk_root="${sdk}" ${p}`], { input: "y\n".repeat(20), stdio: ["pipe", "inherit", "inherit"], env: ENV, windowsVerbatimArguments: true });
+    execFileSync("cmd", ["/c", `""${sdkm}" --sdk_root="${sdk}" ${p}"`], { input: "y\n".repeat(20), stdio: ["pipe", "inherit", "inherit"], env: ENV, windowsVerbatimArguments: true });
 }
 
 fs.rmSync(DL, { recursive: true, force: true });

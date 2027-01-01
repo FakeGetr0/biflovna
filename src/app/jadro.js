@@ -8,7 +8,7 @@ export const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": 
 export const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // text otázek: `kód`, ^{horní index}, _{dolní index}
 // jednopísmenné předložky a spojky nezůstanou viset na konci řádku, Wi-Fi a podobná slova se nerozdělí
-export const nb = s => s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, "$1$2\u00a0").replace(/([pqrs]) ([∧∨→⇔⊕↑↓]) (?=¬?[pqrs])/g, "$1\u00a0$2\u00a0");
+export const nb = s => s.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, "$1$2\u00a0").replace(/(\d) (?=(?:%|°|Ω|V|nm|μm|mm|cm|km|m|[kMGT]b\/s|dB|[kMG]?Hz|MB|KB|bit\p{L}*|Kč|let)(?![\p{L}\d]))/gu, "$1\u00a0").replace(/([pqrs]) ([∧∨→⇔⊕↑↓]) (?=¬?[pqrs])/g, "$1\u00a0$2\u00a0");
 export const nw = s => nb(s).replace(/Wi-Fi/g, '<span class="nw">Wi-Fi</span>');
 export const fmt = s => nw(esc(s)).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>").replace(/_\{([^}]*)\}/g, "<sub>$1</sub>");
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -61,7 +61,8 @@ export function useContent(list) {                    // nahradí vestavěné p�
 }
 export const sortSubjects = () => SUBJECTS.sort((a, b) => a.name.localeCompare(b.name, "cs"));
 export const topic = (s, k) => s.topics[k] || { n: k };
-export const hue = (s, k) => Math.max(0, Object.keys(s.topics).indexOf(k)) % 9;                         // každá kapitola má svou barvu, sousední se liší
+const SKUPINA = [0, 1, 3, 4, 2, 5];
+export const hue = (s, k) => Object.keys(s.groups || {}).length > 2 ? SKUPINA[(s.topics[k]?.g || 1) - 1] : Math.max(0, Object.keys(s.topics).indexOf(k)) % 9;      // barva ikony podle skupiny kapitol
 
 // ---------- statistiky ----------
 // biflovna.v1.<předmět> = { stats: { klíč: { s: pokusů, c: správně, w: naposled špatně, d: den } }, off: [vypnutá témata] }
@@ -159,9 +160,9 @@ export function ask(title, text, yes, danger) {
 
 // spodní okno (na počítači uprostřed); za záhlaví jde stáhnout prstem dolů
 let onGone = null;
-export function sheet(title, body, { foot = "", gone = null } = {}) {
+export function sheet(title, body, { foot = "", gone = null, zavrit = "Hotovo" } = {}) {
   const d = $("#sheet");
-  const html = `<header><h2 tabindex="-1" autofocus>${title}</h2><button data-do="sheet-x">Hotovo</button></header><div class="body">${body}</div>${foot ? `<footer>${foot}</footer>` : ""}`;
+  const html = `<header><h2 tabindex="-1" autofocus>${title}</h2><button data-do="sheet-x">${zavrit}</button></header><div class="body">${body}</div>${foot ? `<footer>${foot}</footer>` : ""}`;
   if (d.open) { put(d, html); return d; }
   onGone = gone; d.innerHTML = html; d.classList.remove("bye"); d.style.transform = "";
   d.showModal();

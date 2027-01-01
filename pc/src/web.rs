@@ -60,7 +60,7 @@ fn failed(hwnd: HWND, e: &windows::core::Error) {
 
 unsafe fn create(hwnd: HWND) -> Result<()> {
     // barva už od prvního okamžiku, jinak WebView2 blikne bíle
-    std::env::set_var("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", if crate::light() { "FFE6EBFC" } else { "FF090E1D" });
+    std::env::set_var("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", if crate::light() { "FFF5F6F8" } else { "FF16181C" });
     let o = CoreWebView2EnvironmentOptions::default();
     o.set_additional_browser_arguments(ARGS.into());
     o.set_language("cs".into());

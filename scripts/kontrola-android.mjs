@@ -62,6 +62,8 @@ async function phone([api, tag, port], newer) {
   if (fs.existsSync(OLD) && s.keep !== '"z 1.4.1"') bad("po přechodu z 1.4.1 zmizela data"); if (s.plat !== "android") bad("stránka nepoznala Android"); if (parseFloat(s.top) < 20 || (api === "36" ? parseFloat(s.bot) < 10 : parseFloat(s.bot) !== 0 || s.h > 880)) bad(`okraje pod lištami: ${s.top}, ${s.bot}`);
   note(`WebView ${s.ua}, okno za ${ms} ms, stránka ${s.w}×${s.h}, okraje ${s.top} a ${s.bot}`); await shot("uvod");
 
+  if (fs.existsSync(OLD)) { await p.waitForSelector("#sheet[open] .nove", { timeout: 7000 }).catch(() => bad("po aktualizaci se neukázalo, co je nového")); await sleep(350); await shot("novinky"); await p.evaluate(() => document.querySelector("#sheet [data-do=sheet-x]")?.click()); await sleep(400); }
+
   lap("přechod"); // ---------- všechny obrazovky a obrázky ----------
   const list = await p.evaluate(() => window.__biflovna.SUBJECTS.flatMap(s => ["#/s/" + s.id, ...s.chapters.map(c => `#/s/${s.id}/learn/${c.k}`), ...(s.seminars || []).map(m => `#/s/${s.id}/sem/${m.n}`)]).concat("#/nastaveni", "#/"));
   for (const h of list) { await p.evaluate(x => { location.hash = x; }, h); await sleep(70); const o = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.querySelector("#view").textContent.length]); if (o[0] > 0) bad(`${h} přetéká o ${o[0]}`); if (o[1] < 40) bad(`${h} je prázdná`); }
@@ -101,6 +103,11 @@ async function phone([api, tag, port], newer) {
   const ren = (await sh("ps -A -o PID,NAME | grep -i 'webview.*sandboxed' | tail -1")).trim().split(/\s+/)[0]; if (ren) { await sh("kill", "-9", ren); await sleep(1500); if (!(await top()).startsWith(PKG)) bad("po pádu stránky appka spadla"); await page(); const h = await p.evaluate(() => location.hash); if (!h.endsWith("ham")) bad("po pádu stránky je appka na " + (h || "úvodu"));
     const r2 = (await sh("ps -A -o PID,NAME | grep -i 'webview.*sandboxed' | tail -1")).trim().split(/\s+/)[0]; await sh("kill", "-9", r2); await sleep(1500); await page(); const h3 = await p.evaluate(() => location.hash); if (h3.endsWith("ham")) note("druhý pád přišel až po pojistce"); await go("#/s/pt/learn/ham"); } else bad("nenašel jsem proces stránky");
   await sh("input", "keyevent", "HOME"); await sleep(1200); await sh("am", "kill", PKG); await sleep(600); const dead = !(await sh("pidof", PKG).catch(() => "")); await start(); await page(); const h2 = await p.evaluate(() => location.hash); if (!dead) note("systém appku na pozadí neukončil"); else if (!h2.endsWith("ham")) bad("po zabití na pozadí je appka na " + (h2 || "úvodu")); else note("po pádu i po zabití na pozadí zpátky ve stejné kapitole");
+  // psaní algoritmu: nad klávesnicí jsou jen znaky, po schování klávesnice se tlačítka vrátí
+  await p.evaluate(() => { localStorage.setItem("biflovna.psat", "true"); const b = window.__biflovna, s = b.SUBJECTS.find(x => x.id === "pt"); b.test.drop?.(); b.test.start(s, [s.pool.find(e => e.g === "sest-6")]); }); await p.waitForSelector("textarea#f0"); await sleep(500); const plna = await p.evaluate(() => innerHeight), tb = await p.evaluate(() => { const r = document.querySelector("#f0").getBoundingClientRect(); return [(r.left + 60) * devicePixelRatio, (r.top + 40) * devicePixelRatio]; }); await sh("input", "tap", ...tb.map(Math.round)); await p.waitForFunction(h => innerHeight < h - 100, plna, { timeout: 9000, polling: 100 }).catch(() => bad("u algoritmu nenaskočila klávesnice")); await sleep(500);
+  const lis = () => p.evaluate(() => { const a = document.querySelector("#act").getBoundingClientRect(); return { dole: Math.round(innerHeight - a.bottom), znaky: !!document.querySelector(".klav").offsetHeight, tl: !!document.querySelector("#act .btn:not(.sq)").offsetHeight }; }), l1 = await lis(); await shot("psani"); if (Math.abs(l1.dole) > 2 || !l1.znaky || l1.tl) bad("lišta při psaní: " + JSON.stringify(l1));
+  await sh("input", "keyevent", "BACK"); await p.waitForFunction(h => innerHeight > h - 40, plna, { timeout: 6000, polling: 100 }).catch(() => {}); await sleep(400); const l2 = await lis(); if (!l2.tl) bad("po schování klávesnice chybí tlačítka: " + JSON.stringify(l2)); await p.evaluate(() => { window.__biflovna.test.drop?.(); location.hash = "#/s/pt"; }); await sleep(300);
+
   await sh("cmd", "connectivity", "airplane-mode", "enable"); await sh("am", "force-stop", PKG); await start(); await page(); await go("#/nastaveni"); await sleep(1500); const net = await p.evaluate(() => document.querySelector("#ver")?.textContent); if (!/Bez internetu/.test(net)) bad("bez internetu hlásí „" + net + "“"); await sh("cmd", "connectivity", "airplane-mode", "disable");
 
   lap("pády"); // ---------- aktualizace: špatný otisk neprojde, správný nainstaluje novější verzi ----------
@@ -113,6 +120,8 @@ async function phone([api, tag, port], newer) {
   const log = (await sh("logcat -d | grep -E 'FATAL EXCEPTION|ANR in cz.biflovna|E AndroidRuntime' | head -5").catch(() => "")); if (log) bad("pád v záznamu: " + log.split("\n").slice(0, 3).join(" / "));
 }
 
+// Když se první telefon vypne, přeruší se i spojení, které si k němu drží Playwright. Chyba v běžícím telefonu se pozná dál: jeho kroky by se nedočkaly.
+process.on("uncaughtException", e => { if (e.code === "ECONNRESET" || e.code === "EPIPE") return info.push("spojení s vypnutým telefonem se přerušilo (" + e.code + ")"); console.error(e); process.exit(1); });
 const t0 = Date.now(); for (const f of [APK, ADB]) if (!fs.existsSync(f)) { console.error("Chybí " + f); process.exit(1); }
 const stray = path.join(process.env.USERPROFILE || "", ".android"), before = new Set(fs.existsSync(stray) ? fs.readdirSync(stray) : []);      // emulátor si píše i mimo projekt, nakonec se to po něm uklidí
 execFileSync(ADB, ["start-server"], { stdio: "ignore" }); const newer = androidTestApk();

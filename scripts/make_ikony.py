@@ -14,7 +14,7 @@ OUT = ROOT / "build" / "icons"
 # síť 100 × 100: B = bříška jedním tahem, NOHA = záložka (z B kreslí i jednobarevnou ikonu build-android.mjs)
 B = "M38 25.5H55.5a11.7 11.7 0 0 1 0 23.4H38H58.5a12.3 12.3 0 0 1 0 24.6H38"
 NOHA = "M25 25a5.7 5.7 0 0 1 5.7-5.7H39.5V87l-7.25-7L25 87z"
-NOC = (9, 14, 29)
+NOC = (22, 24, 28)
 DEFS = """<defs>
 <linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22305c"/><stop offset="1" stop-color="#0b1022"/></linearGradient>
 <linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".62"/><stop offset=".45" stop-color="#cfe0ff" stop-opacity=".1"/><stop offset="1" stop-color="#cfe0ff" stop-opacity=".32"/></linearGradient>
@@ -93,10 +93,9 @@ for n, raw in parts:
     head += struct.pack("<BBBBHHII", n % 256, n % 256, 0, 0, 1, 32, len(raw), off + len(body)); body += raw
 (OUT / "icon.ico").write_bytes(head + body)
 
-# instalátor: výřez z pozadí appky a na něm značka, vpravo nahoře malá ikona
-src = Image.open(ROOT / "src" / "obrazy" / "pozadi-noc-tel.webp").convert("RGB")
+# instalátor: barva pozadí appky a na ní značka, vpravo nahoře malá ikona
 for n, h in ((164, 314), (328, 628)):
-    w = min(src.width, src.height * n // h); im = src.crop(((src.width - w) // 2, 0, (src.width + w) // 2, w * h // n)).resize((n, h), Image.LANCZOS)
+    im = Image.new("RGB", (n, h), NOC)
     m = round(n * .46); ic = draw("full", m); im.paste(ic, ((n - m) // 2, round(h * .3)), ic); im.save(OUT / f"wizard-{n}.bmp")
 for n in (55, 110):
     im = Image.new("RGB", (n, n), NOC); m = round(n * .62); ic = draw("full", m); im.paste(ic, (n - m - n // 6, n // 6), ic); im.save(OUT / f"wizsmall-{n}.bmp")

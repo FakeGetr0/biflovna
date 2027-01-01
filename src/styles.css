@@ -1,5 +1,4 @@
-/* Biflovna 2.1: tekuté sklo nad barevnými vlnami. Každá kapitola má svou barvu (--ac), zelená a červená jen u odpovědí.
-   V klidu se nic nehýbe a nic nepřekresluje. Základ je nahoře, sklo ho dole přebarvuje. */
+/* Biflovna: základ je nahoře, barvy vzhledu Grafit a Papír dole v oddílu 2.2. V klidu se nic nehýbe a nic nepřekresluje. */
 :root{
   --font:Inter,Znacky,-apple-system,"Segoe UI",system-ui,sans-serif;
   --mono:"Plex Mono",Znacky,Consolas,ui-monospace,monospace;
@@ -531,9 +530,6 @@ input.ok,.ok>input{box-shadow:inset 0 0 0 1.5px var(--ok);color:var(--ok)}input.
 /* mezi otázkami zůstává lišta s postupem na místě, vymění se jen otázka */
 @keyframes in{from{opacity:.15}}#view.in>*{animation-duration:.14s}#view.in>.qtop,#view.in>.top{animation:none}
 /* ---------- kapitola: jedno plynulé čtení, barva kapitoly v pozadí, ukázky se živým obsahem ---------- */
-@property --zar{syntax:"<color>";inherits:true;initial-value:#6ea8ff}
-body{--zar:rgb(var(--ac));transition:--zar .6s var(--ease)}
-body::after{content:"";position:fixed;inset:0 0 auto;height:100vh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(52vmax 38vmax at 72% -8vmax,color-mix(in srgb,var(--zar) 30%,transparent),transparent),radial-gradient(40vmax 34vmax at 4% 104%,color-mix(in srgb,var(--zar) 17%,transparent),transparent)}
 .read::after{opacity:1}
 .cteni{position:fixed;z-index:40;inset:var(--top) 0 auto;height:3px;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,rgba(var(--ac),.5),rgb(var(--ac)));border-radius:0 3px 3px 0;pointer-events:none}
 body.read.away .top{transform:translateY(calc(-100% - 24px - var(--top)))}
@@ -599,17 +595,7 @@ body.read.away .top{transform:translateY(calc(-100% - 24px - var(--top)))}
 @media (max-width:400px){.pet button{font-size:13px;padding:0 4px}}
 @media (hover:hover) and (pointer:fine){.cipy button:not([aria-pressed=true]):hover{background:var(--in2)}.tabz button:hover{filter:brightness(1.12)}}
 @media (prefers-reduced-motion:reduce){.sit .zprava,.sit .srv circle,.dum2 .tok,.dum2.fouka .vr{animation-duration:.01s;animation-iteration-count:1}}
-/* ---------- tekuté sklo: modré záhyby v pozadí, průsvitné karty se světlou hranou, ohyb světla dělá sklo.js. Žádné zrno. ---------- */
-@property --clona{syntax:"<color>";inherits:true;initial-value:rgba(4,5,13,0)}
-:root{--bg:#090e1d;--tx:#eaf0fc;--tx2:#c9d3e8;--tx3:#9dabc8;--in:rgba(165,195,255,.095);--in2:rgba(165,195,255,.18);--line:rgba(165,195,255,.14);--solid:#121a30;--off:#25304d;
-  --sk:linear-gradient(135deg,rgba(170,200,255,.115),rgba(170,200,255,.045) 42%,rgba(170,200,255,.075)),rgba(12,19,40,.46);--lem:linear-gradient(135deg,rgba(205,224,255,.5),rgba(205,224,255,.13) 24%,rgba(205,224,255,.07) 58%,rgba(205,224,255,.34));
-  --edge:0 30px 60px -30px rgba(2,4,22,.8),0 3px 12px rgba(2,4,22,.18),inset 0 1px 1px rgba(255,255,255,.28),inset 0 -16px 28px -20px rgba(255,255,255,.34);--kapka:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.13) 60%,rgba(255,255,255,.24));--kapkas:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -5px 9px -6px rgba(255,255,255,.5),0 8px 18px -9px rgba(0,0,20,.6);--leskle:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.04) 52%,rgba(255,255,255,.16));--mlha:rgba(9,14,29,.6)}
-[data-theme=light]{--bg:#e6ebfc;--tx:#10142a;--tx2:#353c57;--tx3:#525a78;--in:rgba(38,52,110,.075);--in2:rgba(38,52,110,.15);--line:rgba(38,52,110,.13);--solid:#fff;--off:#cfd7ee;
-  --sk:linear-gradient(135deg,rgba(255,255,255,.78),rgba(255,255,255,.34) 45%,rgba(255,255,255,.55)),rgba(255,255,255,.14);--lem:linear-gradient(135deg,#fff,rgba(255,255,255,.55) 26%,rgba(255,255,255,.2) 58%,#fff);--edge:0 26px 54px -30px rgba(50,66,140,.55),0 2px 10px rgba(50,66,140,.08),inset 0 1px 1px #fff,inset 0 -14px 26px -20px rgba(96,120,220,.4);--kapka:linear-gradient(180deg,#fff,rgba(255,255,255,.75));--kapkas:inset 0 1px 1px #fff,0 6px 16px -8px rgba(50,66,140,.5);--mlha:rgba(232,237,253,.6)}
-body{--clona:rgba(9,14,29,.2);transition:--zar .28s var(--ease),--clona .24s}body.dom{--clona:rgba(9,14,29,0)}body.read{--clona:rgba(9,14,29,.36)}[data-theme=light] body{--clona:rgba(238,242,255,.4)}[data-theme=light] body.dom{--clona:rgba(238,242,255,0)}[data-theme=light] body.read{--clona:rgba(240,243,255,.3)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(var(--clona),var(--clona)),var(--bg) url(obrazy/pozadi-noc.webp) 50% 50%/cover no-repeat}[data-theme=light] body::before{background-image:linear-gradient(var(--clona),var(--clona)),url(obrazy/pozadi-den.webp)}
-@media (max-aspect-ratio:4/5){body::before{background-image:linear-gradient(var(--clona),var(--clona)),url(obrazy/pozadi-noc-tel.webp)}[data-theme=light] body::before{background-image:linear-gradient(var(--clona),var(--clona)),url(obrazy/pozadi-den-tel.webp)}}
-body::after{height:100vh;height:100lvh;background:var(--zar);mix-blend-mode:color}.read::after{opacity:.09}[data-theme=light] .read::after{opacity:.2}
+/* ---------- karty a lišty ---------- */
 .sklo,.w,.book,.cont,.ch,.dalsi,.zk,.hlava,.cmp>div,#view>.zap{position:relative;background:var(--sk);box-shadow:var(--edge);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
 .sklo::before,.w::before,.book::before,.cont::before,.ch::before,.dalsi::before,.zk::before,.hlava::before,.cmp>div::before,#view>.zap::before,#side::before,.sheet::before,.dlg::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.3px;background:var(--lem);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 .ch,.dalsi,.part.kviz .w{background:linear-gradient(125deg,rgba(var(--ac),.42),rgba(var(--ac),.1) 60%,rgba(var(--ac),.2)),var(--sk)}
@@ -629,8 +615,7 @@ body::after{height:100vh;height:100lvh;background:var(--zar);mix-blend-mode:colo
 @media (hover:hover) and (pointer:fine){.book,.cont{transition:transform .22s var(--ease)}.book:hover,.cont:hover{transform:translateY(-3px)}}
 @media (prefers-reduced-transparency:reduce){.sklo,.w,.book,.cont,.ch,.dalsi,.zk,.hlava,.cmp>div,#view>.zap,#side,.top,.sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--solid)}}
 /* načítání: malé skleněné okno, ikona se kreslí tahem */
-#boot{position:fixed;inset:0;z-index:90;display:grid;place-items:center;color:#fff;background:#090e1d url(obrazy/pozadi-noc.webp) 50% 50%/cover no-repeat;animation:bye .3s ease-out 6s both}[data-theme=light] #boot{color:var(--tx);background-color:#e6ebfc;background-image:url(obrazy/pozadi-den.webp)}
-@media (max-aspect-ratio:4/5){#boot{background-image:url(obrazy/pozadi-noc-tel.webp)}[data-theme=light] #boot{background-image:url(obrazy/pozadi-den-tel.webp)}}
+#boot{position:fixed;inset:0;z-index:90;display:grid;place-items:center;color:#fff;background:var(--bg);animation:bye .3s ease-out 6s both}
 .okno1{position:relative;width:min(350px,84vw);height:284px;border-radius:38px;display:grid;place-content:center;justify-items:center;background:var(--sk);box-shadow:0 50px 90px -40px rgba(0,2,24,.9),var(--edge);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);animation:okno .28s var(--ease) both}@keyframes okno{from{opacity:0;transform:scale(.96)}}
 .okno1::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;background:var(--lem);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .znacka{width:38px;height:38px;flex:none;overflow:visible}.znacka .z1{fill:url(#sklozn);stroke:url(#okrajzn);stroke-width:2}.znacka .z2{fill:none;stroke:url(#bubzn);stroke-width:12.5;stroke-linejoin:round}.znacka .z3{fill:url(#nohazn)}.znacka .z5{fill:none;stroke:url(#stinzn);stroke-width:12.5;stroke-linejoin:round}.znacka .z4{fill:#fff;opacity:.2}
@@ -655,3 +640,70 @@ body::after{height:100vh;height:100lvh;background:var(--zar);mix-blend-mode:colo
 /* ---------- psaní na telefonu: nad klávesnicí jen to, co se při psaní hodí ---------- */
 .klavesnice #view{padding-bottom:calc(var(--kb) + 130px)}.klavesnice #act{padding-top:20px;padding-bottom:8px}.klavesnice #act>.klav{margin-bottom:0!important}.klavesnice #act>.klav+div{margin-top:8px}
 .klavesnice.pise #act:has(.klav.sama)>div:not(.klav){display:none}
+
+/* ---------- 2.2: Grafit (tmavý) a Papír (světlý) ----------
+   Jedno neutrální pozadí a jedna barva na ovládání a pojmy (--zaklad). Zelená = výsledek, žlutá = pozor, červená = chyba. Nic jiného barvu nemá, jen ikony v seznamu kapitol podle skupiny. */
+:root{--zaklad:138,184,255;--poz:244,196,98;--poz-bg:rgba(244,196,98,.11);--ok:#86d9a6;--ok-bg:rgba(134,217,166,.13);--bad:#ff9c90;--bad-bg:rgba(255,120,105,.14);
+  --bg:#16181c;--tx:#eceef2;--tx2:#c8ccd4;--tx3:#9aa0ab;--in:rgba(255,255,255,.065);--in2:rgba(255,255,255,.13);--line:rgba(255,255,255,.095);--solid:#202329;--off:#343941;
+  --sk:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.045));--lem:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 40%,rgba(255,255,255,.07));--edge:0 18px 40px -28px rgba(0,0,0,.7);
+  --kapka:rgba(255,255,255,.13);--kapkas:inset 0 1px 0 rgba(255,255,255,.1);--leskle:linear-gradient(transparent,transparent);--mlha:rgba(22,24,28,.72);--zar1:rgba(150,175,220,.10);--zar2:rgba(150,175,220,.06);--pole:rgba(0,0,0,.22)}
+[data-theme=light]{--zaklad:28,92,201;--poz:138,90,0;--poz-bg:#fdf1d6;--ok:#0b6d40;--ok-bg:#def3e7;--bad:#b1271f;--bad-bg:#fde6e3;
+  --bg:#f5f6f8;--tx:#1a1d23;--tx2:#434954;--tx3:#666d7a;--in:rgba(24,30,42,.055);--in2:rgba(24,30,42,.11);--line:rgba(24,30,42,.11);--solid:#fff;--off:#dcdfe5;
+  --sk:linear-gradient(#fff,#fff);--lem:linear-gradient(rgba(24,30,42,.1),rgba(24,30,42,.1));--edge:0 1px 2px rgba(24,30,42,.05),0 14px 30px -24px rgba(24,30,42,.35);
+  --kapka:#fff;--kapkas:0 1px 3px rgba(24,30,42,.16);--mlha:rgba(245,246,248,.78);--zar1:rgba(28,92,201,.06);--zar2:rgba(28,92,201,.03);--pole:#fff}
+:root{--ac:var(--zaklad)}[data-theme] body[data-h],[data-theme] .part[data-h]{--ac:var(--zaklad)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:radial-gradient(110% 46% at 88% -6%,var(--zar1),transparent 72%),radial-gradient(100% 44% at 4% 106%,var(--zar2),transparent 72%),var(--bg)}
+#boot,[data-theme=light] #boot{background:radial-gradient(90% 60% at 80% 0,var(--zar1),transparent 72%),var(--bg);color:var(--tx)}
+.sklo,.w,.book,.cont,.ch,.dalsi,.zk,.hlava,.cmp>div,#view>.zap{background:var(--sk);box-shadow:var(--edge);-webkit-backdrop-filter:none;backdrop-filter:none}
+.dalsi,.part.kviz .w{background:var(--sk)}
+.btn,[data-theme=light] .btn{background:var(--kapka);box-shadow:var(--kapkas);-webkit-backdrop-filter:none;backdrop-filter:none}
+.btn.main,[data-theme=light] .btn.main,.wbtn.main{background:rgb(var(--ac));color:#10141b;box-shadow:none}[data-theme=light] .btn.main,[data-theme=light] .wbtn.main{color:#fff}.btn.main:disabled,[data-theme=light] .btn.main:disabled{background:var(--in);color:var(--tx3)}
+.seg,.find,[data-theme=light] .seg,[data-theme=light] .find,.wseg,[data-theme=light] .wseg{background:var(--in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.wseg button[aria-pressed=true],[data-theme=light] .wseg button[aria-pressed=true],.volby [aria-pressed=true],.bit.on{box-shadow:none}
+.tile{background:rgba(var(--ac),.17);box-shadow:none}.opt{background:var(--sk);box-shadow:inset 0 0 0 1px var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}.odpo button,.predpo button,.volby button,.sklad button{box-shadow:none}
+.sheet,.dlg,[data-theme=light] .sheet,[data-theme=light] .dlg{background:var(--solid)}
+@media (max-width:899px){.top{background:var(--mlha);box-shadow:none}}
+.sw{background:var(--in2)}[aria-checked=true] .sw{background:rgb(var(--ac))}
+.klav button{background:var(--off)}
+
+/* ---------- seznam kapitol: jméno a jednou větou, co v ní je ---------- */
+.chap{min-height:58px;padding:9px 0}.chap small{font-size:13.5px;line-height:1.35;margin-top:2px}.chap .gr{font-weight:550}.chap .gr small{font-weight:400}.chap.now .gr{color:rgb(var(--zaklad))}
+
+/* ---------- kapitola ---------- */
+.read #view{max-width:700px}
+.ch{background:none!important;box-shadow:none;padding:6px 0 0;margin:0 0 14px;border-radius:0;overflow:visible;gap:13px}.ch::before,.ch>.velky{display:none!important}.ch .tile,[data-theme=light] .ch .tile{width:42px;height:42px;border-radius:13px;background:rgba(var(--ac),.17);box-shadow:none;color:rgb(var(--ac))}.ch .tile .gl{width:24px;height:24px}.ch .tile .gl .a,[data-theme=light] .ch .tile .gl .a{stroke:rgb(var(--ac))}.ch .tile .gl .f,[data-theme=light] .ch .tile .gl .f{fill:rgb(var(--ac))}.ch h1{font-size:25px}
+.doc{line-height:1.6}.doc p.uvod{font-size:1.09em;line-height:1.55;color:var(--tx);padding:0;margin:0}.part>p.uvod::before,.part>p.poz::before,.part>p.uk::before{display:none}
+.mapa{margin:20px 0 0;border-top:1px solid var(--line)}.mapa button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line);color:var(--tx2);font-size:15.5px;line-height:1.3;text-align:left}.mapa button:active{color:rgb(var(--ac))}.mapa .i{width:16px;height:16px;margin-left:auto;color:var(--tx3)}
+.doc:has(.uvod) .part>p{padding-left:0;margin:0 0 .8em;color:var(--tx)}.doc:has(.uvod) .part>p::before{display:none}.doc:has(.uvod) .part+.part{margin-top:50px}.doc:has(.uvod) h3{font-size:1.36em;line-height:1.25;margin-bottom:.5em}
+.doc .part>p b{color:var(--tx);font-weight:650}
+.doc:has(.uvod) .part>*+.pr,.doc:has(.uvod) .part>*+.w,.doc:has(.uvod) .part>*+.tw,.doc:has(.uvod) .part>*+pre{margin-top:18px}.doc:has(.uvod) .part>:is(.pr,.w,.tw,pre)+*{margin-top:18px}
+.doc .part>p.poz{background:var(--poz-bg);border-radius:14px;padding:12px 15px}.doc .part>p.poz::before{display:inline;content:"Pozor. ";position:static;width:auto;height:auto;background:none;color:rgb(var(--poz));font-weight:650;margin:0}
+.doc .part>p.uk{color:var(--tx3);font-size:.94em;margin-bottom:0}.doc .part>p.uk+.w{margin-top:8px}
+
+/* vyřešený příklad: nahoře co dělám, pod tím jak to vypadá */
+.pr{background:var(--sk);border-radius:20px;padding:16px 17px 17px;position:relative;box-shadow:inset 0 0 0 1px var(--line)}.pr>strong{display:block;font-weight:650;font-size:1.03em;line-height:1.35;margin-bottom:10px}
+.doc .pr ol{list-style:none;margin:0;padding:0;counter-reset:k}.doc .pr li{position:relative;margin:0;padding:0 0 13px 32px;counter-increment:k;color:var(--tx2)}.doc .pr li::before{content:counter(k);position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;background:var(--in2);color:var(--tx);font:600 12px/21px var(--font);text-align:center}.doc .pr li::after{content:"";position:absolute;left:10px;top:26px;bottom:3px;width:1px;background:var(--line)}.doc .pr li:last-child{padding-bottom:0}.doc .pr li:last-child::after{display:none}
+.doc .pr li>span{display:block;font-size:.95em;line-height:1.4}.doc .pr li>span b{color:var(--tx);font-weight:650}.doc .pr li>code{display:block;font-size:1.02em;line-height:1.5;color:var(--tx);white-space:pre-wrap;background:none;padding:0;margin-top:2px}.doc .pr li code i{font-style:normal}
+.doc .pr li.v::before{content:"";background:var(--ok)}.doc .pr li.v::after{display:block;left:6.500px;top:6.500px;bottom:auto;width:8px;height:5px;background:none;border:solid var(--bg);border-width:0 0 2px 2px;transform:rotate(-45deg)}.doc .pr li.v>code{color:var(--ok);font-weight:600}
+.doc .pr>ol:first-of-type:last-child>li.v:only-child{padding-left:32px}.pr>*+ol,.pr>*+.tw{margin-top:12px}.pr pre.code{margin:0 0 12px;background:var(--in)}
+@media (min-width:700px){.doc .pr li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:baseline}.doc .pr li>code{margin:0}}
+
+/* mřížka: číslice, váhy a hodnoty přesně pod sebou */
+.tw:has(.mr){overflow-x:auto}.doc table.mr{border-collapse:separate;border-spacing:5px 5px;margin:0 -5px;width:auto}.doc table.mr td{min-width:38px;height:36px;padding:0 9px;border:0;border-radius:10px;background:var(--in);text-align:center;font:500 15px var(--mono);color:var(--tx);white-space:nowrap}.doc table.mr td:first-child{background:none;text-align:left;padding:0 8px 0 5px;font:400 14px var(--font);color:var(--tx3);min-width:0}.doc table.mr tr:last-child td:not(:first-child){color:var(--tx);background:var(--in2)}
+
+/* zkus si to */
+.w .zadani{font-size:1.06em;font-weight:600;line-height:1.4;margin:0}.zpole{display:grid;gap:10px}.zpole label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.zpole label>span:first-child{flex:0 1 104px;color:var(--tx2);font-size:15px}.zi{display:flex;flex:1 1 150px;min-width:0;border-radius:13px;background:var(--pole);box-shadow:inset 0 0 0 1px var(--in2)}.zi:focus-within{box-shadow:inset 0 0 0 2px rgb(var(--ac))}.zi input{flex:1;min-width:0;width:100%;height:46px;border:0;background:none;padding:0 14px;font:500 17px var(--mono);outline:0;color:var(--tx)}.zi button{width:44px;text-align:center;font-size:19px;color:var(--tx2)}.zpole .ok .zi{box-shadow:inset 0 0 0 2px var(--ok)}.zpole .no .zi{box-shadow:inset 0 0 0 2px var(--bad)}.zpole .chybi .zi{box-shadow:inset 0 0 0 2px rgb(var(--ac))}.zpole em{flex:1 0 100%;font:600 16px var(--mono);color:var(--ok);text-align:right}
+.w h4{color:rgb(var(--ac));font-size:15px;font-weight:650}.w .verdikt .code{margin-top:10px}
+
+/* tahák na konci */
+.tahak{margin-top:50px;border-radius:20px;padding:18px 18px 8px;background:rgba(var(--ac),.1);box-shadow:inset 0 0 0 1px rgba(var(--ac),.2)}.tahak>strong{font-size:1.2em;font-weight:650}.doc .tahak ul{list-style:none;padding:0;margin:8px 0 0}.doc .tahak li{padding:10px 0;margin:0;border-top:1px solid var(--line);color:var(--tx)}.doc .tahak li:first-child{border-top:0}.doc .tahak li::before{display:none}.doc .tahak li b{color:rgb(var(--ac));font-weight:650}
+.part.ceka{opacity:1;transform:none}
+
+/* ---------- nová verze: štítek v liště, seznam novinek, stav dole na úvodu ---------- */
+#stitek{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 13px;border-radius:999px;background:rgba(var(--zaklad),.17);color:rgb(var(--zaklad));font-size:14px;font-weight:600;white-space:nowrap}#stitek::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}#stitek:disabled{background:var(--in);color:var(--tx3)}.hlava #stitek+.ib.new::after{display:none}
+.nove{list-style:none;margin:2px 0 14px;padding:0}.nove li{position:relative;padding:10px 0 10px 27px;line-height:1.45;border-top:1px solid var(--line)}.nove li:first-child{border-top:0}.nove li::before{content:"";position:absolute;left:5px;top:16px;width:11px;height:6px;border:solid var(--ok);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.stav{display:flex;justify-content:center;gap:9px;margin:26px 0 0;padding:10px;color:var(--tx3);font-size:13.5px}.stav span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:var(--ok);vertical-align:2px}
+.doc table.mr td{vertical-align:middle;line-height:36px}.doc table.mr td .poj{display:contents}
+.doc .pr li:only-child{display:block}.doc pre.code,.w .verdikt pre.code{background:var(--sk);box-shadow:inset 0 0 0 1px var(--line);border-radius:16px}.pr pre.code,.w pre.code{background:var(--in)!important;box-shadow:none!important}
+.vyp[aria-checked=true] i{background:rgb(var(--ac))!important}.vyp i{box-shadow:none}
+.zf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.zf>span:first-child{flex:0 1 104px;color:var(--tx2);font-size:15px}.zv{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 150px}.zv button{flex:1 1 auto;min-height:44px;padding:0 13px;border-radius:13px;background:var(--in);font-size:15px;text-align:center}.zv [aria-pressed=true]{background:rgba(var(--ac),.2);box-shadow:inset 0 0 0 2px rgb(var(--ac))}.zf.ok .zv [aria-pressed=true]{background:var(--ok-bg);box-shadow:inset 0 0 0 2px var(--ok)}.zf.no .zv [aria-pressed=true]{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad)}.w .fig{text-align:center;padding:4px 0}.doc .w+.w{margin-top:14px}

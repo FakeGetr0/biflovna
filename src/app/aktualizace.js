@@ -1,5 +1,7 @@
-// Aktualizace: otázky a zápisky se stáhnou samy, nová verze appky se nabídne nahoře na přehledu a v Nastavení (nic neskáče přes text).
-import { $, esc, store, toast, useContent, VERSION, CONTENT, UPDATE_URL } from "./jadro.js";
+// Aktualizace: otázky a zápisky se stáhnou samy, nová verze appky se ohlásí jednou hned po zapnutí (co je v ní a tlačítko), pak zůstane štítek nahoře na každé obrazovce.
+// Do rozdělaného testu se neskáče. Po aktualizaci se jednou ukáže, co je nového.
+import { $, esc, ic, store, toast, sheet, closeSheet, useContent, VERSION, CONTENT, UPDATE_URL } from "./jadro.js";
+import { NEWS } from "./novinky.js";
 import { PLATFORM, HOSTED, pc, host } from "./platforma.js";
 
 export const NET = { s: "check", v: null, at: null, ready: false, busy: "" };
@@ -17,13 +19,28 @@ const TEXT = {
   pc: ["Nainstaluje se sama, až appku zavřeš", "Restartovat"], android: ["Stáhne se tady a jen potvrdíš instalaci", "Aktualizovat"],
   linux: ["Stáhne se balíček .deb, ten otevři", "Stáhnout"], web: ["Stačí klepnout, nic se neinstaluje", "Načíst"],
 };
+const jde = () => NET.v && (PLATFORM !== "pc" || NET.ready), novinky = n => `<ul class="nove">${[...(n?.added || []), ...(n?.fixed || [])].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
 export function updateLabel() {
-  if (!NET.v || (PLATFORM === "pc" && !NET.ready)) return "";
+  if (!jde()) return "";
   const [t, b] = TEXT[PLATFORM];
   return `<div class="news sklo"><span class="gr">Nová verze ${esc(NET.v.version)}<small>${t}</small></span><button class="btn main sm" data-do="update" ${NET.busy ? "disabled" : ""}>${NET.busy || b}</button></div>`;
 }
+// štítek v horní liště: je vidět všude kromě testu
+export function stitek() {
+  $("#stitek")?.remove(); const kam = $("#view .top, #view .hlava"); if (!NET.v || !kam || /\/(test|result)$/.test(location.hash)) return;
+  const b = document.createElement("button"); b.id = "stitek"; b.dataset.do = "verze"; b.disabled = !jde(); b.textContent = jde() ? "Nová verze" : "Stahuji novou verzi"; const pred = kam.querySelector(".gap + *"); pred ? pred.before(b) : kam.append(b);
+}
+export const novaVerze = () => { if (!jde()) return; store.set("biflovna.videl", NET.v.version); const [t, b] = TEXT[PLATFORM]; sheet(`Nová verze ${esc(NET.v.version)}`, novinky(NET.v.news) + `<p class="note">${t}.</p>`, { zavrit: "Později", foot: `<button class="btn main" data-do="update">${b}</button>` }); };
+const volno = () => !$("#boot") && !$("dialog[open]") && !document.hidden && !/\/(test|result)$/.test(location.hash) && !document.activeElement?.matches("input,textarea");
+// každou novou verzi ohlásí jednou sama; když se to zrovna nehodí, počká
+export function ohlas() { stitek(); if (!jde() || store.get("biflovna.videl", "") === NET.v.version) return; if (volno()) novaVerze(); else { clearTimeout(ohlas.t); ohlas.t = setTimeout(ohlas, 1500); } }
+// první spuštění po aktualizaci: co je nového
+export function poAktualizaci() {
+  const byla = store.get("biflovna.verze", Object.keys(localStorage).some(k => /^(biflovna|kviz)/.test(k)) ? "0" : VERSION), n = NEWS.find(x => x.v === VERSION); store.set("biflovna.verze", VERSION); if (!n || !newer(VERSION, byla)) return;
+  const ukaz = () => volno() ? sheet(`Máš novou verzi ${esc(VERSION)}`, novinky(n), { zavrit: "Zavřít", foot: `<button class="btn main" data-do="sheet-x">Jdeme na to</button>` }) : setTimeout(ukaz, 700); setTimeout(ukaz, 300);
+}
 export async function runUpdate() {
-  const v = NET.v; if (!v || NET.busy) return;
+  const v = NET.v; if (!v || NET.busy) return; closeSheet(); if (__UKAZKA__) return toast("V ukázce se nic neinstaluje");
   const busy = t => { NET.busy = t; onChange(); };
   if (PLATFORM === "pc") { busy("Instaluji…"); const r = await pc("apply"); if (!r.ok) { busy(""); toast("Instalace se nespustila, zkus to za chvíli"); } return; }
   if (PLATFORM === "linux") { location.href = v.linux; return; }
@@ -61,7 +78,8 @@ export async function check() {
   finally { busy = false; onChange(); }
 }
 export function initUpdates() {
-  setTimeout(check, 900);
+  if (__UKAZKA__) return void setTimeout(() => { NET.v = { version: VERSION, news: NEWS[0] }; NET.s = "new"; NET.ready = true; onChange(); }, 2600);
+  setTimeout(check, 300);
   setInterval(() => { if (!document.hidden) check(); }, 9e5);
   const back = () => { if (!document.hidden && NET.at && Date.now() - NET.at > 3e5) check(); };
   document.addEventListener("visibilitychange", back); addEventListener("focus", back);

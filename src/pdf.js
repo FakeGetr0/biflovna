@@ -9,7 +9,7 @@ export function make(subject, keys) {
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   for (const [k, n, st] of [["r", "Inter", "normal"], ["b", "Inter", "bold"], ["m", "Mono", "normal"]]) { doc.addFileToVFS(k + ".ttf", PDF_FONTS[k]); doc.addFont(k + ".ttf", n, st); }
   const W = 210, H = 297, M = 18, CW = W - 2 * M, BOTTOM = H - 20, PT = .3528;
-  const INK = "#1c1914", MUTED = "#6f685b", LINE = "#e3ddd0", HEAD = "#cfc6b3", GOLD = "#8a6114", RIB = "#c89a4a", TINT = "#fbf3df", SOFT = "#f6f3ec", OK = "#0b6d40", BAD = "#b1271f";
+  const INK = "#1a1d23", MUTED = "#666d7a", LINE = "#dcdfe5", HEAD = "#c5c9d1", GOLD = "#8a5a00", RIB = "#1c5cc9", TINT = "#fdf1d6", SOFT = "#f3f4f7", AMB = "#d99a1c", HLB = "#e9f0fc", OK = "#0b6d40", BAD = "#b1271f";
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   let y = M;
   const lh = size => size * PT * 1.45;
@@ -47,7 +47,7 @@ export function make(subject, keys) {
   function draw(lines, x, top, size, color = INK) { lines.forEach((line, i) => { const base = top + i * lh(size) + size * PT * 1.06; for (const s of line) { font(s, size); doc.setTextColor(...rgb(s.c || color)); doc.text(s.t, x + s.x, base - (s.s > 0 ? size * PT * .34 : s.s < 0 ? -size * PT * .14 : 0)); } }); }
 
   const S = 10;
-  const after = el => { let n = el.nextElementSibling; while (n && n.dataset.w) n = n.nextElementSibling; return n ? n.tagName === "TABLE" ? 34 : n.tagName === "PRE" ? 26 : 16 : 0; };   // nadpis nezůstane sám dole na stránce
+  const after = el => { let n = el.nextElementSibling; while (n && n.dataset.w) n = n.nextElementSibling; return n ? n.tagName === "TABLE" ? 34 : n.tagName === "PRE" ? 26 : n.nextElementSibling?.classList.contains("pr") ? 46 : 16 : 0; };   // nadpis nezůstane sám dole na stránce
   function chapter(name) {
     const lines = wrap([{ t: name, b: 1 }], CW - 9, 17); need(textH(lines, 17) + 40); if (y > M) y += 9;
     fill(RIB); doc.triangle(M, y, M + 4, y, M, y + 9, "F"); doc.triangle(M + 4, y, M + 4, y + 9, M, y + 9, "F"); fill("#ffffff"); doc.triangle(M, y + 9.1, M + 4, y + 9.1, M + 2, y + 7.2, "F");
@@ -55,8 +55,8 @@ export function make(subject, keys) {
   }
   function h3(el) { const l = wrap(runs(el, { b: 1 }), CW, 11.5); need(textH(l, 11.5) + after(el)); y += 2.6; draw(l, M, y, 11.5); y += textH(l, 11.5) + 1.2; }
   function para(el) {
-    const hl = el.classList.contains("hl"), p = hl ? 3 : 0, l = wrap(runs(el), CW - 2 * p, S), h = textH(l, S); need(h + 2 * p + 1);
-    if (hl) { fill(TINT); doc.roundedRect(M, y, CW, h + 2 * p - 1, 1.4, 1.4, "F"); fill(RIB); doc.rect(M, y, .9, h + 2 * p - 1, "F"); draw(l, M + p + .6, y + p - .5, S); y += h + 2 * p + 1; } else { draw(l, M, y, S); y += h + 1.6; }
+    const poz = el.classList.contains("poz"), hl = poz || el.classList.contains("hl"), p = hl ? 3 : 0, l = wrap([...(poz ? [{ t: "Pozor. ", b: 1, c: GOLD }] : []), ...runs(el)], CW - 2 * p, S), h = textH(l, S); need(h + 2 * p + 1);
+    if (hl) { fill(poz ? TINT : HLB); doc.roundedRect(M, y, CW, h + 2 * p - 1, 1.4, 1.4, "F"); fill(poz ? AMB : RIB); doc.rect(M, y, .9, h + 2 * p - 1, "F"); draw(l, M + p + .6, y + p - .5, S); y += h + 2 * p + 1; } else { draw(l, M, y, S); y += h + 1.6; }
   }
   function list(el) {
     [...el.children].forEach((li, i) => {
@@ -66,6 +66,16 @@ export function make(subject, keys) {
       draw(l, M + 6, y, S); y += h + 1;
     }); y += 1;
   }
+  function priklad(el) {                               // vyřešený příklad: vlevo co dělám, vpravo výpočet
+    const t = wrap(runs(el.querySelector("strong"), { b: 1 }), CW - 8, S); need(textH(t, S) + 22); y += 1; const top = y, pg = doc.getNumberOfPages(); draw(t, M + 4, y, S); y += textH(t, S) + 1.4;
+    for (const c of el.children) {
+      if (c.tagName === "PRE") pre(c); else if (c.tagName === "TABLE") table(c); else if (c.tagName === "OL") for (const li of c.children) {
+        const a = wrap(runs(li.querySelector("span")), 84, S), b = wrap([{ t: li.querySelector("code").textContent, m: 1, b: 0, c: li.classList.contains("v") ? OK : INK }], CW - 96, S), h = Math.max(textH(a, S), textH(b, S)); need(h + 1.2); draw(a, M + 4, y, S); draw(b, M + 92, y, S); y += h + 1.2;
+      }
+    }
+    if (doc.getNumberOfPages() === pg && !el.querySelector("table,pre")) { stroke(RIB, .5); doc.line(M + .6, top + .4, M + .6, y - .6); } y += 2.6;
+  }
+  function tahak(el) { const t = wrap(runs(el.querySelector("strong"), { b: 1 }), CW, 11.5); need(textH(t, 11.5) + 30); y += 2; draw(t, M, y, 11.5); y += textH(t, 11.5) + 1.2; list(el.querySelector("ul")); }
   function pre(el) {
     const rows = el.textContent.replace(/^\n|\n$/g, "").split("\n"), size = 9, h = rows.length * lh(size) + 5; need(Math.min(h, BOTTOM - M));
     fill(SOFT); doc.roundedRect(M, y, CW, h, 1.6, 1.6, "F"); font({ m: 1 }, size); doc.setTextColor(...rgb(INK)); rows.forEach((r, i) => { font({ m: 1 }, size); doc.text(r.replace(/\t/g, "  "), M + 4, y + 2.2 + i * lh(size) + size * PT * 1.06); }); y += h + 2.6;
@@ -128,8 +138,8 @@ export function make(subject, keys) {
     chapter(subject.topics[k].n);
     for (const el of card.children) {
       const t = el.tagName, c = el.classList;
-      if (t === "H2" || el.dataset.w) continue;
-      if (el.dataset.alg) figure(el.dataset.alg); else if (t === "H3") h3(el); else if (t === "P") para(el); else if (t === "UL" || t === "OL") list(el); else if (t === "PRE") pre(el); else if (t === "TABLE") table(el); else if (c.contains("cmp")) pairs(el, 1); else if (c.contains("grid2")) pairs(el, 0);
+      if (t === "H2" || el.dataset.w || c.contains("uk")) continue;
+      if (el.dataset.alg) figure(el.dataset.alg); else if (t === "H3") h3(el); else if (t === "P") para(el); else if (t === "UL" || t === "OL") list(el); else if (t === "PRE") pre(el); else if (t === "TABLE") table(el); else if (c.contains("cmp")) pairs(el, 1); else if (c.contains("grid2")) pairs(el, 0); else if (c.contains("pr")) priklad(el); else if (c.contains("tahak")) tahak(el);
       else throw new Error("PDF nezná blok " + t + "." + el.className);
     }
   }

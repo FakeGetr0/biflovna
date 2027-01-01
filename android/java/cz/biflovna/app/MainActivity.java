@@ -231,7 +231,7 @@ public class MainActivity extends Activity {
         return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : in.consumeSystemWindowInsets();
     }
 
-    private static final int NOC = 0xff090e1d, DEN = 0xffe6ebfc;    // stejné jako okraj pozadí ve stránce
+    private static final int NOC = 0xff16181c, DEN = 0xfff5f6f8;    // stejné jako okraj pozadí ve stránce
 
     /** Barva kolem stránky a barva ikon v lištách (na světlé tmavé, na tmavé bílé). */
     private void look(boolean light, boolean darkIcons) {

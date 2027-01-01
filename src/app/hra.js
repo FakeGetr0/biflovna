@@ -34,7 +34,7 @@ export function mount(root) {                          // zapne ukázky v kapito
     live.add(s);
     el.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled || !el.contains(b)) return; d.on[b.dataset.a]?.(s, b.dataset.v, b); soon(); });
     el.addEventListener("input", e => { const r = e.target.dataset.r; if (r) { d.on[r]?.(s, +e.target.value); soon(); } });
-    el.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("g[data-a],circle[data-a],rect[data-a],path[data-a]")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-z]")) { e.preventDefault(); e.stopPropagation(); return el.querySelector("[data-a=over]")?.click(); } if ((e.key === "Enter" || e.key === " ") && e.target.matches("g[data-a],circle[data-a],rect[data-a],path[data-a]")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
     draw();
   });
 }

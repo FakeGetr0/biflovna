@@ -1,6 +1,6 @@
 {
   "name": "biflovna",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "private": true,
   "description": "Biflovna: testy a zápisky ke zkouškám, funguje i bez internetu.",
   "type": "module",

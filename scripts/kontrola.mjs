@@ -15,7 +15,7 @@ async function open(br, opts, { theme = "", boot = false, route = null, name }) 
   pg.on("pageerror", e => fail(name, "chyba JS " + e.message + (e.stack || "").split("\n").slice(0, 2).join(" ").slice(0, 160)));
   pg.on("console", m => { if (m.type() === "error" && !NOISE.test(m.text())) fail(name, "konzole " + m.text().slice(0, 200)); });
   if (route) await pg.route(/^https:/, route); else await pg.route(/^https:/, r => r.abort());
-  await pg.addInitScript(([theme, boot]) => { if (!boot) localStorage.setItem("biflovna.at", Date.now()); if (theme) localStorage.setItem("biflovna.theme", JSON.stringify(theme)); }, [theme, boot]);
+  await pg.addInitScript(([theme, boot]) => { localStorage.setItem("biflovna.verze", '"99.0.0"'); if (!boot) localStorage.setItem("biflovna.at", Date.now()); if (theme) localStorage.setItem("biflovna.theme", JSON.stringify(theme)); }, [theme, boot]);
   await pg.goto(s.url);
   await pg.waitForFunction(() => window.__biflovna && document.querySelector("#view").children.length);
   return { cx, pg };
@@ -111,7 +111,7 @@ async function tests(br, opts, name) {
   // nastavení testu: počet, druhy, kapitoly
   await pg.evaluate(() => { localStorage.setItem("biflovna.tab", '"t"'); location.hash = "#/s/pt"; }); await pg.waitForSelector(".druhy details"); await pg.evaluate(() => document.querySelectorAll(".druhy details").forEach(d => { d.open = true; })); await pg.waitForSelector("[data-do=opts]"); await pg.click("[data-do=opts]"); await pg.waitForSelector("#sheet[open]");
   await pg.click('[data-do="topic-g"][data-v="2"]'); await pg.click('[data-do="topic-g"][data-v="3"]'); await pg.waitForTimeout(350);
-  const lab = await pg.innerText("#sheet .step b"); await pg.click("#sheet [data-do=start]"); await pg.waitForSelector("#act button"); const only = await pg.evaluate(() => window.__biflovna.test.T.items.every(x => !/gen:/.test(x.key) && ["sou", "spo", "for", "boo", "ham", "ins", "cel", "ope", "flo"].includes(x.t))); if (!only || lab.trim() !== "20") fail(name, `nastavení testu se nepoužilo (${lab.trim()})`);
+  const lab = await pg.innerText("#sheet .step b"); await pg.click("#sheet [data-do=start]"); await pg.waitForSelector("#act button"); const only = await pg.evaluate(() => window.__biflovna.test.T.items.every(x => !/gen:/.test(x.key) && ["sou", "cel", "ope", "flo", "ins", "ham", "typ", "rid", "pol", "zaz", "uka", "dat", "zas", "vyh", "raz", "str"].includes(x.t))); if (!only || lab.trim() !== "20") fail(name, `nastavení testu se nepoužilo (${lab.trim()})`);
   await pg.evaluate(() => { window.__biflovna.test.drop(); window.__biflovna.test.setMode({ what: "all", per: 0 }); location.hash = "#/s/pt"; }); await pg.waitForSelector("[data-do=progress]");
   await pg.click("[data-do=progress]"); await pg.waitForSelector("#sheet[open]"); if (!/Jak ti to jde/.test(await pg.innerText("#sheet"))) fail(name, "okno s vývojem se neotevřelo"); await pg.waitForTimeout(350); await pg.click("[data-do=sheet-x]");
   await cx.close();
@@ -173,7 +173,7 @@ async function prst(br, opts, name, lista = "") {
   if (await pg.locator(".top .back").first().isVisible()) { await klik(".top .back"); if (!/^#\/s\/\w+$/.test(await kde())) fail(name, "Zpět z kapitoly nevede na předmět"); await klik(".top .back"); if ((await kde()) !== "#/") fail(name, "Zpět z předmětu nevede na úvod"); await klik('.hlava a[href="#/nastaveni"]'); await klik(".top .back"); if ((await kde()) !== "#/") fail(name, "Zpět z nastavení nevede na úvod"); }
   await jdi(pg, "#/nastaveni"); await klik("[data-do=theme][data-v=light]"); if (await pg.evaluate(() => document.documentElement.dataset.theme) !== "light") fail(name, "klepnutí na Světlý nepřepnulo vzhled"); await klik("[data-do=theme][data-v=dark]"); if (await pg.evaluate(() => document.documentElement.dataset.theme) !== "dark") fail(name, "klepnutí na Tmavý nepřepnulo vzhled");
   await jdi(pg, "#/s/pt"); await klik("#lq"); await pg.keyboard.type("zásobník"); await pg.waitForSelector(".hit"); await klik(".hit"); if (!/learn/.test(await kde())) fail(name, "nález hledání neotevřel kapitolu");
-  await jdi(pg, "#/s/pt/learn/sou"); await klik(".dalsi"); if (!/learn\/spo$/.test(await kde())) fail(name, "Další kapitola nevede dál: " + await kde()); await klik(".zpet1"); if (!/learn\/sou$/.test(await kde())) fail(name, "předchozí kapitola nevede zpátky"); await klik("[data-do=chapter]"); if (!/test$/.test(await kde())) fail(name, "Test z kapitoly se nespustil"); await klik("[data-do=quit]"); if (await pg.locator("#dlg[open]").count()) await klik("#dlgOk"); if (!/learn\/sou$/.test(await kde())) fail(name, "křížek testu nevede zpátky do kapitoly: " + await kde());
+  await jdi(pg, "#/s/pt/learn/sou"); await klik(".dalsi"); if (!/learn\/cel$/.test(await kde())) fail(name, "Další kapitola nevede dál: " + await kde()); await klik(".zpet1"); if (!/learn\/sou$/.test(await kde())) fail(name, "předchozí kapitola nevede zpátky"); await klik("[data-do=chapter]"); if (!/test$/.test(await kde())) fail(name, "Test z kapitoly se nespustil"); await klik("[data-do=quit]"); if (await pg.locator("#dlg[open]").count()) await klik("#dlgOk"); if (!/learn\/sou$/.test(await kde())) fail(name, "křížek testu nevede zpátky do kapitoly: " + await kde());
   await jdi(pg, "#/s/upcs/sem/6"); const obr = pg.locator("#view img").first(); if (await obr.count()) { await obr.scrollIntoViewIfNeeded(); await (opts.hasTouch ? obr.tap() : obr.click()); await pg.waitForTimeout(150); if (await pg.locator("#lb[open]").count()) { await zkus(pg, "zvětšený obrázek"); await klik("#lb [aria-label=Zavřít]"); } else fail(name, "obrázek v semináři nejde zvětšit"); }
   done.push(`${name}: ${celkem} tlačítek, na každé se jde trefit`); await cx.close();
 }
@@ -272,10 +272,13 @@ async function updates(br, opts, name) {
     run(base, more, "nový obsah", async pg => { if (!await pg.evaluate(() => window.__biflovna.SUBJECTS.some(s => s.pool.some(e => e.key.endsWith("Nová otázka z aktualizace?"))))) fail(name, "nový obsah se nepoužil"); }),
     run(base, "[{\"id\":", "poškozený obsah", async pg => { if (await pg.evaluate(() => window.__biflovna.SUBJECTS.length) !== subs.length) fail(name, "poškozený obsah smazal předměty"); }),
     run({ ...base, minApp: "9.0.0" }, more, "obsah pro novější appku", async pg => { if (await pg.evaluate(() => !!localStorage.getItem("biflovna.content"))) fail(name, "stáhl se obsah, který tahle appka neumí"); }),
-    run({ ...base, version: "9.9.9" }, more, "nová verze", async pg => { if (!/Nová verze 9\.9\.9/.test(await pg.innerText("#view"))) fail(name, "nová verze se nenabídla"); for (const e of await pg.evaluate(LOOK)) fail(name + " nová verze", e); }),
+    run({ ...base, version: "9.9.9", news: { added: ["Zkušební novinka"], fixed: [] } }, more, "nová verze", async pg => { if (!/Nová verze 9\.9\.9/.test(await pg.innerText("#view"))) fail(name, "nová verze se nenabídla"); await pg.waitForSelector("#sheet[open] .nove", { timeout: 4000 }).catch(() => fail(name, "nová verze se sama neohlásila")); if (!/Zkušební novinka/.test(await pg.innerText("#sheet"))) fail(name, "v hlášení chybí, co je nového"); await pg.click("#sheet [data-do=sheet-x]"); await pg.waitForTimeout(350);
+      await pg.evaluate(() => { location.hash = "#/s/pt/learn/sou"; }); await pg.waitForSelector(".top #stitek"); await pg.click("#stitek"); await pg.waitForSelector("#sheet[open] .nove"); await pg.click("#sheet [data-do=sheet-x]"); await pg.waitForTimeout(300); await pg.goto(s.url + "?znovu"); await pg.waitForSelector(".hlava #stitek", { timeout: 4000 }).catch(() => fail(name, "po novém spuštění chybí štítek")); await pg.waitForTimeout(1900); if (await pg.locator("#sheet[open]").count()) fail(name, "stejná verze se ohlásila podruhé"); for (const e of await pg.evaluate(LOOK)) fail(name + " nová verze", e); }),
     run({ ...base, version: "1.4.1", contentDate: "2000-01-01T00:00:00Z" }, more, "starší verze", async pg => { if (/Nová verze/.test(await pg.innerText("#view"))) fail(name, "nabízí se starší verze"); }),
   ]);
-  done.push(`${name}: 5 situací s aktualizací`);
+  // první spuštění po aktualizaci ukáže novinky jednou, čistá instalace nic
+  for (const [stara, chci] of [["2.0.0", 1], ["", 0]]) { const cx = await br.newContext(opts), pg = await cx.newPage(); await pg.route(/^https:/, r => r.abort()); await pg.goto(s.url); if (stara) { await pg.evaluate(v => localStorage.setItem("biflovna.verze", JSON.stringify(v)), stara); await pg.reload(); } await pg.waitForTimeout(3200); const je = await pg.locator("#sheet[open] .nove").count(); if (je !== chci) fail(name, stara ? "po aktualizaci se neukázalo, co je nového" : "čistá instalace ukazuje novinky"); if (chci) { await pg.reload(); await pg.waitForTimeout(1500); if (await pg.locator("#sheet[open]").count()) fail(name, "novinky se ukázaly podruhé"); } await cx.close(); }
+  done.push(`${name}: 5 situací s aktualizací, hlášení nové verze a novinky po ní`);
 }
 
 // ---------- 5. načítací animace ----------
@@ -311,10 +314,32 @@ async function klavesnice(br, opts, name) {
   done.push(name + ": lišta drží nad klávesnicí i po posunu stránky, na iPhonu i Androidu");
 }
 
+// ---------- zápisky podle nové stavby: přehled částí, „zkus si to“ a hlášení nové verze ----------
+async function zapisky(br, opts, name, id) {
+  const { cx, pg } = await open(br, opts, { name }), kap = await pg.evaluate(id => window.__biflovna.SUBJECTS.find(s => s.id === id).chapters.map(c => c.k), id); let uloh = 0;
+  for (const k of kap) {
+    await pg.evaluate(([id, k]) => { location.hash = `#/s/${id}/learn/${k}`; }, [id, k]); await pg.waitForFunction(k => location.hash.endsWith("/" + k) && document.querySelector("#doc .part"), k); await pg.waitForTimeout(40);
+    const m = await pg.evaluate(() => ({ uvod: !!document.querySelector("#doc .part > .uvod"), cast: document.querySelectorAll(".mapa button").length, h3: document.querySelectorAll("#doc h3").length, tahak: document.querySelectorAll(".tahak li").length, zkusit: document.querySelectorAll("[data-w=zkus],[data-w=otazka]").length, pr: [...document.querySelectorAll(".pr")].filter(p => !p.querySelector("strong") || !p.querySelector("li.v code")).length }));
+    if (!m.uvod || m.cast !== m.h3 || m.cast < 3 || m.tahak < 4 || !m.zkusit && !/^(vzo|zap)$/.test(k) || m.pr) fail(name, `kapitola ${k}: ${JSON.stringify(m)}`);
+    await pg.click(`.mapa button:nth-child(${m.cast})`); await pg.waitForFunction(() => { const h = [...document.querySelectorAll("#doc h3")].pop().getBoundingClientRect(); return h.top > 0 && h.top < innerHeight; }, null, { timeout: 2500 }).catch(() => fail(name, `kapitola ${k}: přehled neskočil na poslední část`));
+    for (let i = 0, n = await pg.locator("[data-w=zkus]").count(); i < n; i++, uloh++) {
+      const w = pg.locator("[data-w=zkus]").nth(i), druh = await w.getAttribute("data-p"), verdikt = () => w.locator(".verdikt").waitFor(), dal = async () => { await w.locator("[data-a=dal]").click(); await w.locator(".verdikt").waitFor({ state: "detached" }); };
+      if (await w.locator("[data-a=moznost]").count()) { await w.locator("[data-a=moznost]").first().click(); await verdikt(); if (await w.locator(".odpo .ok").count() !== 1) fail(name, druh + ": po odpovědi není vidět správná možnost"); await dal(); continue; }
+      for (const g of await w.locator(".zv").all()) await g.locator("button").first().click(); const pole = await w.locator("[data-z]").count(); for (let j = 0; j < pole; j++) await w.locator("[data-z]").nth(j).fill("77");
+      await w.locator("[data-a=over]").click(); await verdikt(); if (pole && await w.locator("[data-z]").first().inputValue() !== "77") fail(name, druh + ": po kontrole zmizela odpověď"); if (!await w.locator("em").count()) fail(name, druh + ": u špatné odpovědi chybí správná");
+      await dal(); if (pole && await w.locator("[data-z]").first().inputValue()) fail(name, druh + ": v nové úloze zůstala stará odpověď");
+      await w.locator("[data-a=nevim]").click(); await verdikt(); if (await w.locator("em").count() !== await w.locator(".zf").count()) fail(name, druh + ": postup neukázal všechny výsledky"); await dal();
+    }
+    for (const e of await pg.evaluate(LOOK)) fail(`${name} ${k} po vyplnění`, e);
+  }
+  await cx.close(); done.push(`${name}: ${kap.length} kapitol, ${uloh} úloh „Zkus si to“`);
+}
+
 const SMALL = { ...PHONE, viewport: { width: 320, height: 640 } }, jobs = {
   telefon: () => screens(wk, PHONE, "telefon", ""), "malý telefon": () => screens(wk, SMALL, "malý telefon", ""), počítač: () => screens(ed, DESKTOP, "počítač", ""), světlý: () => screens(wk, PHONE, "světlý", "light"),
   testy: () => tests(wk, PHONE, "testy"), "testy na počítači": () => tests(ed, DESKTOP, "testy na počítači"), úlohy: () => ukoly(wk, PHONE, "úlohy"), "úlohy na počítači": () => ukoly(ed, DESKTOP, "úlohy na počítači"), pozadí: () => pozadi(wk, PHONE, "pozadí"), "pozadí na počítači": () => pozadi(ed, DESKTOP, "pozadí na počítači"),
   prst: () => prst(wk, PHONE, "prst", "59px 34px"), "prst na malém telefonu": () => prst(wk, SMALL, "prst na malém telefonu"), "prst na Androidu": () => prst(ed, { ...PHONE, viewport: { width: 412, height: 867 } }, "prst na Androidu", "24px 0px"), "prst naležato": () => prst(wk, { ...PHONE, viewport: { width: 844, height: 390 } }, "prst naležato", "0px 21px"), "myš na počítači": () => prst(ed, DESKTOP, "myš na počítači"),
+  zápisky: () => Promise.all([zapisky(wk, SMALL, "zápisky", "pt"), zapisky(wk, SMALL, "zápisky k sítím", "upcs")]), "zápisky na počítači": () => Promise.all([zapisky(ed, DESKTOP, "zápisky na počítači", "pt"), zapisky(ed, DESKTOP, "zápisky k sítím na počítači", "upcs")]),
   klávesnice: () => klavesnice(wk, PHONE, "klávesnice"),
   hned: () => hned(wk, PHONE, "hned"), "hned na počítači": () => hned(ed, DESKTOP, "hned na počítači"),
   tabulky: () => tabulky(wk, SMALL, "tabulky"), "tabulky na počítači": () => tabulky(ed, DESKTOP, "tabulky na počítači"),

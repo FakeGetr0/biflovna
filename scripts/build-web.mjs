@@ -8,6 +8,8 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 
+import { NEWS } from "../src/app/novinky.js";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const at = (...p) => path.join(ROOT, ...p), read = p => fs.readFileSync(at(p), "utf8");
 const pkg = JSON.parse(read("package.json"));
@@ -64,9 +66,6 @@ const html = read("src/index.html").replace(/\r\n/g, "\n").replace(/^\s+/gm, "")
   .replace("%%CSS%%", () => css).replace("%%LOOK%%", () => look).replace("%%CONTENT%%", contentFile).replace("%%JS%%", () => js);
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 
-fs.mkdirSync(path.join(OUT, "obrazy"), { recursive: true });
-const OBRAZY = ["pozadi-noc.webp", "pozadi-den.webp", "pozadi-noc-tel.webp", "pozadi-den-tel.webp"];
-for (const f of OBRAZY) fs.copyFileSync(at("src", "obrazy", f), path.join(OUT, "obrazy", f));
 
 // ---------- obrázky seminářů: src/seminare/<předmět>/ → dist/www/sem/<předmět>/ ----------
 const semSrc = at("src", "seminare"), semFiles = [];
@@ -80,21 +79,21 @@ if (missing.length) throw new Error("V obsahu jsou obrázky, které nejsou v src
 
 // ---------- aktualizace a web (PWA) ----------
 fs.writeFileSync(path.join(OUT, "version.json"), JSON.stringify({                       // otisky instalátorů doplní release.mjs
-  version: pkg.version, minApp: pkg.contentMinApp || "1.1.0", contentHash: hash, contentDate: date,
+  version: pkg.version, minApp: pkg.contentMinApp || "1.1.0", contentHash: hash, contentDate: date, news: (({ added, fixed }) => ({ added, fixed }))(NEWS.find(n => n.v === pkg.version)),
   pc: relBase + "Biflovna-Setup.exe", android: relBase + "Biflovna.apk", linux: relBase + "Biflovna.deb",
 }, null, 2));
 for (const f of ["icon-192.png", "icon-512.png", "maskable-192.png", "maskable-512.png", "apple-touch-180.png"])
   if (fs.existsSync(at("build", "icons", f))) fs.copyFileSync(at("build", "icons", f), path.join(OUT, "icons", f));
 fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
   name: "Biflovna", short_name: "Biflovna", lang: "cs", description: "Testy a zápisky ke zkouškám. Funguje i bez internetu.",
-  start_url: "./", scope: "./", display: "standalone", background_color: "#090e1d", theme_color: "#090e1d",
+  start_url: "./", scope: "./", display: "standalone", background_color: "#16181c", theme_color: "#16181c",
   icons: [
     { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
     { src: "icons/maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
     { src: "icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
   ],
 }));
-const cache = ["./", "index.html", "manifest.webmanifest", contentFile, pdfFile, ...OBRAZY.map(f => "obrazy/" + f), "icons/apple-touch-180.png", ...semFiles];
+const cache = ["./", "index.html", "manifest.webmanifest", contentFile, pdfFile, "icons/apple-touch-180.png", ...semFiles];
 fs.writeFileSync(path.join(OUT, "sw.js"), `const C="biflovna-${pkg.version}-${sha(html + contentJson + pdf, 8)}",F=${JSON.stringify(cache)};
 // soubory se berou přímo ze sítě (GitHub Pages mají 10min cache, jinak by se pod novým názvem uložila stará stránka)
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});

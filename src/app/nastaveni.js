@@ -10,7 +10,7 @@ const size = () => { const f = store.get("biflovna.font", 15); return SIZES.some
 export function applyLook() {
   const t = store.get("biflovna.theme", null) === "light" ? "light" : "dark", el = document.documentElement;
   el.dataset.theme = t; el.style.setProperty("--fs", size() + "px");
-  $$('meta[name="theme-color"]').forEach(m => { m.content = t === "dark" ? "#090e1d" : "#e6ebfc"; });
+  $$('meta[name="theme-color"]').forEach(m => { m.content = t === "light" ? "#f5f6f8" : "#16181c"; });
   tint(t === "light");
 }
 export function settings(keep) {

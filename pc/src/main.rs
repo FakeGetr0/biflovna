@@ -52,12 +52,12 @@ unsafe fn take<T>(l: LPARAM) -> Box<T> {
     Box::from_raw(l.0 as *mut T)
 }
 
-/// Pozadí okna a stránky (noční modrá, nebo světlá podle nastavení v appce).
+/// Pozadí okna a stránky (grafitová, nebo světlá podle nastavení v appce).
 pub fn light() -> bool {
     LIGHT.get()
 }
 fn colors() -> (COLORREF, COLORREF) {
-    if light() { (COLORREF(0x00FCEBE6), COLORREF(0x002A1410)) } else { (COLORREF(0x001D0E09), COLORREF(0x00F3E3DD)) } // 0x00BBGGRR
+    if light() { (COLORREF(0x00F8F6F5), COLORREF(0x00231D1A)) } else { (COLORREF(0x001C1816), COLORREF(0x00F2EEEC)) } // 0x00BBGGRR
 }
 /// Je okno teď to malé načítací?
 pub fn loading() -> bool {
@@ -73,7 +73,7 @@ pub fn set_look(hwnd: HWND, l: bool) {
     set(DWMWA_USE_IMMERSIVE_DARK_MODE, !l as u32);
     set(DWMWA_CAPTION_COLOR, bg.0);
     set(DWMWA_TEXT_COLOR, tx.0);
-    set(DWMWA_BORDER_COLOR, if l { 0x00EED7CF } else { 0x00442F25 });
+    set(DWMWA_BORDER_COLOR, if l { 0x00E5DFDC } else { 0x00413934 });
     web::set_background(l);
     unsafe {
         let _ = InvalidateRect(Some(hwnd), None, true);

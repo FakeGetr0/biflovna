@@ -2,6 +2,7 @@
 import { def, seg, step, range, act, row, out, say, M, rnd, clamp } from "./hra.js";
 import { ALGS, RUN, svg } from "./diagram.js";
 import { cpp } from "./jadro.js";
+import { barvy } from "./zapis.js";
 
 const vars = (v, was = {}) => `<div class="vars">${Object.entries(v).map(([k, x]) => `<div class="${was[k] !== x ? "chg" : ""}"><small>${k}</small><b>${M(x)}</b></div>`).join("")}</div>`;
 const codeBox = (src, now = -1) => `<pre class="wcode">${src.split("\n").map((l, i) => `<span class="${i === now || (Array.isArray(now) && now.includes(i)) ? "now" : ""}">${cpp(l) || " "}</span>`).join("")}</pre>`;
@@ -69,12 +70,13 @@ def("trida", () => ({ o: { id: 125, jmeno: "-", roknar: 0 }, i: -1 }), s => `<di
 { t: (s, v) => { s.i = +v; const f = TRY[s.i][3]; if (f) f(s.o); } });
 
 // ---------- matice ----------
-const MR = { hd: ["Hlavní diagonála", (i, j) => i === j, "J == I"], nh: ["nad ní", (i, j) => j > i, "J > I"], ph: ["pod ní", (i, j) => j < i, "J < I"], vd: ["Vedlejší diagonála", (i, j, n) => j === n - i + 1, "J == N - I + 1"], nv: ["nad ní", (i, j, n) => j < n - i + 1, "J < N - I + 1"], pv: ["pod ní", (i, j, n) => j > n - i + 1, "J > N - I + 1"] };
-def("matice", () => ({ r: "hd", i: 0, j: 0 }), s => {
+const MR = { hd: ["Hlavní diagonála", (i, j) => i === j, "I == J"], nh: ["nad ní", (i, j) => j > i, "I < J"], ph: ["pod ní", (i, j) => j < i, "I > J"], vd: ["Vedlejší diagonála", (i, j, n) => j === n - i + 1, "I == N - J + 1"], nv: ["nad ní", (i, j, n) => j < n - i + 1, "I < N - J + 1"], pv: ["pod ní", (i, j, n) => j > n - i + 1, "I > N - J + 1"] };
+const ZM = { hd: "i = j", nh: "i < j", ph: "i > j", vd: "i + j = n + 1", nv: "i + j < n + 1", pv: "i + j > n + 1" };      // stejné podmínky v zápisu ze cvičení
+def("matice", p => ({ r: "hd", i: 0, j: 0, z: p === "z" }), s => {
   const N = 6, [, f, c] = MR[s.r];
   return `<div class="mrow"><small>Hlavní</small>${seg("r", [["hd", "na"], ["nh", "nad"], ["ph", "pod"]], s.r)}<small>Vedlejší</small>${seg("r", [["vd", "na"], ["nv", "nad"], ["pv", "pod"]], s.r)}</div>`
-    + `<div class="mat"><i>I\\J</i>${Array.from({ length: N }, (_, j) => `<i class="${s.j === j + 1 ? "on" : ""}">${j + 1}</i>`).join("")}${Array.from({ length: N }, (_, i) => `<i class="${s.i === i + 1 ? "on" : ""}">${i + 1}</i>` + Array.from({ length: N }, (_, j) => `<button data-a="c" data-v="${i + 1},${j + 1}" class="${f(i + 1, j + 1, N) ? "on" : ""}${s.i === i + 1 && s.j === j + 1 ? " cur" : ""}" aria-label="řádek ${i + 1}, sloupec ${j + 1}"></button>`).join("")).join("")}</div>`
-    + `<pre class="wcode one">${cpp(`if (${c})`)}</pre>` + say(s.i ? `M[${s.i}][${s.j}]: ${c.replace("==", "=").replace("N", N).replace("J", s.j).replace("I", s.i).replace(/-/g, "−")} <b class="${f(s.i, s.j, N) ? "ok" : "no"}">${f(s.i, s.j, N) ? "platí" : "neplatí"}</b>` : "Klepni na prvek a dosadí se do podmínky.");
+    + `<div class="mat"><i>${s.z ? "i, j" : "I\\J"}</i>${Array.from({ length: N }, (_, j) => `<i class="${s.j === j + 1 ? "on" : ""}">${j + 1}</i>`).join("")}${Array.from({ length: N }, (_, i) => `<i class="${s.i === i + 1 ? "on" : ""}">${i + 1}</i>` + Array.from({ length: N }, (_, j) => `<button data-a="c" data-v="${i + 1},${j + 1}" class="${f(i + 1, j + 1, N) ? "on" : ""}${s.i === i + 1 && s.j === j + 1 ? " cur" : ""}" aria-label="řádek ${i + 1}, sloupec ${j + 1}"></button>`).join("")).join("")}</div>`
+    + `<pre class="wcode one">${s.z ? barvy(`jestliže ${ZM[s.r]} pak`) : cpp(`if (${c})`)}</pre>` + say(s.i ? `${s.z ? `a[${s.i}, ${s.j}]` : `M[${s.i}][${s.j}]`}: ${s.z ? ZM[s.r].replace("n", N).replace("i", s.i).replace("j", s.j) : c.replace("==", "=").replace("N", N).replace("J", s.j).replace("I", s.i).replace(/-/g, "−")} <b class="${f(s.i, s.j, N) ? "ok" : "no"}">${f(s.i, s.j, N) ? "platí" : "neplatí"}</b>` : "Klepni na prvek a dosadí se do podmínky.");
 }, { r: (s, v) => { s.r = v; }, c: (s, v) => { [s.i, s.j] = v.split(",").map(Number); } });
 
 // ---------- ukazatele ----------

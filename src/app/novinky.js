@@ -1,5 +1,13 @@
 // Co je nového: při každém vydání přidej nahoru záznam. Krátce, lidsky, jen to, co pozná uživatel. Bez záznamu build spadne.
 export const NEWS = [
+  { v: "2.2.0",
+    added: [
+      "Všechny zápisky jsou napsané znovu: nejdřív normální řečí, o co jde, pak vyřešený příklad krok za krokem a hned si to zkusíš",
+      "Na konci kapitoly je tahák, na začátku přehled, co v ní najdeš",
+      "Nové klidnější barvy, tmavé i světlé, a kapitoly v pěti menších skupinách s popisem, co v nich je",
+      "Nová verze se ohlásí hned po zapnutí a řekne, co přinesla",
+    ],
+    fixed: [] },
   { v: "2.1.2",
     added: [],
     fixed: [

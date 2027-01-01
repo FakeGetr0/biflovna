@@ -41,6 +41,6 @@ const nastup = od => { if (!calm()) document.querySelectorAll(".hlava,.vitej,.ho
 // ---------- přepnutí mezi tmavým a světlým vzhledem: krátké prolnutí ----------
 export function prelij(zmen) {
   const h = document.documentElement; if (!document.startViewTransition || calm()) return zmen(); h.classList.add("prelev");
-  const t = document.startViewTransition(async () => { zmen(); const m = getComputedStyle(document.body, "::before").backgroundImage.match(/url\("([^"]+)"\)/); if (m) { const i = new Image(); i.src = m[1]; await Promise.race([i.decode().catch(() => {}), new Promise(k => setTimeout(k, 400))]); } });      // počká na druhé pozadí, ať neblikne
+  const t = document.startViewTransition(zmen);
   t.finished.finally(() => h.classList.remove("prelev"));
 }

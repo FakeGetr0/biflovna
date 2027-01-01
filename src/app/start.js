@@ -8,7 +8,6 @@ import { W } from "./hra.js";
 import { home, refreshNews } from "./domu.js";
 import { subject, progress } from "./predmet.js";
 import { welcome, prelij } from "./uvitani.js";
-import { sklo } from "./sklo.js";
 import { hlidejKlavesnici, ukazRadek } from "./klavesnice.js";
 import { PLATFORM, HOSTED, tint } from "./platforma.js";
 import * as test from "./test.js";
@@ -47,7 +46,7 @@ function bars() {                                      // levý sloupec na poč�
     : SUBJECTS.map(x => `<a href="#/s/${x.id}"><span class="gr">${esc(x.name)}</span></a>`).join("");
   put($("#side"), `<a class="brand" href="#/"><span class="rib"></span>Biflovna</a>${list}<span class="gap"></span><a href="#/nastaveni" ${cur(where.sub === "set", "page")}>${ic("gear")}<span class="gr">Nastavení</span></a>`);
   const on = $("#side a[aria-current]"); if (on && on.offsetParent) { const p = $("#side"), y = on.offsetTop; if (y < p.scrollTop + 40 || y > p.scrollTop + p.clientHeight - 80) p.scrollTop = y - p.clientHeight / 2; }
-  sklo(); notes.onScroll(); tint(document.documentElement.dataset.theme === "light", !S && !where.sub);
+  upd.stitek(); notes.onScroll(); tint(document.documentElement.dataset.theme === "light", !S && !where.sub);
 }
 
 // ---------- klepnutí ----------
@@ -66,6 +65,7 @@ const DO = {
   ...Object.fromEntries(Object.entries(test.TAH).map(([k, f]) => [k, b => f(S, b)])), vzdat: () => test.check(S, true), uloha: b => test.doTask(S, b.dataset.v), zkouska: () => test.doZkouska(S), hned: () => test.prehod(S), "hned-test": b => { test.setMode({ hnedTest: b.getAttribute("aria-checked") !== "true" }); test.options(S); }, "hned-zk": b => { test.setMode({ hnedZk: b.getAttribute("aria-checked") !== "true" }); $("#sheet").open ? (S.tasks.length ? test.zkOptions : test.options)(S) : route(true); }, "zk-opts": () => test.zkOptions(S), "zk-n": b => { test.zkNastav(S, b.dataset.v); test.zkOptions(S); },
   znak: b => { const f = document.activeElement?.dataset?.f !== undefined ? document.activeElement : POSLEDNI?.isConnected ? POSLEDNI : $("[data-f]"); if (f) vloz(f, b.dataset.v); },
   chapter: b => test.doChapter(S, b.dataset.v), drill: b => test.doChapter(S, b.dataset.v, true),
+  verze: () => upd.novaVerze(), kam: b => notes.kam(b.dataset.v),
   pdf: () => notes.pdfSheet(S), "pdf-all": () => notes.pdfToggle(S), "pdf-k": b => notes.pdfToggle(S, b.dataset.v), "pdf-go": () => notes.pdfGo(S),
   theme: b => prelij(() => { localStorage.setItem("biflovna.theme", JSON.stringify(b.dataset.v)); set.applyLook(); set.settings(true); }),
   font: b => { localStorage.setItem("biflovna.font", b.dataset.v); set.applyLook(); set.settings(true); },
@@ -112,7 +112,7 @@ document.addEventListener("keydown", e => {
 addEventListener("scroll", notes.onScroll, { passive: true });
 addEventListener("scroll", () => { if ($(".sklad")) requestAnimationFrame(usad); }, { passive: true }); addEventListener("resize", usad);
 addEventListener("hashchange", () => route());
-addEventListener("redraw", () => { if (where.sub === "subject") { subject(S, true); sklo(); } });
+addEventListener("redraw", () => { if (where.sub === "subject") { subject(S, true); } });
 // Zpět na Androidu: nejdřív zavře, co je otevřené, pak o stránku zpátky; na úvodu vrátí false a okno se schová
 window.__back = () => {
   const d = [$("#lb"), $("#dlg"), $("#sheet")].find(x => x.open);
@@ -129,7 +129,7 @@ setGens({ ...GEN, ...ULOHY });
 (window.__OBSAH || []).forEach(addSubject); sortSubjects();
 if (navigator.standalone) document.documentElement.classList.add("ios-app");
 upd.loadCached(); set.applyLook(); test.loadPrefs(); test.restore(); initSheet(); sem.initImg();
-upd.listen(() => { refreshNews(); set.refreshVersion(); if (where.sub === "set" && upd.NET.v) set.settings(true); }, () => { if (where.sub !== "test") route(true); });
-usad(); route(); welcome(); upd.initUpdates();
+upd.listen(() => { refreshNews(); upd.ohlas(); set.refreshVersion(); if (where.sub === "set" && upd.NET.v) set.settings(true); }, () => { if (where.sub !== "test") route(true); });
+if (!__UKAZKA__) upd.poAktualizaci(); usad(); route(); welcome(); upd.initUpdates();
 if (!__UKAZKA__ && HOSTED && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 window.__biflovna = { SUBJECTS, test, GEN: { ...GEN, ...ULOHY }, W, PLATFORM, $$ };   // pro kontroly

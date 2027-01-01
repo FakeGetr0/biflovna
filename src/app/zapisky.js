@@ -9,6 +9,7 @@ import "./hra-pocasi.js";
 import "./hra-program.js";
 import "./hra-site.js";
 import "./hra-cesty.js";
+import "./hra-zkus.js";
 import { ozivTabulky } from "./tabulka.js";
 import * as test from "./test.js";
 import { saveFile } from "./platforma.js";
@@ -20,7 +21,7 @@ const readKey = s => "biflovna.read." + s.id;
 export function toc(s) {
   const read = store.get(readKey(s), null), done = store.get("biflovna.done." + s.id, {}), by = new Map(); for (const { k } of s.chapters) { const g = topic(s, k).g ?? ""; if (!by.has(g)) by.set(g, []); by.get(g).push(k); }
   const open = [...by].find(([, ks]) => ks.includes(read))?.[0] ?? [...by][0]?.[0];
-  return [...by].map(([g, ks]) => `<details class="fold" ${g === open ? "open" : ""}><summary><span class="gr">${esc(s.groups?.[g] || "Kapitoly")}</span><small>${ks.length}</small>${ic("down")}</summary><div>${ks.map(k => `<a class="row chap${k === read ? " now" : ""}" data-h="${hue(s, k)}" href="${url(s, k)}"><span class="tile">${glyphOf(s, k)}</span><span class="gr">${esc(topic(s, k).n)}</span>${done[k] ? ic("check") : ""}</a>`).join("")}</div></details>`).join("");
+  return [...by].map(([g, ks]) => `<details class="fold" ${g === open ? "open" : ""}><summary><span class="gr">${esc(s.groups?.[g] || "Kapitoly")}</span><small>${ks.length}</small>${ic("down")}</summary><div>${ks.map(k => `<a class="row chap${k === read ? " now" : ""}" data-h="${hue(s, k)}" href="${url(s, k)}"><span class="tile">${glyphOf(s, k)}</span><span class="gr">${esc(topic(s, k).n)}${topic(s, k).o ? `<small>${esc(topic(s, k).o)}</small>` : ""}</span>${done[k] ? ic("check") : ""}</a>`).join("")}</div></details>`).join("");
 }
 
 // ---------- hledání: bez diakritiky, po větách a buňkách ----------
@@ -82,6 +83,12 @@ function split(doc) {
   if (list.length > 1 && !$("p,table,pre,ul,ol,.cmp,h3", list[0])) { list[1].append(...list[0].childNodes); list.shift(); }
   doc.replaceChildren(...list); return list;
 }
+// přehled částí hned pod úvodem; klepnutím se na část skočí
+function prehled(uvod, list) {
+  const casti = list.filter(p => $("h3", p)); if (casti.length < 3) return; const n = document.createElement("nav"); n.className = "mapa"; n.setAttribute("aria-label", "Části kapitoly");
+  n.innerHTML = casti.map((p, i) => `<button data-do="kam" data-v="${i}"><span>${$("h3", p).innerHTML}</span>${ic("down")}</button>`).join(""); casti.forEach((p, i) => { p.dataset.cast = i; }); uvod.after(n);
+}
+export const kam = i => { const p = $(`[data-cast="${i}"]`); if (!p) return; $$(".part.ceka").forEach(x => x.classList.remove("ceka")); scrollTo({ top: p.getBoundingClientRect().top + scrollY - 76, behavior: calm() ? "auto" : "smooth" }); };
 export const move = d => { const [, , id, , k] = location.hash.split("/"), s = SUBJECTS.find(x => x.id === id); if (s) neighbour(s, k, d); };
 let OKO = null;                                        // části pod okrajem obrazovky se odkryjí, až k nim dojdeš
 function odkryvej(list) {
@@ -101,7 +108,7 @@ export function chapter(s, k, from) {
       ${next ? `<a class="dalsi" data-h="${hue(s, next.k)}" href="${url(s, next.k)}"><span class="tile">${glyphOf(s, next.k)}</span><span class="gr"><small>Další kapitola</small>${esc(topic(s, next.k).n)}</span>${ic("next")}</a>` : ""}${prev ? `<a class="zpet1" href="${url(s, prev.k)}">${ic("prev")}${esc(topic(s, prev.k).n)}</a>` : ""}
     </footer>`, { title: t.n, cls: "read", h: hue(s, k) });
   const doc = $("#doc"); doc.append(...s.chapters[i].el.cloneNode(true).childNodes); const list = split(doc);
-  if (nQ > 3) for (const [n, at] of [...(list.length > 3 ? [[0, list[Math.floor(list.length / 2) - 1]]] : []), [1, list[list.length - 1]]]) { const q = document.createElement("section"); q.className = "part kviz"; q.innerHTML = `<div data-w="otazka" data-p="${s.id}|${k}|${n}"></div>`; at.after(q); list.splice(list.indexOf(at) + 1, 0, q); }
+  const nova = $(".uvod", doc); if (nova) { prehled(nova, list); const t = $(".tahak", doc); if (t && nQ > 3 && !$("[data-w=zkus]", doc)) { const q = document.createElement("div"); q.dataset.w = "otazka"; q.dataset.p = `${s.id}|${k}|0`; t.before(q); } } if (nQ > 3 && !nova) for (const [n, at] of [...(list.length > 3 ? [[0, list[Math.floor(list.length / 2) - 1]]] : []), [1, list[list.length - 1]]]) { const q = document.createElement("section"); q.className = "part kviz"; q.innerHTML = `<div data-w="otazka" data-p="${s.id}|${k}|${n}"></div>`; at.after(q); list.splice(list.indexOf(at) + 1, 0, q); }
   dress(doc);
   store.set(readKey(s), k); bookmark(s, url(s, k), t.n);
   const m = FIND && markIn(doc, fold(FIND)), was = store.get("biflovna.part", null); FIND = "";
