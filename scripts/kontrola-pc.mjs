@@ -72,7 +72,7 @@ const PARTS = {
     const ws = (await d.say("okna")).filter(x => x.class === "Biflovna.Okno"); if (ws.length !== 1) d.bad(`po druhém spuštění je ${ws.length} oken`); await d.wait(async () => !(await d.wins(x => x.hwnd === w.hwnd))[0]?.min, 3000, "druhé spuštění má okno ukázat");
     const t0 = Date.now(); await d.close(); d.note(`zavření ${Date.now() - t0} ms`);
   },
-  // malé okno s kreslenou ikonou, pak na místě velké; kdo zavřel před chvílí, malé nedostane
+  // malé okno s kreslenou ikonou, pak na místě velké, při každém spuštění; po zavření nezůstane žádný proces
   async nacitani(d) {
     const place = path.join(d.data, "okno.txt"), text = "120 90 1010 733 0 0", small = w => w.h < 500 * w.dpi / 96;
     let p = await d.open(); const a = d.win; if (!small(a)) d.bad("první start nezačal malým oknem"); await p.waitForFunction(() => document.querySelector("#boot .okno1"));
@@ -80,7 +80,9 @@ const PARTS = {
     for (let i = 1; i < 5; i++) { await d.shot("nacitani" + i); await sleep(330); }
     await d.ready(); const b = d.win; if (b.hwnd !== a.hwnd) d.bad("velké okno je jiné okno"); if (await p.evaluate(() => document.documentElement.classList.contains("okenko") || innerHeight < 420)) d.bad("stránka zůstala v malém režimu"); await sleep(1100); await d.shot("nacitani5"); await d.close();
     if (!fs.existsSync(place)) d.bad("po zavření se neuložila poloha");
-    p = await d.open(); if (small(d.win)) d.bad("hned po zavření se zase načítá v malém okně"); await d.ready(); await d.close();                       // druhý start hned potom
+    p = await d.open(); if (!small(d.win)) d.bad("hned po zavření chybí načítání"); await p.waitForFunction(() => document.querySelector("#boot .okno1")).catch(() => d.bad("druhý start je bez kreslené ikony")); await d.ready(); await d.close();                       // druhý start hned potom
+    const bezi = () => execFileSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.Name -match 'Biflovna|msedgewebview2' -and ($_.ExecutablePath -eq '" + EXE + "' -or $_.CommandLine -like '*" + d.data + "*') } | ForEach-Object { $_.Name }"], { encoding: "utf8" }).trim();
+    let zbylo = ""; for (let i = 0; i < 8 && (zbylo = bezi()); i++) await sleep(400); if (zbylo) d.bad("po zavření běží dál: " + zbylo.replace(/\s+/g, ", ")); else d.note("po zavření neběží nic");
     fs.writeFileSync(place, text); d.old(); p = await d.open(); if (!small(d.win)) d.bad("po hodině má být načítání"); await d.close(); if (fs.readFileSync(place, "utf8").trim() !== text) d.bad("zavření během načítání přepsalo polohu: " + fs.readFileSync(place, "utf8"));
     d.old(); await d.open(); await d.ready(); const w = d.win; if (w.x !== 120 || w.y !== 90 || w.w !== 1010 || w.h !== 733) d.bad(`velké okno je na ${w.x},${w.y} ${w.w}×${w.h}`); await d.close();
     fs.writeFileSync(place, "120 90 1010 733 1 1"); d.old(); await d.open(); await d.shot("nacitani-svetle"); await d.ready(); if (!d.win.zoomed) d.bad("zvětšené okno se po načtení nezvětšilo"); await d.close(); d.note("malé okno, velké na svém místě, zavření v půlce");

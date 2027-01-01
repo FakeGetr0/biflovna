@@ -128,10 +128,6 @@ fn place(hwnd: HWND, saved: Option<[i32; 6]>) {
 }
 
 // ---------- načítání: malé okno uprostřed obrazovky ----------
-/// Kdo appku zavřel před chvílí, dostane rovnou velké okno (stejných 10 minut má stránka).
-fn just_closed() -> bool {
-    std::fs::metadata(soubory::data_dir().join("okno.txt")).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|d| d.as_secs() < 600)
-}
 fn place_loading(hwnd: HWND) {
     unsafe {
         let dpi = GetDpiForWindow(hwnd).max(96) as i32;
@@ -276,8 +272,7 @@ fn run() -> Result<()> {
         let saved = read_place();
         LIGHT.set(saved.is_some_and(|s| s[5] == 1));
         PLACE.set(saved);
-        LOADS.set(!just_closed());
-        let style = if LOADS.get() { WS_POPUP } else { WS_OVERLAPPEDWINDOW };
+        LOADS.set(true); // načítání je při každém spuštění, i hned po zavření
 
         let icon = |n| LoadImageW(Some(inst), PCWSTR(1 as _), IMAGE_ICON, GetSystemMetricsForDpi(n, 96), GetSystemMetricsForDpi(n, 96), LR_DEFAULTCOLOR).map(|h| HICON(h.0)).unwrap_or_default();
         let class = WNDCLASSEXW {
@@ -291,7 +286,7 @@ fn run() -> Result<()> {
             ..Default::default()
         };
         RegisterClassExW(&class);
-        let hwnd = CreateWindowExW(WS_EX_APPWINDOW, CLASS, TITLE, style | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, SIZE.0, SIZE.1, None, None, Some(inst), None)?;
+        let hwnd = CreateWindowExW(WS_EX_APPWINDOW, CLASS, TITLE, WS_POPUP | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, SIZE.0, SIZE.1, None, None, Some(inst), None)?;
         // ostrá ikona i na displeji s větším měřítkem
         let dpi = GetDpiForWindow(hwnd);
         for (kind, n) in [(ICON_SMALL, SM_CXSMICON), (ICON_BIG, SM_CXICON)] {
@@ -302,7 +297,7 @@ fn run() -> Result<()> {
         }
         web::start(hwnd); // rozjede se vedle, okno je mezitím hned vidět
         set_look(hwnd, light());
-        if LOADS.get() { place_loading(hwnd) } else { place(hwnd, saved) }
+        place_loading(hwnd);
 
         let mut m = MSG::default();
         while GetMessageW(&mut m, None, 0, 0).0 > 0 {

@@ -1,5 +1,12 @@
 // Co je nového: při každém vydání přidej nahoru záznam. Krátce, lidsky, jen to, co pozná uživatel. Bez záznamu build spadne.
 export const NEWS = [
+  { v: "2.1.2",
+    added: [],
+    fixed: [
+      "Na iPhonu už lišta se znaky nezakrývá políčko, do kterého píšeš, drží přesně nad klávesnicí",
+      "Políčko na algoritmus roste s textem a psaná řádka je pořád vidět",
+      "Ve Windows se načítání ukáže při každém spuštění",
+    ] },
   { v: "2.1.1",
     added: [],
     fixed: [

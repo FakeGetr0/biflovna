@@ -9,6 +9,7 @@ import { home, refreshNews } from "./domu.js";
 import { subject, progress } from "./predmet.js";
 import { welcome, prelij } from "./uvitani.js";
 import { sklo } from "./sklo.js";
+import { hlidejKlavesnici, ukazRadek } from "./klavesnice.js";
 import { PLATFORM, HOSTED, tint } from "./platforma.js";
 import * as test from "./test.js";
 import * as notes from "./zapisky.js";
@@ -85,7 +86,7 @@ document.addEventListener("click", e => {
 let lqT = 0;
 document.addEventListener("input", e => {
   if (e.target.id === "lq") { clearTimeout(lqT); lqT = setTimeout(() => S && notes.search(S, e.target.value), 90); }
-  else if (e.target.dataset.f !== undefined) test.typed(S, +e.target.dataset.f, e.target.value);
+  else if (e.target.dataset.f !== undefined) { test.typed(S, +e.target.dataset.f, e.target.value); if (e.target.nodeName === "TEXTAREA") e.target.rows = Math.max(9, e.target.value.split("\n").length + 1); ukazRadek(); }
 });
 document.addEventListener("change", e => { if (e.target.id === "impFile" && e.target.files[0]) set.restoreBackup(e.target.files[0]); });
 document.addEventListener("keydown", e => {
@@ -121,8 +122,7 @@ window.__back = () => {
   return true;
 };
 // klávesnice telefonu zakryje spodek stránky: lišta s tlačítkem vyjede nad ni
-const vv = window.visualViewport;
-if (vv) vv.addEventListener("resize", () => { const k = vv.scale > 1.01 ? 0 : Math.round(innerHeight - vv.height - vv.offsetTop); document.documentElement.style.setProperty("--kb", (k > 90 ? k : 0) + "px"); });
+hlidejKlavesnici();
 
 // ---------- start ----------
 setGens({ ...GEN, ...ULOHY });

@@ -290,10 +290,32 @@ async function boot(br, opts, name) {
   const { cx, pg } = await open(br, opts, { name: name + " přeskočení", boot: true }); await pg.waitForTimeout(150); await pg.mouse.click(200, 300); const t = Date.now(); await pg.waitForFunction(() => !document.getElementById("boot")); if (Date.now() - t > 1200) fail(name, "klepnutí načítání nepřeskočí"); await cx.close();
 }
 
+// ---------- klávesnice iPhonu: nejdřív zmenší výřez (resize), pak stránku ještě posune (scroll); čísla jsou ze skutečného snímku ----------
+async function klavesnice(br, opts, name) {
+  const cx = await br.newContext({ ...opts, viewport: { width: 402, height: 874 } }); cx.setDefaultTimeout(8000); const pg = await cx.newPage(); pg.on("pageerror", e => fail(name, "chyba JS " + e.message)); await pg.route(/^https:/, r => r.abort());
+  await pg.addInitScript(() => { localStorage.setItem("biflovna.at", Date.now()); localStorage.setItem("biflovna.psat", "true"); const v = Object.assign(new EventTarget(), { width: 402, height: 874, offsetTop: 0, offsetLeft: 0, scale: 1 }); Object.defineProperty(window, "visualViewport", { value: v }); });
+  await pg.goto(s.url); await pg.waitForFunction(() => window.__biflovna && document.querySelector("#view").children.length);
+  const vv = (o, e) => pg.evaluate(([o, e]) => { Object.assign(visualViewport, o); visualViewport.dispatchEvent(new Event(e)); }, [o, e]), mer = () => pg.evaluate(() => { const a = document.querySelector("#act").getBoundingClientRect(), f = document.activeElement, r = f.getBoundingClientRect(), c = getComputedStyle(f), n = f.nodeName === "TEXTAREA" ? f.value.slice(0, f.selectionStart).split("\n").length : 0; return { dole: Math.round(a.bottom), nahore: Math.round(a.top), vyska: Math.round(a.height), klavesy: !!document.querySelector(".klav")?.offsetHeight, tlacitko: !!document.querySelector("#act .btn:not(.sq)")?.offsetHeight, radek: Math.round(n ? r.top + parseFloat(c.paddingTop) + n * parseFloat(c.lineHeight) - f.scrollTop : r.bottom) }; });
+  for (const [g, sama] of [["sest-6", true], ["dopl-18g", false], ["prom-18a", false]]) {
+    await pg.evaluate(g => { const B = window.__biflovna, S = B.SUBJECTS.find(x => x.id === "pt"); B.test.start(S, [S.pool.find(e => e.g === g), S.pool.find(e => e.g === "prom-18a")]); }, g); await pg.waitForSelector("#f0"); await pg.focus("#f0");
+    await vv({ height: 515 }, "resize"); await pg.waitForTimeout(60); await vv({ offsetTop: 152 }, "scroll"); await pg.waitForTimeout(260);
+    let m = await mer(); if (Math.abs(m.dole - 667) > 1) fail(name, `${g}: lišta končí na ${m.dole}, klávesnice začíná na 667`); if (m.vyska > (sama ? 72 : 150)) fail(name, `${g}: lišta je při psaní vysoká ${m.vyska}`); if (sama && (!m.klavesy || m.tlacitko)) fail(name, g + ": nad klávesnicí mají být jen znaky");
+    if (sama) { for (let i = 0; i < 16; i++) { await pg.keyboard.type("x := 1;"); await pg.keyboard.press("Enter"); } await pg.waitForTimeout(80); m = await mer(); if (m.radek > m.nahore) fail(name, `psaná řádka je pod lištou (${m.radek} > ${m.nahore})`); await pg.screenshot({ path: path.join(ROOT, "_pomocne", "vzhled", "klavesnice.png") }); }
+    await pg.evaluate(() => document.activeElement.blur()); await vv({ height: 874, offsetTop: 24 }, "resize"); await pg.waitForTimeout(260); m = await mer(); if (m.dole !== 874 || !m.tlacitko) fail(name, `${g}: po zavření klávesnice se lišta nevrátila (${m.dole})`); await vv({ offsetTop: 0 }, "scroll");
+  }
+  await cx.close();
+  // Android okno rovnou zmenší; když člověk klávesnici schová a políčko zůstane vybrané, tlačítka se musí vrátit
+  const { cx: ca, pg: pa } = await open(ed, { ...opts, viewport: { width: 412, height: 867 } }, { name: name + " na Androidu" }); await pa.evaluate(() => { localStorage.setItem("biflovna.psat", "true"); const B = window.__biflovna, S = B.SUBJECTS.find(x => x.id === "pt"); B.test.start(S, [S.pool.find(e => e.g === "sest-6")]); }); await pa.waitForSelector("#f0"); await pa.focus("#f0");
+  const stav = () => pa.evaluate(() => ({ dole: Math.round(document.querySelector("#act").getBoundingClientRect().bottom), tl: !!document.querySelector("#act .btn:not(.sq)").offsetHeight, kl: !!document.querySelector(".klav").offsetHeight })), chci = async (w, kde) => { await pa.waitForTimeout(300); const m = await stav(); if (JSON.stringify(m) !== JSON.stringify(w)) fail(name, `Android ${kde}: ${JSON.stringify(m)}`); };
+  await chci({ dole: 867, tl: true, kl: true }, "před klávesnicí"); await pa.setViewportSize({ width: 412, height: 540 }); await chci({ dole: 540, tl: false, kl: true }, "s klávesnicí"); await pa.setViewportSize({ width: 412, height: 867 }); await chci({ dole: 867, tl: true, kl: true }, "po schování klávesnice"); await ca.close();
+  done.push(name + ": lišta drží nad klávesnicí i po posunu stránky, na iPhonu i Androidu");
+}
+
 const SMALL = { ...PHONE, viewport: { width: 320, height: 640 } }, jobs = {
   telefon: () => screens(wk, PHONE, "telefon", ""), "malý telefon": () => screens(wk, SMALL, "malý telefon", ""), počítač: () => screens(ed, DESKTOP, "počítač", ""), světlý: () => screens(wk, PHONE, "světlý", "light"),
   testy: () => tests(wk, PHONE, "testy"), "testy na počítači": () => tests(ed, DESKTOP, "testy na počítači"), úlohy: () => ukoly(wk, PHONE, "úlohy"), "úlohy na počítači": () => ukoly(ed, DESKTOP, "úlohy na počítači"), pozadí: () => pozadi(wk, PHONE, "pozadí"), "pozadí na počítači": () => pozadi(ed, DESKTOP, "pozadí na počítači"),
   prst: () => prst(wk, PHONE, "prst", "59px 34px"), "prst na malém telefonu": () => prst(wk, SMALL, "prst na malém telefonu"), "prst na Androidu": () => prst(ed, { ...PHONE, viewport: { width: 412, height: 867 } }, "prst na Androidu", "24px 0px"), "prst naležato": () => prst(wk, { ...PHONE, viewport: { width: 844, height: 390 } }, "prst naležato", "0px 21px"), "myš na počítači": () => prst(ed, DESKTOP, "myš na počítači"),
+  klávesnice: () => klavesnice(wk, PHONE, "klávesnice"),
   hned: () => hned(wk, PHONE, "hned"), "hned na počítači": () => hned(ed, DESKTOP, "hned na počítači"),
   tabulky: () => tabulky(wk, SMALL, "tabulky"), "tabulky na počítači": () => tabulky(ed, DESKTOP, "tabulky na počítači"),
   nástroje: () => tools(ed, DESKTOP, "nástroje"), aktualizace: () => updates(wk, PHONE, "aktualizace"), načítání: () => boot(wk, PHONE, "načítání"), "načítání na počítači": () => boot(ed, DESKTOP, "načítání na počítači"),

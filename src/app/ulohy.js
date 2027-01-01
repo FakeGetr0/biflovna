@@ -83,7 +83,7 @@ export const jdeKrokovat = it => !!(it.alg || (it.gr && (it.gr.f === "dopl" || i
 
 // ---------- lišta znaků nad klávesnicí telefonu; | je místo pro kurzor ----------
 const SLOVA = ["pro i od 1 do n opakuj\n", "jestliže | pak\n", "jinak\n", "dokud | opakuj\n", "začátek\n", "konec;\n", "napiš(|);", "čti(|);"], ZNAKY = ["a[i]", "[|]", ":=", "<", ">", "=", "+", "-", "*", "(|)", "i", "j", "n", ";", " mod ", " div ", " a zároveň "];
-export const lista = it => it.lay === "kod" || (it.lay === "alg" && pise(it)) ? `<div class="klav" role="toolbar" aria-label="Znaky">${(it.lay === "alg" ? [...ZNAKY.slice(0, 4), ...SLOVA, ...ZNAKY.slice(4)] : ZNAKY.filter(x => x !== ":=" && x !== ";")).map(x => `<button data-do="znak" data-v="${esc(x)}" tabindex="-1">${esc(x.replace("|", "").trim())}</button>`).join("")}</div>` : "";
+export const lista = it => it.lay === "kod" || (it.lay === "alg" && pise(it)) ? `<div class="klav${it.lay === "alg" ? " sama" : ""}" role="toolbar" aria-label="Znaky">${(it.lay === "alg" ? [...ZNAKY.slice(0, 4), ...SLOVA, ...ZNAKY.slice(4)] : ZNAKY.filter(x => x !== ":=" && x !== ";")).map(x => `<button data-do="znak" data-v="${esc(x)}" tabindex="-1">${esc(x.replace("|", "").trim())}</button>`).join("")}</div>` : "";
 export function vloz(el, x) {
   const [a, b = ""] = x.split("|"), od = el.selectionStart, zac = el.value.slice(0, od), odsad = el.nodeName === "TEXTAREA" ? zac.split("\n").pop().match(/^ */)[0] : "";
   const t = (s, i) => s.replace(/\n/g, "\n" + odsad + (/^(pro|jestliže|jinak|dokud|začátek)/.test(x) && i ? "  " : "")); el.focus(); el.setRangeText(t(a, 1) + t(b, 1), od, el.selectionEnd, "end");
