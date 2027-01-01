@@ -1,0 +1,21 @@
+{
+  "version": "2.2.0",
+  "minApp": "2.1.0",
+  "contentHash": "7334358c79cf8b4c",
+  "contentDate": "2027-01-01T17:39:16.648Z",
+  "news": {
+    "added": [
+      "Všechny zápisky jsou napsané znovu: nejdřív normální řečí, o co jde, pak vyřešený příklad krok za krokem a hned si to zkusíš",
+      "Na konci kapitoly je tahák, na začátku přehled, co v ní najdeš",
+      "Nové klidnější barvy, tmavé i světlé, a kapitoly v pěti menších skupinách s popisem, co v nich je",
+      "Nová verze se ohlásí hned po zapnutí a řekne, co přinesla"
+    ],
+    "fixed": []
+  },
+  "pc": "https://github.com/fakegetr0/biflovna/releases/latest/download/Biflovna-Setup.exe",
+  "android": "https://github.com/fakegetr0/biflovna/releases/latest/download/Biflovna.apk",
+  "linux": "https://github.com/fakegetr0/biflovna/releases/latest/download/Biflovna.deb",
+  "pcSha256": "7fbfe39f47a2e5ac3b2edea66264c255ae4041768c05f0479e9fb3e53d0358d8",
+  "androidSha256": "864026baa99bfe5a679715cd794cf064f52af8f42b814e35cb04daec951220af",
+  "linuxSha256": "b4423cc96e88dc26780fca5ddbb40644a8b8c863fb427f350e47cbb1dfb70de0"
+}
